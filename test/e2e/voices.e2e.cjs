@@ -77,32 +77,46 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('Download gets them, and the first natural voice is chosen', async () => {
     await answer(0);
-    // The awkward order, every time: the download's last progress message reaches the page after its answer does, and
-    // before the saved choice has come back. On a busy computer this happens by itself.
+    // The awkward order, every time. The download's last progress message and the saved choice are both held back, so the
+    // menu can be redrawn after the choice and before the page's saved settings show it.
+    await win.evaluate(() => {
+      window.__heard = { progress: false, settings: false };      // added after the app's own listeners, so it has had it too
+      window.reader.onVoiceProgress((s) => { if (s.installed) window.__heard.progress = true; });
+      window.reader.onSettings((s) => { if (s.readAloud?.voice === 'natural:F1') window.__heard.settings = true; });
+    });
     await app.evaluate(({ BrowserWindow }) => {
       const page = BrowserWindow.getAllWindows()[0].webContents;
       const send = page.send.bind(page);
-      global.__late = [];
-      const later = (ms, channel, args) => setTimeout(() => { global.__late.push(channel); send(channel, ...args); }, ms);
+      const held = { 'voice:progress': [], 'settings:changed': [] };
       page.send = (channel, ...args) => {
-        if (channel === 'voice:progress' && args[0].installed) later(150, channel, args);
-        else if (channel === 'settings:changed') later(600, channel, args);
+        if (channel === 'settings:changed' || (channel === 'voice:progress' && args[0].installed)) held[channel].push(args);
         else send(channel, ...args);
       };
+      global.__held = () => Object.keys(held).filter((c) => held[c].length);
+      global.__release = (c) => { for (const args of held[c].splice(0)) send(c, ...args); };
       global.__inOrder = () => { page.send = send; };
     });
+    const menus = () => win.evaluate(() => ['speak-voice', 'pref-voice'].map((id) => document.getElementById(id).value));
+    const kept = async (after) => assert.deepEqual(await menus(), ['natural:F1', 'natural:F1'], `${after} leaves the new voice chosen, in Preferences too`);
     await win.selectOption('#speak-voice', 'natural:get');
     await win.waitForFunction(() => document.getElementById('speak-voice').value === 'natural:F1', null, { timeout: 15000 });
-    let late = [];
-    for (let i = 0; i < 150 && !(late.includes('voice:progress') && late.includes('settings:changed')); i++) {
+    let held = [];
+    for (let i = 0; i < 150 && held.length < 2; i++) {
       await win.waitForTimeout(100);
-      late = await app.evaluate(() => global.__late.slice());
+      held = await app.evaluate(() => global.__held());
     }
-    assert.ok(late.includes('voice:progress') && late.includes('settings:changed'), `both were held back, then sent (${late})`);
-    await app.evaluate(() => global.__inOrder());
-    await win.waitForTimeout(300);                      // and the page has had them
-    assert.equal(await win.$eval('#speak-voice', (e) => e.value), 'natural:F1', 'a late progress message leaves the new voice chosen');
-    assert.equal(await win.$eval('#pref-voice', (e) => e.value), 'natural:F1', 'in Preferences too');
+    assert.equal(held.length, 2, `both are being held (${held})`);
+    // 1. The download's last progress message arrives after its answer, as on a busy computer.
+    await app.evaluate(() => global.__release('voice:progress'));
+    await win.waitForFunction(() => window.__heard.progress);
+    await kept('a late progress message');
+    // 2. The computer's own voices finish loading and the list is redrawn. A Mac does this some seconds after starting.
+    await win.evaluate(() => window.speechSynthesis.dispatchEvent(new Event('voiceschanged')));
+    await kept('a redraw before the saved choice is back');
+    // 3. The saved choice arrives.
+    await app.evaluate(() => { global.__release('settings:changed'); global.__inOrder(); });
+    await win.waitForFunction(() => window.__heard.settings);
+    await kept('the saved choice');
     assert.deepEqual((await boxes()).map((b) => b.message), ['Download the natural voices?']);
     assert.ok(fs.existsSync(path.join(profile, 'voices', 'supertonic-3', 'installed.json')));
     const names = await win.$$eval('#speak-voice optgroup:first-child option', (o) => o.map((x) => x.textContent));
