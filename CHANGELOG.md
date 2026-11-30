@@ -18,6 +18,7 @@ Your apps at a glance.
 
 ### Fixed
 - In a narrow window the buttons at the right end of the toolbar were cut off. Now the ones that don't fit move into a **More** menu.
+- **Blue with Metallic:** the toolbar buttons now sit on a faint dark plate instead of a light tint, so their white words are easier to read on Windows and Mac. This comes from the shared theme, `recon-theme` `v0.2.0`, which Reader now takes in. Nothing else in Reader looks different.
 
 ### Changed
 - **Read aloud's engine is now shared code.** The five files that download the natural voices and make speech moved, unchanged, into `recon-core`, a module the Recon Towers apps share, so another app can use the same engine. Reader takes them back in at a tag, into `src/main/core/read-aloud/`. `core.lock` records the tag and a hash of every file, and a test fails if a copy is changed here; to change them, change them in `recon-core`, tag it, and run `node scripts/core-sync.mjs <tag>`. Building and testing Reader need no access to that repository. Nothing about reading aloud changes.

@@ -51,10 +51,3 @@
 .toolbar-list li:last-child { border-bottom: 0; }
 .toolbar-list .check { flex: 1; margin: 0; }
 .toolbar-list .link-btn:disabled { opacity: .35; cursor: default; text-decoration: none; }
-
-/* Names beside icons: Blue's toolbar ends in teal, and with Metallic the button's faint white plate there lifts it just past
-   what white words can take ("Apps", 4.44:1). That one plate goes without its tint. The shared look (recon-theme) isn't
-   edited here; test/e2e/metallic.e2e.cjs measures every name in every theme. */
-@media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root[data-theme="blue"][data-surface="metallic"] .tb-right.named .tb-apps { background-color: transparent; }
-}
