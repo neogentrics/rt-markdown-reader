@@ -172,9 +172,12 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.selectOption('#pref-warmth', '1.1');
     await win.selectOption('#pref-breathing', 'paragraphs');
     await win.waitForFunction(() => window.reader.init().then((r) => r.settings.readAloud.breathing === 'paragraphs'));
-    // The file is written a moment after the change.
-    for (let k = 0; k < 40 && saved().breathing !== 'paragraphs'; k++) await new Promise((r) => setTimeout(r, 100));
-    const now = saved();
+    // The file is written a moment after the change, over the old one, so a read can catch it empty or half written.
+    let now = {};
+    for (let k = 0; k < 40 && now.breathing !== 'paragraphs'; k++) {
+      await new Promise((r) => setTimeout(r, 100));
+      try { now = saved(); } catch (err) { if (!(err instanceof SyntaxError)) throw err; }       // read it again
+    }
     assert.deepEqual([now.pace, now.quality, now.warmth, now.breathing], [1.25, 'best', 1.1, 'paragraphs']);
     assert.equal(now.voice, 'natural:F1', 'changing one setting leaves the others (and the voice) alone');
     await win.click('#prefs-done');
