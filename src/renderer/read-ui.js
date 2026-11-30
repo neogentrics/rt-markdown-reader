@@ -202,7 +202,13 @@ export function createReadUi(ctx) {
   }
   window.speechSynthesis?.addEventListener?.('voiceschanged', fillVoices);
   api.voiceStatus?.().then((s) => { natural = s; fillVoices(); });
-  api.onVoiceProgress?.((s) => { natural = s; fillVoices(); });
+  // The download's answer can overtake its last progress messages. So once the voices are in, a message that says they
+  // aren't is an old one, and taking it would take them off the menu again. (Removing them is answered, not reported here.)
+  api.onVoiceProgress?.((s) => {
+    if (natural.installed && !s.installed) return;
+    natural = s;
+    fillVoices();
+  });
 
   /** One piece of speech. `extra` trims the silence around it (head, tail in seconds). */
   function speech(text, n, extra = {}) {
@@ -512,7 +518,14 @@ export function createReadUi(ctx) {
   $('speak-next').onclick = () => jumpSection(1);
   $('speak-prev-para').onclick = () => jumpParagraph(-1);
   $('speak-next-para').onclick = () => jumpParagraph(1);
-  const saveConf = () => api.setSettings({ readAloud: { rate: Number(els.rate.value) || 1, voice: els.voice.value } });
+  // The saved settings come back a moment after a choice, and the voice list can be redrawn before they do: a late message
+  // from the voices' download, or the computer's own voices finishing loading (a Mac does that some seconds after
+  // starting). A redraw reads the page's copy of the settings, so that copy gets the choice at once.
+  const saveConf = () => {
+    const conf = { rate: Number(els.rate.value) || 1, voice: els.voice.value };
+    ctx.settings().readAloud = { ...ctx.settings().readAloud, ...conf };
+    return api.setSettings({ readAloud: conf });
+  };
   const restart = () => { audio.clear(); stepsUsed.clear(); api.voiceCancel?.(); if (playing) speakAt(index); };
   els.rate.onchange = () => { saveConf(); restart(); };
   $('pref-rate').onchange = () => { els.rate.value = $('pref-rate').value; saveConf(); restart(); };

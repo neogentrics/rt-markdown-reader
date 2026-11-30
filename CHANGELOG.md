@@ -17,6 +17,7 @@ Your apps at a glance.
 - **App Link:** a linked app can ask Reader's `status`. It learns only the file name of the saved document in front, that Reader is exporting audio, or nothing (for a locked or unsaved document). `hello` now says `minProtocol`.
 
 ### Fixed
+- Just after the natural voices finished downloading, the voice menu could go back to **System default**, though the new voice was saved.
 - In a narrow window the buttons at the right end of the toolbar were cut off. Now the ones that don't fit move into a **More** menu.
 
 ### Changed
