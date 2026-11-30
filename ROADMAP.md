@@ -46,7 +46,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.11](#v311--working-with-rt-story-tracker) | Working with RT Story Tracker | ✅ Released ([3.11.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.11.0)) |
 | [v3.12](#v312--warmer-livelier-voices) | Warmer, livelier voices | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.12.0)) |
 | [v3.13](#v313--metallic-finish) | Metallic finish | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.0)) · ✅ [3.13.1](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.1) |
-| [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | 🔨 In progress |
+| [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | ✅ Released 2026-11-30 |
 | [v3.15](#v315--writing-patterns) | Writing patterns | Planned |
 | [v3.16](#v316--git-built-in) | Git built in | Planned |
 | [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | Planned |
@@ -360,7 +360,7 @@ Metallic is layered gradients, not blur: a light highlight along the top, a dark
 
 ## v3.14 — Your apps at a glance
 
-🙋 See the other Recon Towers apps from inside this one, and tidy the toolbar. Raised by the owner on 2026-11-18; the owner said to build it on 2026-11-28. 🔨 **In progress:** both parts are built and in review. Not released.
+🙋 See the other Recon Towers apps from inside this one, and tidy the toolbar. Raised by the owner on 2026-11-18; the owner said to build it on 2026-11-28. ✅ **Released 2026-11-30.**
 
 | Feature | Size | Details |
 |---|:-:|---|
