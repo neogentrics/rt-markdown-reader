@@ -48,7 +48,10 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.13](#v313--metallic-finish) | Metallic finish | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.0)) · ✅ [3.13.1](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.1) |
 | [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | 🔨 In progress |
 | [v3.15](#v315--writing-patterns) | Writing patterns | Planned |
-| [v4.0](#v40--writing-studio) | Writing studio | Planned |
+| [v3.16](#v316--git-built-in) | Git built in | Planned |
+| [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | Planned |
+| [v3.18](#v318--add-on-gallery) | Add-on gallery | Planned |
+| [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -384,16 +387,33 @@ Metallic is layered gradients, not blur: a light highlight along the top, a dark
 | 🙋 Spell check in every app | M | The same checking wherever you write. |
 | 🙋 Several languages in one document | L | Dictionaries for more than one language, with the language worked out word by word, so French, Latin, Italian or German words in a story aren't marked as mistakes. |
 
-## v4.0 — Writing studio
+Raised by the owner on 2026-11-30: the Writing studio is split into smaller releases, so each can be tested on its own.
 
-From a folder of chapters to a finished book or website.
+## v3.16 — Git built in
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Git built in | M | Moved from *Later*. Changed files are marked in the Files panel; compare with the last commit, and commit, from the app. |
+
+## v3.17 — Publish a folder as a website
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Publish a folder as a website | M | Turns a folder of Markdown documents into a small website you can upload: one page per document, a menu to move between them, search, and your theme. It is plain files, ready for GitHub Pages or any web host, with nothing to run on a server. Good for a notes wiki, documentation, or a story's lore pages. |
+
+## v3.18 — Add-on gallery
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Add-on gallery | M | Browse add-ons and install them from inside the app, each one still approved by you. |
+
+## v4.0 — Book projects
+
+🙋 The last big feature. **4.0 is where big features stop for now, not a finish line.** After it the app moves with small releases: a new minor version (4.1, 4.2 and so on) for a feature, and a patch (4.0.1) for a fix. A new big version only if the owner decides something large is needed.
 
 | Feature | Size | Details |
 |---|:-:|---|
 | 🙋 Book projects | L | A project that puts a folder of chapters in order, with front and back matter and word-count goals per chapter and per day. One click exports the whole book as an EPUB, a print-ready PDF (trim sizes such as 6×9 with mirrored margins) and a Word file. |
-| Git built in | M | Moved from *Later*. Changed files are marked in the Files panel; compare with the last commit, and commit, from the app. |
-| Publish a folder as a website | M | A static site with navigation, search and your theme, ready for GitHub Pages or any web host. |
-| Add-on gallery | M | Browse add-ons and install them from inside the app, each one still approved by you. |
 
 ## Later — only if needed
 
