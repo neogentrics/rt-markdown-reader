@@ -202,7 +202,13 @@ export function createReadUi(ctx) {
   }
   window.speechSynthesis?.addEventListener?.('voiceschanged', fillVoices);
   api.voiceStatus?.().then((s) => { natural = s; fillVoices(); });
-  api.onVoiceProgress?.((s) => { natural = s; fillVoices(); });
+  // The download's answer can overtake its last progress messages. So once the voices are in, a message that says they
+  // aren't is an old one, and taking it would take them off the menu again. (Removing them is answered, not reported here.)
+  api.onVoiceProgress?.((s) => {
+    if (natural.installed && !s.installed) return;
+    natural = s;
+    fillVoices();
+  });
 
   /** One piece of speech. `extra` trims the silence around it (head, tail in seconds). */
   function speech(text, n, extra = {}) {
