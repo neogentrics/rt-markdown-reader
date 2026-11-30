@@ -40,14 +40,15 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     // The computer's own voice: records what it's asked to say.
     window.__spoken = [];
     window.__nmrSpeech = { speak(u) { window.__spoken.push(u.text); window.__last = u; }, cancel() {}, getVoices: () => [] };
-    // Audio playback: records what it's given and "plays" it in 40 ms.
+    // Audio playback: records what it's given and "plays" it in 40 ms. Sentence number __hold doesn't end by itself, so a
+    // test can press Pause while it's playing, however slow the computer is.
     window.__played = [];
     window.__nmrAudio = {
       play(samples, sampleRate) {
         window.__played.push({ n: samples.length, sampleRate, float: samples instanceof Float32Array });
         let done;
         const ended = new Promise((r) => { done = r; });
-        const t = setTimeout(done, 40);
+        const t = window.__played.length === window.__hold ? null : setTimeout(done, 40);
         return { ended, stop: () => { clearTimeout(t); done(); } };
       },
     };
@@ -76,8 +77,32 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('Download gets them, and the first natural voice is chosen', async () => {
     await answer(0);
+    // The awkward order, every time: the download's last progress message reaches the page after its answer does, and
+    // before the saved choice has come back. On a busy computer this happens by itself.
+    await app.evaluate(({ BrowserWindow }) => {
+      const page = BrowserWindow.getAllWindows()[0].webContents;
+      const send = page.send.bind(page);
+      global.__late = [];
+      const later = (ms, channel, args) => setTimeout(() => { global.__late.push(channel); send(channel, ...args); }, ms);
+      page.send = (channel, ...args) => {
+        if (channel === 'voice:progress' && args[0].installed) later(150, channel, args);
+        else if (channel === 'settings:changed') later(600, channel, args);
+        else send(channel, ...args);
+      };
+      global.__inOrder = () => { page.send = send; };
+    });
     await win.selectOption('#speak-voice', 'natural:get');
     await win.waitForFunction(() => document.getElementById('speak-voice').value === 'natural:F1', null, { timeout: 15000 });
+    let late = [];
+    for (let i = 0; i < 150 && !(late.includes('voice:progress') && late.includes('settings:changed')); i++) {
+      await win.waitForTimeout(100);
+      late = await app.evaluate(() => global.__late.slice());
+    }
+    assert.ok(late.includes('voice:progress') && late.includes('settings:changed'), `both were held back, then sent (${late})`);
+    await app.evaluate(() => global.__inOrder());
+    await win.waitForTimeout(300);                      // and the page has had them
+    assert.equal(await win.$eval('#speak-voice', (e) => e.value), 'natural:F1', 'a late progress message leaves the new voice chosen');
+    assert.equal(await win.$eval('#pref-voice', (e) => e.value), 'natural:F1', 'in Preferences too');
     assert.deepEqual((await boxes()).map((b) => b.message), ['Download the natural voices?']);
     assert.ok(fs.existsSync(path.join(profile, 'voices', 'supertonic-3', 'installed.json')));
     const names = await win.$$eval('#speak-voice optgroup:first-child option', (o) => o.map((x) => x.textContent));
@@ -92,6 +117,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('reading with a natural voice: sentence by sentence, each made in the voice process, the next made ahead', async () => {
     const before = await win.evaluate(() => window.__spoken.length);
+    await win.evaluate(() => { window.__hold = window.__played.length + 3; });      // the reading waits there, for Pause
     await win.click('#speak-play');
     await win.waitForFunction(() => window.__played.length >= 3, null, { timeout: 15000 });
     const played = await win.evaluate(() => window.__played);

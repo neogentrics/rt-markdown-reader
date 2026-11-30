@@ -202,7 +202,13 @@ export function createReadUi(ctx) {
   }
   window.speechSynthesis?.addEventListener?.('voiceschanged', fillVoices);
   api.voiceStatus?.().then((s) => { natural = s; fillVoices(); });
-  api.onVoiceProgress?.((s) => { natural = s; fillVoices(); });
+  // The download's last message can arrive after its answer. The list can't have changed by then, and redrawing it from the
+  // saved settings, before they say which voice was just chosen, would put the menu back on the computer's voice.
+  api.onVoiceProgress?.((s) => {
+    const unchanged = natural.installed && s.installed;
+    natural = s;
+    if (!unchanged) fillVoices();
+  });
 
   /** One piece of speech. `extra` trims the silence around it (head, tail in seconds). */
   function speech(text, n, extra = {}) {
