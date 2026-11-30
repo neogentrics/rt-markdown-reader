@@ -1,30 +1,88 @@
-name: Bug report
-description: Something displays wrong or the app misbehaves
+name: "Bug report"
+description: "Something broke, doesn't work, or crashed"
+title: "[Bug] "
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste or attach private documents. Say what happened in your own words, or use a short made-up .md file that shows the same problem.
   - type: textarea
     id: what
     attributes:
-      label: What happened?
-      description: What did you expect to see, and what did you see instead? Screenshots help a lot.
+      label: "What happened?"
+      description: "What did you see? Tell it in your own words."
     validations:
       required: true
   - type: textarea
-    id: markdown
+    id: steps
     attributes:
-      label: Markdown that reproduces it
-      description: The smallest snippet of the .md file that shows the problem.
-      render: markdown
+      label: "How can it be made to happen again?"
+      description: "The steps, one per line. If it only happens sometimes, say so."
+      placeholder: |
+        1. Open …
+        2. Choose …
+        3. Click …
+  - type: textarea
+    id: expected
+    attributes:
+      label: "What did you expect to happen?"
+  - type: textarea
+    id: shots
+    attributes:
+      label: "Screenshots or a screen recording"
+      description: "Drag and drop images or a short video into this box, or click here and paste with Ctrl+V (Cmd+V on a Mac). PNG, JPG, GIF, MP4, MOV, and .log, .txt or .zip files work. Keep each file under 10 MB to be safe."
+  - type: dropdown
+    id: area
+    attributes:
+      label: "Where in the app?"
+      options:
+        - "Opening and reading files"
+        - "Search and Find"
+        - "Read aloud"
+        - "Themes and look"
+        - "Toolbar and menus"
+        - "Apps and linking to other apps"
+        - "Export or print"
+        - "Installing or updating"
+        - "Something else"
+    validations:
+      required: true
+  - type: dropdown
+    id: build
+    attributes:
+      label: "Which build are you using?"
+      options:
+        - "An installed release"
+        - "A pre-release (alpha or beta)"
+        - "Built from source"
+        - "I'm not sure"
+    validations:
+      required: true
   - type: input
     id: version
     attributes:
-      label: App version
-      description: Help → About RT Markdown Reader
-      placeholder: "1.0.0"
+      label: "App version"
+      description: "Help → About RT Markdown Reader"
+      placeholder: "3.14.0"
+    validations:
+      required: true
   - type: dropdown
     id: os
     attributes:
-      label: Operating system
-      options: [Windows 11, Windows 10, macOS, Linux]
+      label: "Operating system"
+      options:
+        - "Windows 11"
+        - "Windows 10"
+        - "macOS (Apple silicon)"
+        - "macOS (Intel)"
+        - "Linux (AppImage)"
+        - "Linux (.deb)"
+        - "Other"
     validations:
       required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: "Anything else?"
+      description: "Did it start after an update? Does it happen every time?"
