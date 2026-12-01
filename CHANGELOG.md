@@ -4,6 +4,11 @@ All notable changes to RT Markdown Reader (Neo Markdown Reader until 3.4.1) are 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [3.15.0] - Unreleased
+
+### Added
+- **Writing patterns, the checks** (not on screen yet): repeated words and phrases, sentences that start the same way, very even sentence lengths, stock phrases and two overused sentence shapes, each with its reason. They run on your computer with no AI, in English, and change nothing.
+
 ## [3.14.0] - 2026-11-30
 
 Your apps at a glance.
