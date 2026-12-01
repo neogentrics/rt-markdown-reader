@@ -1,6 +1,6 @@
 # A phone companion for RT Markdown Reader
 
-**Status: a planning draft, written 2026-12-01. Nothing here is decided and nothing is built.** The owner isn't sure he wants a phone app. This page lays out what one would be, what it would cost, and what "not yet" looks like, so the choice can be made with the facts in hand. It sits beside [app-suite.md](app-suite.md) and the *Phone companion* row in the roadmap's *Later* list, which says only "Read, highlight and listen on a phone, kept in step through the same sync folder". Sizes use the roadmap's scale: **S** ≈ a day, **M** ≈ a few days, **L** ≈ a week or more.
+**Status: a planning draft, written 2026-12-01 and updated the same day with the owner's answers about his phones. Nothing here is decided and nothing is built.** The owner isn't sure he wants a phone app. What he told us: he carries **both an Android phone and an iPhone**; today **OneDrive and Google Drive** both work for him as the way files get to the phone (Dropbox and iCloud are possible too); other people will copy files by **cable or email**, and those people must not be shut out; and he is happy to add **one cloud service at a time**. This page lays out what one would be, what it would cost, and what "not yet" looks like, so the choice can be made with the facts in hand. It sits beside [app-suite.md](app-suite.md) and the *Phone companion* row in the roadmap's *Later* list, which says only "Read, highlight and listen on a phone, kept in step through the same sync folder". Sizes use the roadmap's scale: **S** ≈ a day, **M** ≈ a few days, **L** ≈ a week or more.
 
 Facts about stores and fees were read from the official pages on 2026-12-01 and are marked **verified**, with the page. Anything marked **to check** is general knowledge that a small test would settle before anyone relies on it.
 
@@ -56,6 +56,27 @@ Two things have to reach the phone: the **documents** (the `.md` files) and the 
 
 **Recommendation, if a companion is ever built:** start with **A**, because it needs nothing new on the computer and uses the sync that is already there. Treat **C** as the second step, because it fits "my own tools on my own systems" and reuses WebDAV. Leave **B** until there's a real reason, because it is the only option that adds a new open door to the desktop app. Mention **D** in the help text for people who want no cloud at all. A and C can share one phone-side file layer: the phone's code asks "give me this file" and doesn't care whether the answer comes from a synced folder or a server.
 
+### Which services first, and how it works with no cloud at all
+
+**The key point: the phone app doesn't need a separate connection to each cloud.** Both phones have a system file picker (Android's file picker, iPhone's Files app) that shows OneDrive, Google Drive, Dropbox, iCloud Drive and the phone's own storage side by side, each through that service's own app. The phone app asks the person to pick a folder, and then reads and writes files in it the same way whichever service is behind it. So "adding a cloud service" is mostly **testing and writing a help page**: does that service's app let another app read a whole folder, keep files on the phone for offline use, and refresh when the computer changes something. It isn't new code per service. (The other way, signing the phone app in to each cloud's own interface, would mean the app holds a login token for the person's cloud account and has to be registered and approved with Microsoft or Google. It's more work, less private and is **not suggested**; the exact rules are **to check** if it's ever considered.)
+
+| Order | Way in | Why here | Needs |
+|---|---|---|---|
+| **1** | **A plain folder on the phone** (no cloud) | Cheapest and most private: no account, no sign-in, nothing leaves the person's hands. It's also the base that every cloud option stands on, and it keeps cable and email people fully served | **S** on top of the file layer |
+| **2** | **OneDrive**, then **Google Drive**, tested in the same spike | They're the two the owner uses today, and Reader on the computer already finds both (`onedrive`, `google-drive`, including Google Drive on any drive letter, 3.7). Which comes first in the help page depends on the test: whichever lets the phone read a whole folder and keep it offline more reliably goes first. If they tie, **OneDrive first**, because Reader has recognised it longest | His Android phone, the OneDrive and Google Drive apps, and a test folder marked "keep on this phone" |
+| **3** | **Your own server** (Nextcloud or WebDAV), option C above | The most private of all the networked ways, and it reuses 3.9. Fewer people have one, so it follows the two the owner can test | **M** |
+| **4** | **Dropbox** | One more provider behind the same picker; a help page and a test | **S** |
+| **5** | **iCloud Drive** | iPhone only. Android has no iCloud app, so it can only come with the iPhone half | After the Apple membership |
+
+**How it works with no cloud (cable and email).**
+
+- **Cable.** The person copies their `.md` files, and pictures beside them, into a folder on the phone, from the computer over the USB cable. The phone app opens that folder. Nothing else is needed to read.
+- **Notes and highlights going back to the computer.** The phone app keeps them in its own storage and writes its `devices/<phone>.json` file into the folder it was pointed at. With a cloud, the cloud carries that file to the computer. Without one, the app offers **Share my notes**, which hands the file to the system's share sheet (email it to yourself, or copy it off by cable), and the computer needs a way to take it in. Whether Reader on the computer already accepts a device file dropped into its sync folder by hand, and whether that folder may be an ordinary folder rather than a cloud one, is **to check**. If not, a small **Import notes from phone** on the computer (about **S** to **M**) closes the loop.
+- **Email.** One document sent as an attachment opens straight in the phone app ("open with") for reading, with no folder at all. A document that isn't in a folder the phone knows has no stable name to attach notes to (documents are named by their place inside a folder, so a folder-less one can't be matched on the computer), so notes on it would stay on the phone, or the app would offer to save it into the chosen folder first.
+- **Matching the two copies.** A copy made by cable is a different folder from the computer's. The person tells the phone app once "this folder is the copy of that one", and the phone files its notes under the same names the computer uses. **To check** how simple that can be made for the person.
+
+This makes the first release useful with nobody's cloud in it, and each service after it a small addition.
+
 **One rule to keep whatever is chosen:** the phone writes only its own `devices/<id>.json` and, if it writes to a document at all, never silently. The sync format is version 1 (`neo-markdown-reader-sync`), with a 20 MB cap per device file and 60,000 items. A test in Reader should read a file written by the phone code, the way `test/core.test.mjs` guards copied code, so a phone bug can never corrupt what the computer reads.
 
 ## 3. Ways to build it
@@ -106,6 +127,15 @@ Read from the official pages on 2026-12-01.
 | Seller name | An individual enrolls under his **legal name**, and that name is the seller name on the App Store. A company name needs an **organization** enrollment: a legal entity that can sign contracts (no DBA or trade name), a D-U-N-S number, a working company website and a work email on its domain | Apple Developer, *Become a member* |
 | A Mac | Native and Capacitor iPhone apps are built with Apple's Xcode, which runs on a Mac. A cloud Mac (such as the Mac build machine Reader's CI already uses) can do the building. **To check** which steps still need the owner at a screen | general Apple tooling, not read this session |
 
+**What the iPhone half needs, and when.** The owner has an iPhone, so there is something to test on, but even putting a test build on his own iPhone goes through Apple's tools and needs:
+
+- The **Apple Developer Program membership** (US$99 a year; he has said he plans to join when he is paid, maybe January 2027). Nothing in this plan assumes it before then, and nothing here spends it.
+- A **Mac build**, either a Mac or a cloud Mac. The phone project would be the same one as Android (option 2 above), with an iPhone build added.
+- **TestFlight** to put it on his own and a few testers' phones, then the App Store if he wants it public. Both need the membership.
+- The cloud services on an iPhone come through the **Files app**, as on Android: OneDrive and Google Drive each have an iPhone app that shows up there (**to check** how well they let another app read a whole folder), and **iCloud Drive** is built in, so it is the one service that works on iPhone and not on Android.
+- Cable on an iPhone is different from Android: files go in through the computer's Apple software rather than as a plain drive (**to check** the exact steps), so email and the cloud folders are the easier iPhone ways in.
+- Until the membership exists, the iPhone half is **paper only**. An installable web page could run on the iPhone with no membership, but it can't open a synced folder (see option 7), so it is a demo, not a companion.
+
 ### What the owner would have to do himself
 
 None of this can be done for him. It needs his identity, money or approval.
@@ -124,7 +154,7 @@ Each step is its own decision. Stopping after any one of them leaves nothing hal
 |---|---|---|---|---|
 | **0. Do nothing yet** | See below | none | No | |
 | **1. Write the sync format down** | A short `docs/sync-format.md`: the item names, the device file, how documents are named by cloud folder. Docs only, no code | S | No | |
-| **2. The spike** | The test above, for his own Android phone only, never published | M | No | His Android phone and which cloud he syncs with |
+| **2. The spike** | The test above, for his own Android phone only, never published. It tries three ways in: a plain folder copied over the cable, OneDrive and Google Drive | M | No | His Android phone and a test folder in OneDrive and in Google Drive. **That's enough: no iPhone, no Apple membership, no payment, no store account** |
 | **3. Reader on Android, reading** | Open the synced folder, read with themes, remember where you stopped, sideloaded from the releases page | M–L | No | His yes |
 | **4. Highlights and notes both ways, flashcards** | The phone writes its own device file | M | No | |
 | **5. Read aloud, search in a folder** | Phone voices, plain-word search | M | No | |
@@ -151,12 +181,11 @@ Plain words. Each has choices and what I'd pick. None needs answering to keep Re
 - **b)** A small test for your own Android phone, never released (step 2).
 - **c)** Go for a real first version (steps 2 to 4).
 
-*My pick: **a**, unless you'd read your own writing on your phone every week. If you would, **b** costs about a week and risks nothing.*
+*My pick: **a** for building a real app, unless you'd read your own writing on your phone every week. Now that I know you have an Android phone and OneDrive and Google Drive, **b** needs nothing you don't have, costs about a week and no money, and answers the questions that decide the rest, so it is the first thing to say yes to if you say yes to anything. Not deciding yet is fine.*
 
-**2. What phone do you carry, and how do your files get from computer to phone today?**
-- Android or iPhone, and the service (OneDrive, Dropbox, Google Drive, iCloud, your own server, none).
+**2. What phone do you carry, and how do your files get from computer to phone today?** *Answered 2026-12-01:* both an Android phone and an iPhone; files go through cloud folders, and OneDrive and Google Drive both work today (Dropbox and iCloud are possible); other people will use a cable or email, so those stay supported; one cloud service at a time is fine.
 
-*Why it matters: an iPhone can't be tested until you have the Apple membership, and iCloud has no Android app. I need this before the spike.*
+*What it changed:* the Android test needs nothing he doesn't already have, the order of services is in section 2, and the iPhone waits for the membership. Still wanted, only if he says go: the phone's make and Android version (the test needs Android 8 or newer, which nearly every current phone is), and which of the two clouds holds his Reader sync folder and his documents.
 
 **3. One phone app for all the Recon Towers apps, or one per app?**
 - **a)** Reader's own app first, built so it can grow into the suite app.
@@ -170,7 +199,7 @@ Plain words. Each has choices and what I'd pick. None needs answering to keep Re
 - **b)** Through your own server (Nextcloud or WebDAV).
 - **c)** Straight to your computer over the home network.
 
-*My pick: **a** first, then **b**. **c** adds an open door to the desktop app, so only if people ask.*
+*My pick: **a**, starting with a plain folder on the phone (so cable and email people are served from day one), then OneDrive and Google Drive one at a time, then **b**. **c** adds an open door to the desktop app, so only if people ask.*
 
 **5. Should the phone change documents, or only read and add notes?**
 - **a)** Read, highlight and add notes only.
@@ -198,7 +227,8 @@ Plain words. Each has choices and what I'd pick. None needs answering to keep Re
 
 ## What I haven't verified
 
-- Whether OneDrive, Dropbox and Google Drive on Android let another app read a whole folder reliably (the biggest risk to option A).
+- Whether OneDrive, Dropbox and Google Drive on Android (and on iPhone) let another app read a whole folder reliably (the biggest risk to option A).
+- Whether Reader on the computer takes in a device file placed by hand, and whether its sync folder may be an ordinary folder (needed for the cable and email road).
 - Whether Reader's renderer, with math, diagrams and charts, behaves in a phone web view.
 - The size and speed of the natural voices on a phone.
 - The licences of the specific Capacitor plugins for files and speech.
