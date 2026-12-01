@@ -9,6 +9,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Added
 - **Writing patterns, the checks** (not on screen yet): repeated words and phrases, sentences that start the same way, very even sentence lengths, stock phrases and two overused sentence shapes, each with its reason. They run on your computer with no AI, in English, and change nothing.
 
+### Changed
+- **Docs:** the notes on *Writing patterns* now say Reader is building it, and its example of a banned phrase is a made-up one.
+
 ## [3.14.0] - 2026-11-30
 
 Your apps at a glance.
