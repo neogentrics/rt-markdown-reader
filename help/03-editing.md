@@ -22,6 +22,18 @@ The original is backed up before the first save. Change what you've allowed in [
 - **File → New from Template** starts a meeting note, README, checklist or report.
 - **File → This Document → Import Word Document…** brings in a `.docx`.
 
+## Writing patterns
+
+**View → Writing Patterns** points out habits in what you've written: repeated words and phrases, sentences that start the same way or run to very even lengths, stock phrases, a few overused sentence shapes, and the phrases on your never-write list. Each is listed with its reason and marked in the text. It knows English only, runs on your computer, and sends nothing anywhere.
+
+- Click the words on a card to go to them, and use the arrows if there's more than one place.
+- **Accept** takes you to the words in the editor, so you can fix them. It asks to edit first. If the phrase on your list has a replacement, that's put in for you. `Ctrl+Z` undoes it, and nothing is saved until you save.
+- **Reject** means it's fine here. That mark stays hidden in that spot.
+- **Ignore** means it's fine in this folder: it stops being marked here and in the folders inside.
+- **Hidden by you**, at the bottom, brings back anything you rejected or ignored. **What to check** switches each check on or off.
+
+For a locked document, or one you haven't saved, your choices are kept only until it's closed or locked. On a narrow window the panel takes the sidebar's place; close it, or ask for the sidebar's lists from the menu, to get the sidebar back. The checks don't judge grammar or spelling, and make no promise about AI detectors.
+
 ## Locking a document
 
 **File → This Document → Protect with Password…** saves an encrypted copy. A forgotten password can't be recovered.

@@ -1,0 +1,51 @@
+en	es	fr	de
+Writing Patterns	Patrones de escritura	Habitudes d’écriture	Schreibmuster
+Writing patterns	Patrones de escritura	Habitudes d’écriture	Schreibmuster
+Close (Esc)	Cerrar (Esc)	Fermer (Échap)	Schließen (Esc)
+English only. Checked on this computer, with nothing sent anywhere. Your text changes only when you change it, or accept a replacement of your own.	Solo en inglés. Se revisa en este equipo, sin enviar nada a ninguna parte. Su texto solo cambia cuando usted lo cambia o acepta un reemplazo suyo.	En anglais seulement. La vérification se fait sur cet ordinateur et rien n’est envoyé. Votre texte ne change que si vous le modifiez ou acceptez un remplacement écrit par vous.	Nur für Englisch. Geprüft wird auf diesem Computer, nichts wird verschickt. Ihr Text ändert sich nur, wenn Sie ihn ändern oder eine eigene Ersetzung annehmen.
+Choices for this document are kept only until it’s closed or locked.	Las decisiones sobre este documento solo se guardan hasta que se cierre o se bloquee.	Les choix pour ce document ne sont gardés que jusqu’à sa fermeture ou son verrouillage.	Entscheidungen zu diesem Dokument gelten nur, bis es geschlossen oder gesperrt wird.
+Show more	Mostrar más	Afficher plus	Mehr anzeigen
+Hidden by you	Ocultado por usted	Masqué par vous	Von Ihnen ausgeblendet
+What to check	Qué revisar	Quoi vérifier	Was geprüft wird
+Nothing to mark.	Nada que marcar.	Rien à signaler.	Nichts zu markieren.
+1 mark	1 marca	1 repère	1 Markierung
+{0} marks	{0} marcas	{0} repères	{0} Markierungen
+This kind of view isn’t checked.	Este tipo de vista no se revisa.	Ce type de vue n’est pas vérifié.	Diese Art von Ansicht wird nicht geprüft.
+The check couldn’t finish.	No se pudo terminar la revisión.	La vérification n’a pas pu aboutir.	Die Prüfung konnte nicht abgeschlossen werden.
+Use instead:	Use en su lugar:	À utiliser à la place :	Stattdessen verwenden:
+Previous place	Lugar anterior	Endroit précédent	Vorherige Stelle
+Next place	Lugar siguiente	Endroit suivant	Nächste Stelle
+Place {0} of {1}	Lugar {0} de {1}	Endroit {0} sur {1}	Stelle {0} von {1}
+Accept	Aceptar	Accepter	Annehmen
+Ignore	Ignorar	Ignorer	Ignorieren
+Put your replacement in	Poner su reemplazo	Mettre votre remplacement	Ihre Ersetzung einsetzen
+Fix it: go to these words in the editor	Corregirlo: ir a estas palabras en el editor	Le corriger : aller à ces mots dans l’éditeur	Beheben: zu diesen Wörtern im Editor gehen
+It’s fine here: hide this mark in this spot	Aquí está bien: ocultar esta marca en este lugar	C’est correct ici : masquer ce repère à cet endroit	Hier ist es in Ordnung: diese Markierung an dieser Stelle ausblenden
+It’s fine in this folder: stop marking this here and in the folders inside	Está bien en esta carpeta: dejar de marcarlo aquí y en las carpetas que contiene	C’est correct dans ce dossier : ne plus le signaler ici ni dans ses sous-dossiers	In diesem Ordner ist es in Ordnung: hier und in den Unterordnern nicht mehr markieren
+Show again	Mostrar de nuevo	Réafficher	Wieder anzeigen
+Fine in this folder:	Está bien en esta carpeta:	Correct dans ce dossier :	In diesem Ordner in Ordnung:
+Fine here	Está bien aquí	Correct ici	Hier in Ordnung
+The text has changed, so it was checked again	El texto ha cambiado, así que se revisó de nuevo	Le texte a changé, il a donc été vérifié à nouveau	Der Text hat sich geändert und wurde deshalb erneut geprüft
+There’s formatting inside these words, so change them yourself	Hay formato dentro de estas palabras, así que cámbielas usted	Ces mots contiennent de la mise en forme : modifiez-les vous-même	In diesen Wörtern steckt Formatierung, ändern Sie sie bitte selbst
+Changed. Undo with Ctrl+Z; nothing is saved until you save	Cambiado. Deshaga con Ctrl+Z; nada se guarda hasta que usted guarde	Modifié. Annulez avec Ctrl+Z ; rien n’est enregistré tant que vous n’enregistrez pas	Geändert. Rückgängig mit Strg+Z; gespeichert wird erst, wenn Sie speichern
+Your never-write list	Su lista de lo que nunca escribir	Votre liste à ne jamais écrire	Ihre Nie-schreiben-Liste
+Repeated words	Palabras repetidas	Mots répétés	Wiederholte Wörter
+Repeated phrases	Frases repetidas	Expressions répétées	Wiederholte Wendungen
+Sentences that start the same way	Oraciones que empiezan igual	Phrases qui commencent de la même façon	Sätze mit gleichem Anfang
+Very even sentence lengths	Oraciones de longitud muy pareja	Phrases de longueurs très égales	Sehr gleichmäßige Satzlängen
+Stock phrases	Frases hechas	Formules toutes faites	Floskeln
+Overused sentence shapes	Estructuras de oración muy gastadas	Tournures de phrase usées	Abgenutzte Satzmuster
+This word is used {0} times within {1} words	Esta palabra se usa {0} veces en {1} palabras	Ce mot est employé {0} fois en {1} mots	Dieses Wort kommt innerhalb von {1} Wörtern {0}-mal vor
+This phrase is used {0} times within {1} words	Esta frase se usa {0} veces en {1} palabras	Cette expression est employée {0} fois en {1} mots	Diese Wendung kommt innerhalb von {1} Wörtern {0}-mal vor
+{0} sentences in a row start with this word	{0} oraciones seguidas empiezan con esta palabra	{0} phrases de suite commencent par ce mot	{0} Sätze hintereinander beginnen mit diesem Wort
+{0} sentences in a row are about the same length ({1} to {2} words)	{0} oraciones seguidas tienen casi la misma longitud (de {1} a {2} palabras)	{0} phrases de suite ont à peu près la même longueur (de {1} à {2} mots)	{0} Sätze hintereinander sind ungefähr gleich lang ({1} bis {2} Wörter)
+A stock phrase: it turns up in a lot of writing, and AI writing leans on phrases like it	Una frase hecha: aparece en muchos textos, y la escritura de la IA recurre a frases así	Une formule toute faite : on la trouve dans beaucoup de textes, et l’écriture des IA s’appuie sur ce genre de formules	Eine Floskel: Sie taucht in vielen Texten auf, und KI-Texte stützen sich auf solche Wendungen
+A sentence shape AI writing leans on: {0}	Una estructura de oración a la que recurre la escritura de la IA: {0}	Une tournure sur laquelle s’appuie l’écriture des IA : {0}	Ein Satzmuster, auf das sich KI-Texte stützen: {0}
+On your never-write list	Está en su lista de lo que nunca escribir	Sur votre liste à ne jamais écrire	Steht auf Ihrer Nie-schreiben-Liste
+not just one thing, it’s another	no es solo una cosa, es otra	ce n’est pas seulement une chose, c’en est une autre	nicht nur das eine, sondern das andere
+not only one thing but another	no solo una cosa sino también otra	non seulement une chose mais aussi une autre	nicht nur das eine, sondern auch das andere
+The phrase list can’t be read: the file is damaged.	No se puede leer la lista de frases: el archivo está dañado.	Impossible de lire la liste d’expressions : le fichier est endommagé.	Die Wendungsliste kann nicht gelesen werden: Die Datei ist beschädigt.
+The phrase list can’t be read: this isn’t a phrase list file.	No se puede leer la lista de frases: no es un archivo de lista de frases.	Impossible de lire la liste d’expressions : ce n’est pas un fichier de liste d’expressions.	Die Wendungsliste kann nicht gelesen werden: Das ist keine Wendungslisten-Datei.
+The phrase list can’t be read: the file is far too big.	No se puede leer la lista de frases: el archivo es demasiado grande.	Impossible de lire la liste d’expressions : le fichier est beaucoup trop gros.	Die Wendungsliste kann nicht gelesen werden: Die Datei ist viel zu groß.
+The phrase list was saved by a newer version of an app. Update this one to use it.	Una versión más reciente de una aplicación guardó la lista de frases. Actualice esta para usarla.	La liste d’expressions a été enregistrée par une version plus récente d’une application. Mettez celle-ci à jour pour l’utiliser.	Die Wendungsliste wurde von einer neueren Version einer App gespeichert. Aktualisieren Sie diese, um sie zu nutzen.
+The phrase list can’t be opened ({0}).	No se puede abrir la lista de frases ({0}).	Impossible d’ouvrir la liste d’expressions ({0}).	Die Wendungsliste kann nicht geöffnet werden ({0}).

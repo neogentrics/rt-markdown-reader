@@ -37,6 +37,7 @@ import { createPrefsUi } from './prefs-ui.js';
 import { createAppsUi } from './apps-ui.js';
 import { createToolbarUi } from './toolbar-ui.js';
 import { createHelpUi } from './help-ui.js';
+import { createWritingUi } from './writing-ui.js';
 import { resolveWiki, relative, dirOf, slugify as wikiSlug } from '../main/notes-core.js';
 import './styles/app.css';
 
@@ -84,6 +85,7 @@ let historyUi = null;
 let keysUi = null;
 let notesUi = null;
 let readUi = null;
+let writingUi = null;
 let addonsUi = null;
 let syncUi = null;
 let aboutUi = null;
@@ -172,7 +174,8 @@ function renderInto(tab, doc, { preview = false } = {}) {
   if (doc.data === 'csv' || doc.data === 'tsv') makeSortable(tab.el);
   readUi?.afterRender(tab);
   updateTabButton(tab);
-  return renderMermaid(tab.el, false).then(() => addonsUi?.drawBlocks(tab.el)).then(() => highlights?.apply(tab));
+  return renderMermaid(tab.el, false).then(() => addonsUi?.drawBlocks(tab.el)).then(() => highlights?.apply(tab))
+    .then(() => { if (tab === activeTab()) writingUi?.schedule(); });
 }
 
 /** Re-render a tab in place (e.g. after its highlights changed), keeping its scroll position. */
@@ -353,6 +356,7 @@ function showActiveDoc() {
   if (sidebar?.panel() === 'history') historyUi?.render(tab);
   notesUi?.renderBacklinks(tab);
   notesUi?.renderRelated(tab);
+  writingUi?.schedule();
 }
 
 function isBookmarked(p) { return !!p && (settings.bookmarks || []).some((b) => b.toLowerCase() === p.toLowerCase()); }
@@ -386,6 +390,7 @@ function updateChrome() {
     els.back.disabled = true;
     els.toc.innerHTML = '';
     els.sideFoot.innerHTML = '';
+    writingUi?.close();
   }
 }
 
@@ -883,7 +888,7 @@ $('welcome-showcase').onclick = async () => { const res = await api.showcase(); 
 $('welcome-new').onclick = () => editMode.newDocument('blank');
 $('recent-clear').onclick = () => api.clearRecent();
 $('btn-back').onclick = () => goBack();
-$('btn-toc').onclick = () => api.setSettings({ showToc: !settings.showToc });
+$('btn-toc').onclick = () => api.setSettings({ showToc: writingUi?.makeRoom() || !settings.showToc });     // a panel in its place gives it back
 $('btn-find').onclick = openFind;
 $('btn-larger').onclick = () => api.setSettings({ fontScale: settings.fontScale + 0.1 });
 $('btn-smaller').onclick = () => api.setSettings({ fontScale: settings.fontScale - 0.1 });
@@ -911,6 +916,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (!els.lightbox.hidden) closeLightbox();
     else if (!els.findBar.hidden) closeFind();
+    // Esc closes Writing Patterns from the panel or the page; in a box or the editor it belongs to that.
+    else if (writingUi?.isOpen() && !e.defaultPrevented && (writingUi.contains(e.target) || e.target === document.body || els.desk.contains(e.target))) writingUi.close();
     els.themeMenu.hidden = true;
   }
   if (e.key === 'BrowserBack') goBack();
@@ -989,6 +996,7 @@ api.onCommand(({ cmd, arg }) => {
     case 'compare-file': compareWithFile(); break;
     case 'compare-saved': compareWithSaved(); break;
     case 'highlight': highlights.create(); break;
+    case 'writing': writingUi.toggle(); break;
     case 'bookmark': toggleBookmark(); break;
     case 'export-pdf': publish.openDesigner(); break;
     case 'export-docx': publish.exportAs('docx'); break;
@@ -1058,7 +1066,10 @@ api.onCommand(({ cmd, arg }) => {
   }
 });
 
-function showSidebar() { if (!settings.showToc) api.setSettings({ showToc: true }); }
+function showSidebar() {
+  writingUi?.makeRoom();            // on a narrow window Writing Patterns is in its place
+  if (!settings.showToc) api.setSettings({ showToc: true });
+}
 
 // ================================================================ connected notes (v2.3)
 /**
@@ -1233,6 +1244,8 @@ editMode = createEditMode({
   platform: () => platform,
   desk: els.desk,
   beforeEdit: () => split?.close(),
+  onShow: () => writingUi?.schedule(),         // entering edit mode doesn't redraw the page
+  onTyping: (tab) => writingUi?.typing(tab),
   citeTargets: () => citeUi.targets(),
   linkTargets: (tab) => ({ files: sidebar?.allFiles() || [], style: settings.wikiLinks === 'markdown' ? 'markdown' : 'wiki', from: tab.doc.path || '' }),
 });
@@ -1269,6 +1282,12 @@ historyUi = createHistoryUi({
   textOf: (t) => (t.editing && t.editor ? t.editor.getText() : t.doc.content),
 });
 keysUi = createKeysUi({ api, platform: () => platform });
+writingUi = createWritingUi({
+  api, activeTab, toast, deskFor,
+  enterEdit: (tab) => editMode.enter(tab),
+  reveal: (el, tab) => readUi?.reveal(el, tab),
+  translate: (s) => uiText.t(s),
+});
 palette = createPalette({
   tabs: () => tabs,
   activeTab,

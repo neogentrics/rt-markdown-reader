@@ -1,0 +1,62 @@
+/* Writing Patterns (3.15): the panel on the right, and its marks. */
+.writing-panel {
+  flex: 0 0 320px; width: 320px; display: flex; flex-direction: column; min-height: 0;
+  border-left: 1px solid var(--chrome-border); background: var(--sidebar-fill); color: var(--text); font-size: 13px;
+}
+.writing-panel[hidden] { display: none; }
+.wp-head { display: flex; align-items: center; gap: 4px; padding: 8px 10px 8px 14px; border-bottom: 1px solid var(--chrome-border); }
+.wp-head h2 { flex: 1; margin: 0; font-size: 13px; color: var(--heading); }
+.wp-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 12px 24px; }
+.wp-note { margin: 0 0 10px; font-size: 12px; color: var(--text-soft); }
+.wp-status { margin: 0 0 8px; font-weight: 600; color: var(--heading); }
+.wp-problem { margin: 0 0 10px; padding: 8px 10px; border: 1px solid var(--chrome-border); border-radius: 8px; color: var(--heading); }
+.wp-list, .wp-section ul { list-style: none; margin: 0; padding: 0; }
+.wp-card, .wp-section li { margin: 0 0 8px; padding: 9px 11px; border: 1px solid var(--chrome-border); border-radius: 9px; background: var(--page); }
+.wp-card.current { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.wp-rule { margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--text-soft); }
+.wp-quote {
+  display: block; width: 100%; margin: 0 0 4px; padding: 0; border: 0; background: none; cursor: pointer; text-align: start;
+  font: 600 13.5px var(--font-sans); color: var(--heading); overflow-wrap: anywhere;
+  max-height: 4.4em; overflow: hidden;
+}
+.wp-quote:hover { text-decoration: underline; }
+.wp-reason, .wp-instead { margin: 0 0 6px; color: var(--text-soft); overflow-wrap: anywhere; }
+.wp-label { margin: 0 0 4px; color: var(--heading); font-weight: 600; overflow-wrap: anywhere; }
+.wp-instead strong { color: var(--heading); }
+.wp-places { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: var(--text-soft); }
+.wp-step, .wp-do {
+  border: 1px solid var(--chrome-border); border-radius: 7px; background: transparent; color: var(--heading);
+  font: 600 12.5px var(--font-sans); cursor: pointer;
+}
+.wp-step { width: 26px; height: 24px; }
+.wp-do { padding: 4px 11px; }
+.wp-step:hover, .wp-do:hover { background: var(--btn-hover); }
+.wp-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.wp-section { margin-top: 14px; border-top: 1px solid var(--chrome-border); padding-top: 10px; }
+.wp-section summary { cursor: pointer; font-weight: 600; color: var(--heading); }
+.wp-section ul { margin-top: 8px; }
+.wp-check { display: flex; align-items: center; gap: 8px; padding: 6px 0 0; cursor: pointer; }
+
+/* On a narrow window the sidebar makes room for the panel; on a narrower one, the preview does while editing. */
+@media (max-width: 1100px) {
+  body.writing-open .sidebar { display: none; }
+}
+@media (max-width: 900px) {
+  .writing-panel { flex-basis: 270px; width: 270px; }
+  body.writing-open.editing .desk { display: none; }
+}
+
+/* Marks are violet with a wavy line, so they're told apart from Find and from your highlights. */
+::highlight(nmr-writing) { background-color: rgb(122 92 255 / .2); text-decoration: underline wavy rgb(122 92 255); }
+::highlight(nmr-writing-current) { background-color: rgb(122 92 255 / .42); text-decoration: underline wavy rgb(122 92 255); }
+.cm-writing { background: rgb(122 92 255 / .2); text-decoration: underline wavy rgb(122 92 255); }
+.cm-writing-current { background: rgb(122 92 255 / .42); }
+:root[data-theme="contrast"] ::highlight(nmr-writing) { background-color: Mark; color: MarkText; }
+:root[data-theme="contrast"] ::highlight(nmr-writing-current) { background-color: Highlight; color: HighlightText; }
+:root[data-theme="contrast"] .cm-writing { background: Mark; color: MarkText; }
+:root[data-theme="contrast"] .cm-writing * { color: MarkText; }
+:root[data-theme="contrast"] .cm-writing-current, :root[data-theme="contrast"] .cm-writing-current * { background: Highlight; color: HighlightText; }
+
+@media print {
+  .writing-panel { display: none !important; }
+}

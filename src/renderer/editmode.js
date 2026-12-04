@@ -16,6 +16,8 @@ import { createTableUi } from './table-ui.js';
  * @param {() => void} ctx.showActiveDoc
  * @param {(msg:string) => void} ctx.toast
  * @param {() => void} ctx.syncSoon
+ * @param {(tab:any) => void} [ctx.onShow]  the editor for a tab (or none) is now on screen
+ * @param {(tab:any) => void} [ctx.onTyping]  the text in a tab's editor changed
  * @param {() => string} ctx.platform
  * @param {HTMLElement} ctx.desk
  */
@@ -97,6 +99,7 @@ export function createEditMode(ctx) {
         if (dirty !== tab.dirty) { tab.dirty = dirty; ctx.updateTabButton(tab); }
         refresh();
         schedulePreview(tab);
+        ctx.onTyping?.(tab);
       },
       onTopLine: (line) => syncPreviewTo(tab, line),
       onImages: (files, pos) => addImages(tab, files, pos),
@@ -318,6 +321,7 @@ export function createEditMode(ctx) {
     els.pane.hidden = !editing;
     els.banner.hidden = !(editing && tab.pendingDisk);
     refresh();
+    ctx.onShow?.(tab);
   }
 
   function refresh() {
