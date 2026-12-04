@@ -31,6 +31,14 @@ const tabLabels = (win) => win.$$eval('.tab .tab-label', (n) => n.map((x) => x.t
 const activeLabel = (win) => win.$eval('.tab.active .tab-label', (n) => n.textContent);
 const activeH1 = (win) => win.$eval('.page:not([hidden]) h1', (n) => n.textContent);
 const windowCount = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().length);
+// Electron counts a new window before the test driver lists it, so wait for the driver's own list.
+const listedWindows = async (app, count, timeout = 30000) => {
+  for (const end = Date.now() + timeout; app.windows().length < count;) {
+    if (Date.now() > end) throw new Error(`expected ${count} windows, the driver lists ${app.windows().length}`);
+    await new Promise((r) => setTimeout(r, 50));
+  }
+  return app.windows();
+};
 
 (async () => {
   // ------------------------------------------------------------------ first launch
@@ -111,9 +119,8 @@ const windowCount = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.g
   await step('Move Tab to New Window splits it off into a second window', async () => {
     await menu(app, 'move-tab-to-window');
     await win.waitForFunction(() => document.querySelectorAll('.tab').length === 2);
-    await new Promise((r) => setTimeout(r, 1500));
+    const second = (await listedWindows(app, 2)).find((w) => w !== win);
     assert.equal(await windowCount(app), 2);
-    const second = app.windows().find((w) => w !== win);
     await second.waitForSelector('.page:not([hidden]) #third-document', { timeout: 15000 });
     assert.deepEqual(await tabLabels(second), ['third']);
   });
@@ -173,6 +180,7 @@ const windowCount = (app) => app.evaluate(({ BrowserWindow }) => BrowserWindow.g
   await step('relaunch restores both windows and their tabs', async () => {
     const first = await app.firstWindow();
     await first.waitForSelector('.tab', { timeout: 20000 });
+    await listedWindows(app, 2);
     await new Promise((r) => setTimeout(r, 2500));
     assert.equal(await windowCount(app), 2);
     const all = [];
