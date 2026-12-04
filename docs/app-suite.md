@@ -234,7 +234,7 @@ Today `hello` returns `accepts`, and in every app it reads `['markdown', 'text']
 
 ## Writing patterns in every app that edits text
 
-Raised by the owner on 2026-11-27. **Not scheduled: no session starts on it until the owner says go.** Each app's session adds it to its own roadmap, where it fits. It is an important feature.
+Raised by the owner on 2026-11-27. **The owner said go for RT Markdown Reader on 2026-11-30: it's being built there as v3.15 and isn't released. No other app's session starts on it until the owner says go.** Each app's session adds it to its own roadmap, where it fits. It is an important feature.
 
 **What it is.** A *Writing patterns* check in every app where a person writes or edits text. It finds the patterns that make writing sound machine-made or careless, so the person can correct, edit or keep each one. The owner's reason: someone weak at grammar may use AI to fix their writing, and AI leaves habits behind: the same words and phrases again and again, stock phrases, writing that is too even and too tidy. People should be able to see those and make the text sound like themselves.
 
@@ -243,7 +243,7 @@ Raised by the owner on 2026-11-27. **Not scheduled: no session starts on it unti
 1. **A local check, no AI.** It runs on the computer, offline and free, and every flag says why ("used 6 times in this chapter"). It finds repeated words and phrases within a stretch of text, repeated sentence openings, very even sentence lengths, stock phrases and constructions that AI overuses, and the person's own banned phrases. This does most of the work, and it is built first.
 2. **An optional AI pass,** for what rules can't see. It works with the person's own choice of service, including a local model, and is off until turned on, like every other AI feature in the suite.
 
-**The person's own list.** A list of phrases the person never wants to see ("he reached for his sword with two fingers"), kept per folder or project, like the pronunciation list in RT Markdown Reader. It is also counted across a whole book or series, so a habit that appears forty times is visible. The list can be exported as a "never write these" block to paste into an AI session, so the same list fixes the text and stops the habit at the source.
+**The person's own list.** A list of phrases the person never wants to see ("the lantern sighed like an old friend"), kept per folder or project, like the pronunciation list in RT Markdown Reader. It is also counted across a whole book or series, so a habit that appears forty times is visible. The list can be exported as a "never write these" block to paste into an AI session, so the same list fixes the text and stops the habit at the source.
 
 **Rules for every app.**
 
