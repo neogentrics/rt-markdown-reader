@@ -245,6 +245,8 @@ Raised by the owner on 2026-11-27. **Not scheduled: no session starts on it unti
 
 **The person's own list.** A list of phrases the person never wants to see ("he reached for his sword with two fingers"), kept per folder or project, like the pronunciation list in RT Markdown Reader. It is also counted across a whole book or series, so a habit that appears forty times is visible. The list can be exported as a "never write these" block to paste into an AI session, so the same list fixes the text and stops the habit at the source.
 
+**The shared list's file (the owner agreed, 2026-12-01).** One file, `writing/phrases.json` in the App Link folder, holding a list for everywhere and lists for particular folders. Its format, and what an app must do before writing it, are in [`src/main/writing/README.md`](../src/main/writing/README.md). RT Markdown Reader's code for it isn't on screen yet, and no other app reads it.
+
 **Rules for every app.**
 
 - Flags show as marks the person accepts, rejects or ignores, never applied automatically. Ignoring one remembers it.
