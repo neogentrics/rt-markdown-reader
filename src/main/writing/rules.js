@@ -6,10 +6,11 @@
 // `key` says what was found (the word, the phrase, the listed entry), so it can be told apart from others.
 // `reason` is a sentence in English; `values` holds its numbers, for an app that words it its own way.
 const { parseProse, spot } = require('./text.js');
-const { createMatcher } = require('./match.js');
+const { createMatcher, phraseId } = require('./match.js');
 const { isCommon, STOCK_PHRASES, CONSTRUCTIONS } = require('./english.js');
 
 const RULES = [
+  { id: 'banned-phrase', name: 'Your never-write list' },
   { id: 'repeated-word', name: 'Repeated words' },
   { id: 'repeated-phrase', name: 'Repeated phrases' },
   { id: 'same-opening', name: 'Sentences that start the same way' },
@@ -210,6 +211,15 @@ function listed(blocks, entries, describe) {
   return findings;
 }
 
+function bannedPhrases(blocks, banned = []) {
+  return listed(blocks, banned.filter((e) => phraseId(e?.phrase)), (entry) => ({
+    rule: 'banned-phrase',
+    key: phraseId(entry.phrase),
+    reason: 'On your never-write list',
+    values: { phrase: entry.phrase, instead: entry.instead || '', folder: entry.folder ?? null },
+  }));
+}
+
 function stockPhrases(blocks, stock = {}) {
   const off = new Set((stock.remove || []).map((p) => String(p).toLowerCase()));
   const entries = [...STOCK_PHRASES.filter((p) => !off.has(p.toLowerCase())), ...(stock.add || [])].map((phrase) => ({ phrase }));
@@ -247,6 +257,7 @@ function constructions(blocks, off) {
  * @param {object} [options]
  * @param {string[]} [options.off]  rules (or sentence shapes) switched off, by id
  * @param {{add?: string[], remove?: string[]}} [options.stock]  changes to the starter list of stock phrases
+ * @param {{phrase: string, instead?: string, folder?: string}[]} [options.banned]  the person's own never-write list
  * @param {object} [options.limits]  changes to LIMITS
  * @returns {{findings: object[], words: number, sentences: number}} findings in the order they first appear
  */
@@ -268,6 +279,7 @@ function check(source, options = {}) {
   if (!off.has('repeated-word')) findings.push(...repeatedWords(words, names, limits, phrases.claimed));
   if (!off.has('same-opening')) findings.push(...sameOpenings(runs, limits));
   if (!off.has('even-lengths')) findings.push(...evenLengths(runs, limits));
+  if (!off.has('banned-phrase')) findings.push(...bannedPhrases(blocks, options.banned));
   if (!off.has('stock-phrase')) findings.push(...stockPhrases(blocks, options.stock));
   if (!off.has('construction')) findings.push(...constructions(blocks, off));
   findings.sort((a, b) => a.spots[0].start - b.spots[0].start || a.spots[0].end - b.spots[0].end);
