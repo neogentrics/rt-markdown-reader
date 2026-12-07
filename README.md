@@ -799,7 +799,7 @@ On macOS use `Cmd` instead of `Ctrl`. Any of these can be changed under *Prefere
   toolbar you can tidy.
 
 Coming next:
-- **v3.15 — Writing patterns:** a check for repeated words, stock phrases and your own never-write list, so writing sounds like you, with an optional AI second opinion. Built and ready; not released yet.
+- **v3.15 — Writing patterns:** a check for repeated words, stock phrases and your own never-write list, so writing sounds like you, with an optional AI second opinion. Released 2026-12-07.
 - **v4.0 — Writing studio:** book projects exported as EPUB, print-ready PDF and Word, Git built in,
   a folder published as a website, and an add-on gallery.
 - **Later, if needed:** shared review, a phone companion, writing together live.

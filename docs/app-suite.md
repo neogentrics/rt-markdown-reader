@@ -234,7 +234,7 @@ Today `hello` returns `accepts`, and in every app it reads `['markdown', 'text']
 
 ## Writing patterns in every app that edits text
 
-Raised by the owner on 2026-11-27. **The owner said go for RT Markdown Reader on 2026-11-30: it's built there as v3.15, is ready on main, and isn't released: it waits for the owner's yes. No other app's session starts on it until the owner says go.** Each app's session adds it to its own roadmap, where it fits. It is an important feature.
+Raised by the owner on 2026-11-27. **The owner said go for RT Markdown Reader on 2026-11-30: it's built there as v3.15, and was released on 2026-12-07. No other app's session starts on it until the owner says go.** Each app's session adds it to its own roadmap, where it fits. It is an important feature.
 
 **What it is.** A *Writing patterns* check in every app where a person writes or edits text. It finds the patterns that make writing sound machine-made or careless, so the person can correct, edit or keep each one. The owner's reason: someone weak at grammar may use AI to fix their writing, and AI leaves habits behind: the same words and phrases again and again, stock phrases, writing that is too even and too tidy. People should be able to see those and make the text sound like themselves.
 
