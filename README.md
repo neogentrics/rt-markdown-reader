@@ -66,6 +66,7 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 | **Automatic updates** | The installed app downloads new versions; *Restart to update* installs them without any installer screens |
 | **Listen & speak** *(new in 3.5)* | Export a document as an MP3 or an audiobook with chapters, dictate instead of typing, read aloud through your slides, teach the voices how to say names, and choose your speakers and microphone ([details](#listen--speak)) |
 | **A toolbar you control** *(new in 3.14)* | Hide, reorder or shrink the toolbar's buttons, or show names beside them, and read aloud from a button. What you hide stays in the menus and in `Ctrl+K`; what doesn't fit a narrow window moves into *More*. |
+| **Writing patterns** *(new in 3.15)* | *View → Writing Patterns* marks repeated words and phrases, sentences that start or run alike, stock phrases and your own never-write list, each with its reason, and each a mark you accept, reject or ignore. Keep a never-write list for everywhere or for a folder, count it across a series, hand it to an AI session, and optionally ask your own AI service for a second opinion. English only, and it never changes your text by itself |
 | **Your apps at a glance** *(new in 3.14)* | A toolbar button shows which other Recon Towers apps are linked, open, installed or missing, with a button to open, link or get each one. Finding an app never links it. |
 | **Linked apps** *(new in 3.6)* | Link other Recon Towers apps on your computer and send documents between them, with their pictures and no accounts. *Send to StoryTracker* works with no link at all ([details](help/09-sync.md)) |
 | **Automations** *(3.7)* | Send documents to n8n, Make, Zapier, Home Assistant or your own script, and get the answer back as a document or a change ([details](help/07-ai.md)) |
@@ -794,11 +795,11 @@ On macOS use `Cmd` instead of `Ctrl`. Any of these can be changed under *Prefere
   Reading Aloud*, nine blended voices, less dead air between sentences, and dashes read as pauses.
 - **v3.13** added a Metallic look beside Solid and Glass: raised, brushed-metal toolbars, tabs, sidebar and dialogs, with a test that
   measures the contrast of every part in every theme.
+- **v3.14** added a small indicator that shows which other Recon Towers apps are linked, open, installed or missing, and a
+  toolbar you can tidy.
 
 Coming next:
-- **v3.14 — Your apps at a glance:** a small indicator that shows which other Recon Towers apps are linked, and a
-  toolbar you can tidy.
-- **v3.15 — Writing patterns:** a check for repeated words, stock phrases and your own banned phrases, so writing sounds like you. Being built; not released.
+- **v3.15 — Writing patterns:** a check for repeated words, stock phrases and your own never-write list, so writing sounds like you, with an optional AI second opinion. Built and ready; not released yet.
 - **v4.0 — Writing studio:** book projects exported as EPUB, print-ready PDF and Word, Git built in,
   a folder published as a website, and an add-on gallery.
 - **Later, if needed:** shared review, a phone companion, writing together live.

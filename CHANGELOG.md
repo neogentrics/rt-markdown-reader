@@ -4,7 +4,7 @@ All notable changes to RT Markdown Reader (Neo Markdown Reader until 3.4.1) are 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [3.15.0] - Unreleased
+## [3.15.0] - 2026-12-07
 
 ### Added
 - **Writing patterns** (*View → Writing Patterns*, also in `Ctrl+K`): a panel that lists each pattern with its reason and marks it on the page and in the editor. **Accept** takes you to the words in the editor, or puts in the replacement you gave a phrase on your own list (undoable, and nothing is saved until you save). **Reject** hides that mark in that spot. **Ignore** stops marking it in that folder and the folders inside. Both can be undone, and each check can be switched off. Nothing about a locked document is stored.
@@ -13,7 +13,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **An optional AI pass** for Writing patterns, off until you turn it on in the panel (*AI pass (optional)*). It uses the AI service you set up in AI Assist, and sends the open document (or your selection) only when you press **Ask the AI to look**, one request each press, and never from a locked document. It points out habits and says why; it never suggests rewrites. Anything it says about words that aren’t in your text is thrown away. Its notes are marks like the others: accept, reject or ignore each, and nothing in your document changes by itself.
 
 ### Changed
-- **Docs:** the notes on *Writing patterns* now say Reader is building it, and its example of a banned phrase is a made-up one.
+- **Docs:** the notes on *Writing patterns* say what Reader has built, and the example of a banned phrase is a made-up one.
+- **Tests:** every test now deletes the temporary folders it makes, so a test machine no longer fills up; a few timing-dependent end-to-end waits were made patient enough for slow Mac and Windows runners.
 
 ## [3.14.0] - 2026-11-30
 

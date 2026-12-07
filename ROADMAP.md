@@ -47,7 +47,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.12](#v312--warmer-livelier-voices) | Warmer, livelier voices | ✅ Released ([3.12.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.12.0)) |
 | [v3.13](#v313--metallic-finish) | Metallic finish | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.0)) · ✅ [3.13.1](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.1) |
 | [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | ✅ Released 2026-11-30 |
-| [v3.15](#v315--writing-patterns) | Writing patterns | Building |
+| [v3.15](#v315--writing-patterns) | Writing patterns | 📦 Built, release waits for the owner |
 | [v3.16](#v316--git-built-in) | Git built in | Planned |
 | [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | Planned |
 | [v3.18](#v318--add-on-gallery) | Add-on gallery | Planned |
@@ -369,7 +369,7 @@ Metallic is layered gradients, not blur: a light highlight along the top, a dark
 
 ## v3.15 — Writing patterns
 
-🙋 Find the habits that make writing sound machine-made, so you can fix them. Raised by the owner on 2026-11-27, for every app that edits text (see `docs/app-suite.md`). **The owner said go on 2026-11-30. Building now, not released.**
+🙋 Find the habits that make writing sound machine-made, so you can fix them. Raised by the owner on 2026-11-27, for every app that edits text (see `docs/app-suite.md`). **The owner said go on 2026-11-30. All three features below are built and on main; 3.15.0 is ready and not released, it waits for the owner's yes.**
 
 | Feature | Size | Details |
 |---|:-:|---|
