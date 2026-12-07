@@ -217,14 +217,18 @@ test('writing: the starter lists are sound', () => {
 });
 
 test('writing: the folder stands on its own, so it can be moved or shared', () => {
+  // Only the file that saves the phrase list may use Node, and only its file and path parts.
+  const node = { 'phrase-store.js': ['node:fs', 'node:path'] };
   const dir = new URL('../src/main/writing/', import.meta.url);
   const files = fs.readdirSync(dir).filter((f) => f.endsWith('.js'));
   assert.ok(files.length >= 4);
   for (const file of files) {
     const code = fs.readFileSync(new URL(file, dir), 'utf8');
     for (const [, wanted] of code.matchAll(/\b(?:require|import)\s*\(\s*['"]([^'"]+)['"]|\bfrom\s+['"]([^'"]+)['"]/g)) {
+      if (node[file]?.includes(wanted)) continue;
       assert.match(wanted || '', /^\.\/[\w-]+\.js$/, `${file} asks for ${wanted}`);
     }
+    if (!node[file]) assert.ok(!code.includes("require('./phrase-store.js')"), `${file} would bring Node with it`);
     assert.doesNotMatch(code, /\b(?:process|window|document)\.\w|\b__dirname\b/, `${file} leans on Node or the page`);
   }
 });

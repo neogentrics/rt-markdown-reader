@@ -13,11 +13,15 @@ function compilePhrase(phrase) {
   return anchor < 0 ? null : { words, anchor };
 }
 
+/** What makes two listed phrases the same one: their words, however they're typed. Null if there are none. */
+const phraseId = (phrase) => compilePhrase(phrase)?.words.map((w) => w.norm).join(' ') ?? null;
+
 /**
  * A matcher for a list of phrases. Each entry is { phrase, ... }; whatever else it carries comes back with a hit.
+ * Where one hit lies inside a longer one only the longer is given, unless `all` is asked for.
  * @returns {(sentence: object) => {entry: object, first: number, last: number}[]} word numbers within the sentence
  */
-function createMatcher(entries) {
+function createMatcher(entries, { all = false } = {}) {
   const byWord = new Map();
   const had = new Set();
   for (const entry of entries) {
@@ -46,6 +50,7 @@ function createMatcher(entries) {
         if (fits) hits.push({ entry: p.entry, first, last });
       }
     }
+    if (all) return hits;
     // Where one hit lies inside another, the longer one says it all.
     hits.sort((a, b) => a.first - b.first || b.last - a.last);
     let reached = -1;
@@ -57,4 +62,4 @@ function createMatcher(entries) {
   };
 }
 
-module.exports = { createMatcher, compilePhrase };
+module.exports = { createMatcher, compilePhrase, phraseId };
