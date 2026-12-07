@@ -77,6 +77,7 @@ delete env.ELECTRON_RUN_AS_NODE;
   const menu = (id) => app.evaluate(({ Menu }, i) => Menu.getApplicationMenu().getMenuItemById(i).click(), id);
   const aiCards = () => win.$$eval('.wp-card', (list) => list.filter((c) => c.querySelector('.wp-rule').textContent === 'AI notes')
     .map((c) => ({ quote: c.querySelector('.wp-quote').textContent, reason: c.querySelector('.wp-reason').textContent })));
+  const aiCardCount = (n) => win.waitForFunction((want) => [...document.querySelectorAll('.wp-card .wp-rule')].filter((r) => r.textContent === 'AI notes').length === want, n);
   const aiStatus = () => win.textContent('#wp-ai-status');
   const editorText = () => win.evaluate(() => window.__editorKit.findView(document.querySelector('.editor-host:not([hidden]) .cm-editor')).state.doc.toString());
   const aiCard = (quote) => win.locator('.wp-card', { has: win.locator('.wp-rule', { hasText: 'AI notes' }) }).filter({ has: win.locator('.wp-quote', { hasText: quote }) });
@@ -125,6 +126,7 @@ delete env.ELECTRON_RUN_AS_NODE;
   });
 
   await step('only notes whose words are really in the text are shown, each with its reason and place', async () => {
+    await aiCardCount(2);                  // the message comes a moment before the cards are drawn
     assert.match(await aiStatus(), /2 notes from the AI\./);
     assert.match(await aiStatus(), /1 was left out because its words aren’t in the text\./);
     const cards = await aiCards();
@@ -156,8 +158,7 @@ delete env.ELECTRON_RUN_AS_NODE;
     if (!(await win.$eval('#wp-hidden', (d) => d.open))) await win.click('#wp-hidden summary');
     assert.match(await win.textContent('#wp-hidden summary'), /\(2\)/);
     while (await win.getByRole('button', { name: 'Show again' }).count()) await win.getByRole('button', { name: 'Show again' }).first().click();
-    await win.waitForFunction(() => document.querySelectorAll('.wp-card').length > 0);
-    assert.equal((await aiCards()).length, 2);
+    await aiCardCount(2);
   });
 
   await step('with words selected, only the selection is sent', async () => {
@@ -189,7 +190,7 @@ delete env.ELECTRON_RUN_AS_NODE;
   await step('Clear AI notes removes them, and switching the pass off forgets them and is remembered', async () => {
     reply = JSON.stringify([{ quote: 'Nobody wrote', why: 'A flat opening.' }]);
     await win.click('#wp-ai-run');
-    await win.waitForFunction(() => document.querySelectorAll('.wp-card').length > 0 && /1 note from the AI/.test(document.getElementById('wp-ai-status').textContent));
+    await aiCardCount(1);
     await win.click('#wp-ai-clear');
     await win.waitForFunction(() => ![...document.querySelectorAll('.wp-card .wp-rule')].some((n) => n.textContent === 'AI notes'));
     await win.click('#wp-ai-run');
