@@ -9,6 +9,8 @@ const { Settings, FONTS, FONT_NAMES, cleanAccelerator } = require('./settings');
 const { PronunciationStore } = require('./pronounce');
 const { WritingMemory } = require('./writing-memory');
 const { PhraseStore, fileIn: phraseFile } = require('./writing/phrase-store');
+const { PhraseError, neverWriteBlock, STOCK_PHRASES } = require('./writing');
+const { countFolder } = require('./writing-folder');
 const { DictationStore } = require('./dictation');
 const { SmartStore } = require('./smart-search');
 const { isMarkdownPath, isLockedPath, isOpenablePath, isViewablePath, isDataPath, fileFromArgv, readMarkdown, readDocument, isWritable, encodeForSave } = require('./files');
@@ -839,6 +841,7 @@ function rebuildMenu() {
         cmd('focus-mode', 'Focus Mode', 'F8'),
         cmd('split-toggle', 'Split View', 'CmdOrCtrl+\\'),
         cmd('writing', 'Writing Patterns'),
+        moved(cmd('never-write', 'Never-Write List…')),
         { type: 'separator' },
         { id: 'toggle-outline', label: 'Sidebar', type: 'checkbox', checked: s.showToc, accelerator: 'CmdOrCtrl+B', click: () => setSetting({ showToc: !settings.get().showToc }) },
         {
@@ -3085,13 +3088,94 @@ function registerIpc() {
   ipcMain.handle('writing:context', (_e, p) => {
     const doc = writingDoc(p);
     const lists = new PhraseStore(phraseFile(linkFolder())).read();
-    return { ...writingMemory.choices(doc), banned: lists.rulesFor(doc), problem: lists.problem?.message || '', kept: !!doc && !isLockedPath(doc) };
+    return { ...writingMemory.choices(doc), stock: writingMemory.stock(), banned: lists.rulesFor(doc), problem: lists.problem?.message || '', kept: !!doc && !isLockedPath(doc) };
   });
   ipcMain.handle('writing:ignore', (_e, p, choice) => !!writingDoc(p) && writingMemory.ignore(p, choice));
   ipcMain.handle('writing:unignore', (_e, folder, rule, key) => { if (isStr(folder, 4096) && isStr(rule, 40) && isStr(key, 2000)) writingMemory.unignore(folder, rule, key); });
   ipcMain.handle('writing:reject', (_e, p, rejection) => !!writingDoc(p) && writingMemory.reject(p, rejection));
   ipcMain.handle('writing:unreject', (_e, p, id) => { if (writingDoc(p) && isStr(id, 40)) writingMemory.unreject(p, id); });
   ipcMain.handle('writing:set-off', (_e, rules) => writingMemory.setOff(rules));
+
+  // The never-write list, kept in the folder the Recon Towers apps share (writing/README.md describes the file).
+  const phraseStore = () => new PhraseStore(phraseFile(linkFolder()));
+  const folderArg = (v) => (v === null || v === undefined ? null : isStr(v, 4096) && path.isAbsolute(v) ? v : false);
+  const isDirectory = (p) => { try { return fs.statSync(p).isDirectory(); } catch { return false; } };
+  /** The lists as the dialog shows them, with what's wrong if they can't be read. */
+  const phraseView = () => {
+    const store = phraseStore();
+    const lists = store.read();
+    return {
+      problem: lists.problem?.message || '',
+      file: store.file,
+      everywhere: lists.everywhere,
+      folders: lists.folders.map((f) => ({ path: f.path, phrases: f.phrases, missing: !isDirectory(f.path) })),
+      stock: writingMemory.stock(),
+      starter: STOCK_PHRASES,
+    };
+  };
+  /** Run a change to the lists. What the person should be told comes back as `error`; anything else is a bug. */
+  const changePhrases = (change) => {
+    try { return { ...change(), view: phraseView() }; } catch (err) {
+      if (err instanceof PhraseError) return { error: err.message, view: phraseView() };
+      throw err;
+    }
+  };
+  ipcMain.handle('writing:phrases', (e) => ({ ...phraseView(), root: stateFor(e)?.folder?.root || '' }));
+  ipcMain.handle('writing:phrase-add', (_e, folder, entry) => {
+    const where = folderArg(folder);
+    if (where === false || !entry || typeof entry.phrase !== 'string' || (entry.instead !== undefined && typeof entry.instead !== 'string')) return { error: 'That isn’t a phrase.', view: phraseView() };
+    return changePhrases(() => ({ did: phraseStore().add(where, { phrase: entry.phrase, ...(entry.instead !== undefined ? { instead: entry.instead } : {}) }) }));
+  });
+  ipcMain.handle('writing:phrase-remove', (_e, folder, phrase) => {
+    const where = folderArg(folder);
+    if (where === false || typeof phrase !== 'string') return { view: phraseView() };
+    return changePhrases(() => ({ removed: phraseStore().remove(where, phrase) }));
+  });
+  ipcMain.handle('writing:phrase-reconnect', async (e, from) => {
+    const st = stateFor(e);
+    if (!isStr(from, 4096) || !path.isAbsolute(from)) return { view: phraseView() };
+    const opts = { title: 'Choose where this folder is now', properties: ['openDirectory'] };
+    const res = await (st ? dlg.showOpenDialog(st.win, opts) : dialog.showOpenDialog(opts));
+    if (res.canceled || !res.filePaths[0]) return { view: phraseView() };
+    return changePhrases(() => ({ moved: phraseStore().reconnect(from, res.filePaths[0]) }));
+  });
+  ipcMain.handle('writing:phrase-import', async (e, into) => {
+    const st = stateFor(e);
+    const where = folderArg(into);
+    if (where === false) return { view: phraseView() };
+    const opts = { title: 'Import a phrase list', properties: ['openFile'], filters: [{ name: 'Phrase lists', extensions: ['json', 'txt', 'md'] }, { name: 'All files', extensions: ['*'] }] };
+    const res = await (st ? dlg.showOpenDialog(st.win, opts) : dialog.showOpenDialog(opts));
+    if (res.canceled || !res.filePaths[0]) return { view: phraseView() };
+    return changePhrases(() => {
+      const file = res.filePaths[0];
+      if (fs.statSync(file).size > 4 * 1024 * 1024) throw new PhraseError('damaged', 'That file is far too big to be a phrase list.');
+      return { added: phraseStore().importText(fs.readFileSync(file, 'utf8'), { into: where }) };
+    });
+  });
+  ipcMain.handle('writing:phrase-export', async (e) => {
+    const st = stateFor(e);
+    const opts = { title: 'Save your never-write list', defaultPath: 'never-write-list.json', filters: [{ name: 'Phrase lists', extensions: ['json'] }] };
+    const res = await (st ? dlg.showSaveDialog(st.win, opts) : dialog.showSaveDialog(opts));
+    if (res.canceled || !res.filePath) return { saved: false };
+    return changePhrases(() => { fs.writeFileSync(res.filePath, phraseStore().exportText()); return { saved: true }; });
+  });
+  /** The block to paste into an AI session: the list that applies in a folder (null: the one for everywhere), and on request the stock phrases too. */
+  ipcMain.handle('writing:phrase-block', (_e, folder, withStock) => {
+    const where = folderArg(folder);
+    if (where === false) return '';
+    const lists = phraseStore().read();
+    const { add, remove } = writingMemory.stock();
+    const off = new Set(remove.map((p) => p.toLowerCase()));
+    const stock = withStock === true ? [...STOCK_PHRASES.filter((p) => !off.has(p.toLowerCase())), ...add] : [];
+    return neverWriteBlock(where ? lists.rulesIn(where) : lists.everywhere, { stock });
+  });
+  /** How often each phrase appears across the folder that's open (a book, a series). */
+  ipcMain.handle('writing:phrase-count', async (e) => {
+    const st = stateFor(e);
+    if (!st?.folder?.scan) return { none: true };
+    return { root: st.folder.root, ...(await countFolder(st.folder.scan, phraseStore())) };
+  });
+  ipcMain.handle('writing:stock-set', (_e, stock) => writingMemory.setStock(stock));
 
   ipcMain.handle('tutorial:get', () => {
     const { tutorial, tutorialStep } = settings.get();

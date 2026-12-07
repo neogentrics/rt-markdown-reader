@@ -6,9 +6,9 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isLockedPath } = require('./files');
-const { RULES } = require('./writing');
+const { RULES, phraseId } = require('./writing');
 
-const LIMITS = Object.freeze({ perList: 2000, spots: 500, text: 2000, context: 64 });
+const LIMITS = Object.freeze({ perList: 2000, spots: 500, text: 2000, context: 64, stock: 500, phrase: 200 });
 const RULE_IDS = new Set(RULES.map((r) => r.id));
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
@@ -29,6 +29,22 @@ function cleanRejection(raw) {
   return choice && spots.length ? { id: text(raw.id, 40) || crypto.randomUUID(), ...choice, spots } : null;
 }
 
+/** Changes to the starter list of stock phrases: ones taken off it and ones of your own. */
+function cleanStock(raw) {
+  const list = (v) => {
+    const seen = new Set();
+    const out = [];
+    for (const item of Array.isArray(v) ? v : []) {
+      const phrase = typeof item === 'string' ? item.replace(/\s+/g, ' ').trim().slice(0, LIMITS.phrase) : '';
+      const id = phrase && phraseId(phrase);
+      if (id && !seen.has(id)) { seen.add(id); out.push(phrase); }
+      if (out.length >= LIMITS.stock) break;
+    }
+    return out;
+  };
+  return { add: list(raw?.add), remove: list(raw?.remove) };
+}
+
 const listsOf = (raw, clean) => Object.fromEntries(Object.entries(isObject(raw) ? raw : {})
   .map(([k, v]) => [k, (Array.isArray(v) ? v : []).map(clean).filter(Boolean).slice(-LIMITS.perList)])
   .filter(([, v]) => v.length));
@@ -36,13 +52,14 @@ const listsOf = (raw, clean) => Object.fromEntries(Object.entries(isObject(raw) 
 class WritingMemory {
   constructor(file) {
     this.file = file;
-    this.data = { version: 1, off: [], folders: {}, documents: {} };
+    this.data = { version: 1, off: [], stock: { add: [], remove: [] }, folders: {}, documents: {} };
     this.damaged = false;
     let saved;
     try { saved = fs.readFileSync(file, 'utf8'); } catch { return; }       // nothing remembered yet
     try {
       const raw = JSON.parse(saved);
       this.data.off = (Array.isArray(raw.off) ? raw.off : []).filter((id) => RULE_IDS.has(id));
+      this.data.stock = cleanStock(raw.stock);
       this.data.folders = listsOf(raw.folders, cleanChoice);
       this.data.documents = listsOf(raw.documents, cleanRejection);
     } catch { this.damaged = true; }
@@ -68,6 +85,17 @@ class WritingMemory {
   setOff(rules) {
     this.data.off = [...new Set((Array.isArray(rules) ? rules : []).filter((id) => RULE_IDS.has(id)))];
     this.save();
+  }
+
+  /** Changes to the starter stock phrases: { add: [...], remove: [...] }. */
+  stock() {
+    return { add: [...this.data.stock.add], remove: [...this.data.stock.remove] };
+  }
+
+  setStock(raw) {
+    this.data.stock = cleanStock(raw);
+    this.save();
+    return this.stock();
   }
 
   /** "Fine in this folder". Returns false for a document nothing is kept about. */

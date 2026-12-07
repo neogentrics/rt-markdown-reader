@@ -38,6 +38,7 @@ import { createAppsUi } from './apps-ui.js';
 import { createToolbarUi } from './toolbar-ui.js';
 import { createHelpUi } from './help-ui.js';
 import { createWritingUi } from './writing-ui.js';
+import { createPhrasesUi } from './phrases-ui.js';
 import { resolveWiki, relative, dirOf, slugify as wikiSlug } from '../main/notes-core.js';
 import './styles/app.css';
 
@@ -86,6 +87,7 @@ let keysUi = null;
 let notesUi = null;
 let readUi = null;
 let writingUi = null;
+let phrasesUi = null;
 let addonsUi = null;
 let syncUi = null;
 let aboutUi = null;
@@ -997,6 +999,7 @@ api.onCommand(({ cmd, arg }) => {
     case 'compare-saved': compareWithSaved(); break;
     case 'highlight': highlights.create(); break;
     case 'writing': writingUi.toggle(); break;
+    case 'never-write': phrasesUi.open(); break;
     case 'bookmark': toggleBookmark(); break;
     case 'export-pdf': publish.openDesigner(); break;
     case 'export-docx': publish.exportAs('docx'); break;
@@ -1287,7 +1290,9 @@ writingUi = createWritingUi({
   enterEdit: (tab) => editMode.enter(tab),
   reveal: (el, tab) => readUi?.reveal(el, tab),
   translate: (s) => uiText.t(s),
+  openPhrases: () => phrasesUi?.open(),
 });
+phrasesUi = createPhrasesUi({ api, toast, activeTab, changed: () => writingUi?.schedule(), translate: (s) => uiText.t(s) });
 palette = createPalette({
   tabs: () => tabs,
   activeTab,

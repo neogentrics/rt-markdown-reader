@@ -241,6 +241,7 @@
           <summary>What to check</summary>
           <div id="wp-rules"></div>
         </details>
+        <div class="wp-section"><button type="button" class="link-btn" id="wp-phrases">Your never-write list…</button></div>
       </div>
     </aside>
   </div>
@@ -731,6 +732,64 @@ Term
     <p class="grants-intro">Add-ons add code-block types, export formats and colour themes. Their code runs in a sealed sandbox: it can’t use the internet, read your files or change your documents. You approve what each one does before it’s installed.</p>
     <div class="addons-list" id="addons-list"></div>
     <div class="grants-actions"><button type="button" class="big-btn sm" id="addons-install">Install Add-on…</button><span class="spacer"></span><button type="button" class="link-btn" id="addons-done">Done</button></div>
+  </dialog>
+
+  <dialog class="shortcuts phrases-dlg" id="phrases-dlg" aria-labelledby="np-h">
+    <div class="ai-head"><h3 id="np-h">Your never-write list</h3><button type="button" class="tb-btn sm" id="np-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <p class="grants-intro">Words and phrases you never want in your writing. Writing Patterns marks them, and you can count them across a whole folder or series, or hand the list to an AI session. English only. The list is kept in the folder your Recon Towers apps share, so they can use it too.</p>
+    <p class="lock-msg" id="np-problem" role="alert" hidden></p>
+    <label class="field" for="np-scope">List
+      <select id="np-scope"></select>
+    </label>
+    <p class="hint-text" id="np-scope-note"></p>
+    <div class="np-reconnect" id="np-reconnect" hidden>
+      <p class="lock-msg">This folder isn’t where it was. If you moved or renamed it, say where it is now and its list comes with it.</p>
+      <button type="button" class="big-btn sm" id="np-reconnect-btn">Reconnect this folder…</button>
+    </div>
+    <ul class="np-list" id="np-list" aria-label="Phrases in this list"></ul>
+    <p class="hint-text" id="np-empty" hidden>Nothing on this list yet.</p>
+    <form class="np-form" id="np-form">
+      <label class="field" for="np-phrase">Phrase
+        <input type="text" id="np-phrase" maxlength="200" spellcheck="false" autocomplete="off">
+      </label>
+      <label class="field" for="np-instead">Say this instead (optional)
+        <input type="text" id="np-instead" maxlength="200" spellcheck="false" autocomplete="off">
+      </label>
+      <p class="hint-text">A * stands for any one word, so “a * of” finds “a lot of” and “a number of”.</p>
+      <p class="lock-msg" id="np-msg" role="alert"></p>
+      <div class="grants-actions"><button type="button" class="link-btn" id="np-cancel-edit" hidden>Stop changing</button><span class="spacer"></span><button type="submit" class="big-btn sm" id="np-add">Add to the list</button></div>
+    </form>
+    <details class="np-section" id="np-count-sec">
+      <summary>Count across the open folder</summary>
+      <p class="hint-text" id="np-count-note">Open a folder to count your phrases across all of its documents. Locked documents are left out and never opened.</p>
+      <button type="button" class="big-btn sm" id="np-count">Count</button>
+      <div id="np-counts" aria-live="polite"></div>
+    </details>
+    <details class="np-section" id="np-block-sec">
+      <summary>For an AI session</summary>
+      <p class="hint-text">Paste this at the start of a session so it avoids your phrases. It is made from the list chosen above, and the lists of the folders it is inside.</p>
+      <label class="np-check" for="np-stock"><input type="checkbox" id="np-stock"> Also add the built-in stock phrases</label>
+      <textarea id="np-block" rows="8" readonly spellcheck="false" aria-label="The block to paste"></textarea>
+      <div class="grants-actions"><button type="button" class="big-btn sm" id="np-copy">Copy</button><span class="spacer"></span></div>
+    </details>
+    <details class="np-section" id="np-stock-sec">
+      <summary>Stock phrases</summary>
+      <p class="hint-text">Phrases that turn up in a lot of writing, and that AI writing leans on. Writing Patterns marks them. Untick any you don’t mind, or add your own. These stay in this app only.</p>
+      <ul class="np-stock" id="np-stock-list"></ul>
+      <form class="np-form np-inline" id="np-stock-form">
+        <label class="field" for="np-stock-new">Add a stock phrase
+          <input type="text" id="np-stock-new" maxlength="200" spellcheck="false" autocomplete="off">
+        </label>
+        <button type="submit" class="big-btn sm">Add</button>
+      </form>
+    </details>
+    <details class="np-section" id="np-keep-sec">
+      <summary>Keep or share the list</summary>
+      <p class="hint-text" id="np-file"></p>
+      <div class="grants-actions"><button type="button" class="big-btn sm" id="np-import">Import a list…</button><button type="button" class="big-btn sm" id="np-export">Save a copy…</button><span class="spacer"></span></div>
+      <p class="hint-text">Import takes a list saved from here or another Recon Towers app, or a plain text file with one phrase a line. Phrases you already have are kept as they are.</p>
+    </details>
+    <div class="grants-actions"><span class="spacer"></span><button type="button" class="link-btn" id="np-done">Done</button></div>
   </dialog>
 
   <dialog class="shortcuts about-dlg" id="about-dlg" aria-labelledby="about-h">
