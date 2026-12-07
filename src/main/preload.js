@@ -232,6 +232,7 @@ contextBridge.exposeInMainWorld('reader', {
   // updates
   installUpdate: invoke('update:install'),
   openUpdatePage: invoke('update:open-page'),
+  updateLater: invoke('update:later'),
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   // events from the main process
   onOpenTab: on('tab:open'),
@@ -241,4 +242,5 @@ contextBridge.exposeInMainWorld('reader', {
   onSettings: on('settings:changed'),
   onCommand: on('menu:command'),
   onUpdate: on('update:status'),
+  onUpdateLater: on('update:later'),
 });

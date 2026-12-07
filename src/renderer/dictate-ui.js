@@ -12,7 +12,7 @@ const MAX_MS = 25000;           // the model reads 30 seconds at most
 /** Sounds the model writes in brackets instead of words, such as [BLANK_AUDIO] or (music). */
 const noise = (text) => /^[[(♪*].*[\])♪*]$/s.test(text.trim());
 
-export function createDictateUi({ api, toast, activeTab, settings }) {
+export function createDictateUi({ api, toast, activeTab, settings, busyChanged }) {
   const button = $('fmt-dictate');
   const status = $('dictate-status');
   let mic = null;               // { stream, audio, node }
@@ -99,6 +99,7 @@ export function createDictateUi({ api, toast, activeTab, settings }) {
     const source = audio.createMediaStreamSource(stream);
     mic = { stream, audio, ...listen(audio, source) };
     target = tab;
+    busyChanged?.();
     button.classList.add('active');
     button.setAttribute('aria-pressed', 'true');
     fillInputs();                 // device names appear once the microphone has been allowed
@@ -110,6 +111,7 @@ export function createDictateUi({ api, toast, activeTab, settings }) {
     if (!mic) return;
     const { stream, audio, node, flush } = mic;
     mic = null;
+    busyChanged?.();
     flush();
     node.onaudioprocess = null;
     for (const t of stream.getTracks()) t.stop();
@@ -137,6 +139,7 @@ export function createDictateUi({ api, toast, activeTab, settings }) {
 
   return {
     toggle: () => (mic ? stop() : start()),
+    busy: () => !!mic,
     stop,
     tabChanged() { if (mic && activeTab() !== target) stop(); },
   };

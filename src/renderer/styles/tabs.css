@@ -48,18 +48,6 @@ body.has-doc .find-bar { top: 98px; }
 .pages { min-height: 100%; }
 .pages > .page[hidden] { display: none !important; }
 
-/* ---------- update bar */
-.update-bar {
-  position: fixed; left: 50%; transform: translateX(-50%); bottom: 22px; z-index: 55;
-  display: flex; align-items: center; gap: 12px; padding: 8px 8px 8px 16px; border-radius: 12px;
-  background: var(--page); color: var(--text); border: 1px solid var(--chrome-border); font-size: 13px;
-  box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .4);
-}
-.update-btn {
-  border: 0; border-radius: 8px; padding: 6px 12px; font-weight: 600; cursor: pointer; color: var(--on-fill, var(--on-accent));
-  background: linear-gradient(135deg, var(--accent-fill, var(--accent)), color-mix(in srgb, var(--accent-fill, var(--accent)) 70%, var(--accent-2)));
-}
-
 /* ---------- image viewer */
 .lightbox {
   position: fixed; inset: 0; z-index: 70; display: flex; flex-direction: column;
@@ -75,6 +63,6 @@ body.has-doc .find-bar { top: 98px; }
 .markdown-body a img { cursor: pointer; }
 
 @media print {
-  .tabstrip, .update-bar, .lightbox { display: none !important; }
+  .tabstrip, .lightbox { display: none !important; }
   body.has-doc .layout { top: 0; }
 }

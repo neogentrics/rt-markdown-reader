@@ -39,6 +39,7 @@ import { createToolbarUi } from './toolbar-ui.js';
 import { createHelpUi } from './help-ui.js';
 import { createWritingUi } from './writing-ui.js';
 import { createPhrasesUi } from './phrases-ui.js';
+import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
 import { resolveWiki, relative, dirOf, slugify as wikiSlug } from '../main/notes-core.js';
 import './styles/app.css';
 
@@ -53,8 +54,7 @@ const els = {
   themeMenu: $('theme-menu'), findBar: $('find-bar'), findInput: $('find-input'), findCount: $('find-count'),
   drop: $('drop-overlay'), toast: $('toast'), recentWrap: $('recent-wrap'), recentList: $('recent-list'),
   shortcuts: $('shortcuts'), tabs: $('tabs'), lightbox: $('lightbox'), lightboxImg: $('lightbox-img'),
-  lightboxStage: $('lightbox-stage'), lightboxCaption: $('lightbox-caption'), updateBar: $('update-bar'),
-  updateText: $('update-text'), updateAction: $('update-action'),
+  lightboxStage: $('lightbox-stage'), lightboxCaption: $('lightbox-caption'),
 };
 
 let settings = {};
@@ -95,6 +95,7 @@ let connectorUi = null;
 let sayUi = null;
 let audioUi = null;
 let dictateUi = null;
+let updateNotice = null;
 let tourUi = null;
 let prefsUi = null;
 let appsUi = null;
@@ -910,7 +911,6 @@ for (const seg of document.querySelectorAll('.seg[data-key]')) {
 }
 $('shortcuts-close').onclick = () => els.shortcuts.close();
 $('shortcuts-customize').onclick = () => { els.shortcuts.close(); keysUi.open(); };
-$('update-dismiss').onclick = () => { els.updateBar.hidden = true; };
 
 // Keys the menu doesn't own. (Menu shortcuts such as Alt+Left are handled only by the menu,
 // so one key press never triggers an action twice.)
@@ -1170,6 +1170,7 @@ function applySettings(s) {
   settings = s;
   citeUi?.settingsChanged(s);
   uiText.setLanguage(s.lang || 'en');
+  updateNotice?.refresh();
   addonsUi?.apply(s);
   const root = document.documentElement;
   const prevTheme = root.dataset.theme;
@@ -1196,19 +1197,23 @@ function applySettings(s) {
   toolbarUi?.apply(s.toolbar);
 }
 
+// The update notice is shared with the other Recon Towers apps (src/main/core/update-notice). The updater here only tells it
+// what state it is in; Later, the dot on the Help button and the keyboard rules are the shared card's.
 function showUpdate(status) {
-  if (!status) return;
-  if (status.state === 'ready') {
-    els.updateText.textContent = `Version ${status.version} is ready to install.`;
-    els.updateAction.textContent = 'Restart to update';
-    els.updateAction.onclick = () => api.installUpdate();
-    els.updateBar.hidden = false;
-  } else if (status.state === 'available') {
-    els.updateText.textContent = `Version ${status.version} is available.`;
-    els.updateAction.textContent = 'Download';
-    els.updateAction.onclick = () => api.openUpdatePage();
-    els.updateBar.hidden = false;
-  }
+  if (status) updateNotice.update(status);
+}
+
+/** The button that carries the dot: Help, or Preferences when Help is hidden or moved into More, and so on. */
+function updateDotButton() {
+  const onBar = (b) => b && !b.hidden && !b.hasAttribute('data-off') && !b.hasAttribute('data-overflow');
+  return ['btn-help', 'btn-prefs'].map($).find(onBar) || (!$('tb-more').hidden ? $('btn-more') : null) || $('btn-apps');
+}
+
+/** Why Restart has to wait, in one line, or '' when it doesn't. Called each time the card is drawn and clicked. */
+function updateBlocker() {
+  if (dictateUi?.busy()) return uiText.t('Finish dictating first, then restart.');
+  if (audioUi?.busy()) return uiText.t('Audio is being made. You can restart when it’s done.');
+  return '';
 }
 
 let toastTimer = 0;
@@ -1455,8 +1460,8 @@ readUi = createReadUi({
 publish = createPublish({ api, activeTab, settings: () => settings, toast, themeCss: () => themeUi.exportCss() });
 presenter = createPresenter({ api, activeTab, toast, reading: () => readUi });
 sayUi = createSayUi({ api, activeTab, reading: () => readUi });
-audioUi = createAudioUi({ api, toast, activeTab, settings: () => settings, reading: () => readUi });
-dictateUi = createDictateUi({ api, toast, activeTab, settings: () => settings });
+audioUi = createAudioUi({ api, toast, activeTab, settings: () => settings, reading: () => readUi, busyChanged: () => updateNotice?.refresh() });
+dictateUi = createDictateUi({ api, toast, activeTab, settings: () => settings, busyChanged: () => updateNotice?.refresh() });
 appsUi = createAppsUi({ api, toast, openPreferences: (pane) => prefsUi.open(pane) });
 prefsUi = createPrefsUi({ api, settings: () => settings, toast, refreshVoices: () => readUi.refreshVoices(), openHelp: () => helpUi.open(), showApps: () => appsUi.showInPreferences() });
 helpUi = createHelpUi({ api, render, openPrefs: (pane) => prefsUi.open(pane), startTutorial: () => tourUi.start() });
@@ -1468,12 +1473,32 @@ $('btn-quick').onclick = () => palette.open();
 $('btn-split').onclick = () => split.toggle();
 api.onError(({ message }) => toast(message));
 api.onSettings(applySettings);
+updateNotice = createUpdateNotice({
+  text: () => ({
+    ready: uiText.t('Version {0} is ready to install.').replace('{0}', '{version}'),
+    available: uiText.t('Version {0} is available.').replace('{0}', '{version}'),
+    restart: uiText.t('Restart to update'),
+    download: uiText.t('Open the download page'),
+    later: uiText.t('Later'),
+    label: uiText.t('Software update'),
+    dot: uiText.t('Update ready'),
+  }),
+  onRestart: () => api.installUpdate(),
+  onDownload: () => api.openUpdatePage(),
+  onLater: (version) => api.updateLater(version),
+  canRestart: updateBlocker,
+  dotTarget: updateDotButton,
+});
 api.onUpdate(showUpdate);
+api.onUpdateLater((version) => updateNotice.setLater(version));
+// Buttons move into More or come back as the window changes size or the person hides them: the dot follows Help.
+new MutationObserver(() => updateNotice.refresh()).observe(document.querySelector('.toolbar'), { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-off', 'data-overflow'] });
 
-api.init().then(async ({ settings: s, platform: p, startup, update }) => {
+api.init().then(async ({ settings: s, platform: p, startup, update, updateLater }) => {
   platform = p;
   document.documentElement.dataset.platform = platform;
   applySettings(s);
+  if (updateLater) updateNotice.setLater(updateLater);
   showUpdate(update);
   if (startup.folder) sidebar.setFolder(startup.folder);
   const failed = [];
