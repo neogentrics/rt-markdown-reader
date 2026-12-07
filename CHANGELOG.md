@@ -10,6 +10,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Writing patterns, the checks** (not on screen yet): repeated words and phrases, sentences that start the same way, very even sentence lengths, stock phrases and two overused sentence shapes, each with its reason. They run on your computer with no AI, in English, and change nothing.
 - **Writing patterns, your never-write list** (not on screen yet): a list for everywhere and one for any folder, covering the folders inside it, kept in one file the Recon Towers apps can share. Your phrases are marked by the checks and counted across a folder or series (locked documents are never opened for it), and can be written out as a block to paste into an AI session. A moved folder's list can be reconnected, lists can be exported and imported, and a list file that can't be read is never written over.
 
+### Changed
+- **Docs:** the notes on *Writing patterns* now say Reader is building it, and its example of a banned phrase is a made-up one.
+
 ## [3.14.0] - 2026-11-30
 
 Your apps at a glance.
