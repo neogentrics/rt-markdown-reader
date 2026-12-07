@@ -39,8 +39,9 @@ function make(tag, { cls, text, own, ...attrs } = {}, ...children) {
  * @param {(tab: any) => HTMLElement} ctx.deskFor
  * @param {(el: Element, tab: any) => void} ctx.reveal  unfold whatever hides an element
  * @param {(text: string) => string} ctx.translate
+ * @param {() => void} ctx.openPhrases  open the never-write list
  */
-export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, reveal, translate }) {
+export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, reveal, translate, openPhrases }) {
   const $ = (id) => document.getElementById(id);
   const els = {
     panel: $('writing-panel'), body: $('wp-body'), status: $('wp-status'), problem: $('wp-problem'), kept: $('wp-kept'),
@@ -234,7 +235,7 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     if (id !== run || !checkable(tab)) return;
     for (const box of els.rules.querySelectorAll('input')) box.checked = !context.off.includes(box.value);
     const source = textOf(tab);
-    const asked = JSON.stringify([context.off, context.banned]);
+    const asked = JSON.stringify([context.off, context.banned, context.stock]);
     if (result?.tab === tab && result.source === source && result.asked === asked) {
       // Nothing to check again. The page may have been redrawn, or a choice changed in another window.
       const same = JSON.stringify(result.context) === JSON.stringify(context);
@@ -248,7 +249,7 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     let findings;
     try {
       const began = performance.now();
-      ({ findings } = check(source, { off: context.off, banned: context.banned }));
+      ({ findings } = check(source, { off: context.off, banned: context.banned, stock: context.stock }));
       took = performance.now() - began;
     } catch (err) {
       console.error(err);
@@ -396,6 +397,7 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     return make('label', { cls: 'wp-check' }, box, make('span', { text: rule.name }));
   }));
   $('wp-close').onclick = close;
+  $('wp-phrases').onclick = () => openPhrases?.();
   $('wp-again').onclick = () => { result = result && { ...result, asked: null }; refresh(); };
   els.more.onclick = () => { limit += PAGE; renderList(); };
 

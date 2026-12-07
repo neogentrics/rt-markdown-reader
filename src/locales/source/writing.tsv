@@ -49,3 +49,70 @@ The phrase list can’t be read: this isn’t a phrase list file.	No se puede le
 The phrase list can’t be read: the file is far too big.	No se puede leer la lista de frases: el archivo es demasiado grande.	Impossible de lire la liste d’expressions : le fichier est beaucoup trop gros.	Die Wendungsliste kann nicht gelesen werden: Die Datei ist viel zu groß.
 The phrase list was saved by a newer version of an app. Update this one to use it.	Una versión más reciente de una aplicación guardó la lista de frases. Actualice esta para usarla.	La liste d’expressions a été enregistrée par une version plus récente d’une application. Mettez celle-ci à jour pour l’utiliser.	Die Wendungsliste wurde von einer neueren Version einer App gespeichert. Aktualisieren Sie diese, um sie zu nutzen.
 The phrase list can’t be opened ({0}).	No se puede abrir la lista de frases ({0}).	Impossible d’ouvrir la liste d’expressions ({0}).	Die Wendungsliste kann nicht geöffnet werden ({0}).
+Never-Write List…	Lista de lo que nunca escribir…	Liste à ne jamais écrire…	Nie-schreiben-Liste…
+Your never-write list…	Su lista de lo que nunca escribir…	Votre liste à ne jamais écrire…	Ihre Nie-schreiben-Liste…
+Words and phrases you never want in your writing. Writing Patterns marks them, and you can count them across a whole folder or series, or hand the list to an AI session. English only. The list is kept in the folder your Recon Towers apps share, so they can use it too.	Palabras y frases que nunca quiere en su escritura. Los patrones de escritura las marcan, y puede contarlas en toda una carpeta o serie, o entregar la lista a una sesión de IA. Solo en inglés. La lista se guarda en la carpeta que comparten sus aplicaciones de Recon Towers, así que ellas también pueden usarla.	Les mots et expressions que vous ne voulez jamais dans vos textes. Les habitudes d’écriture les signalent, et vous pouvez les compter dans tout un dossier ou une série, ou donner la liste à une session d’IA. En anglais seulement. La liste est gardée dans le dossier que partagent vos applications Recon Towers, qui peuvent donc l’utiliser aussi.	Wörter und Wendungen, die Sie nie in Ihrem Text haben wollen. Die Schreibmuster markieren sie, und Sie können sie in einem ganzen Ordner oder einer Reihe zählen oder die Liste an eine KI-Sitzung weitergeben. Nur Englisch. Die Liste liegt in dem Ordner, den Ihre Recon-Towers-Apps teilen, sodass auch diese sie nutzen können.
+List	Lista	Liste	Liste
+Everywhere	En todas partes	Partout	Überall
+This list applies to documents in this folder and the folders inside it, together with the list for everywhere.	Esta lista se aplica a los documentos de esta carpeta y de las carpetas que contiene, junto con la lista para todas partes.	Cette liste s’applique aux documents de ce dossier et des dossiers qu’il contient, avec la liste pour partout.	Diese Liste gilt für Dokumente in diesem Ordner und seinen Unterordnern, zusammen mit der Liste für überall.
+This list applies to every document, unless a folder’s list says otherwise.	Esta lista se aplica a todos los documentos, salvo que la lista de una carpeta diga otra cosa.	Cette liste s’applique à tous les documents, sauf si la liste d’un dossier dit autre chose.	Diese Liste gilt für jedes Dokument, sofern die Liste eines Ordners nichts anderes sagt.
+This folder isn’t where it was. If you moved or renamed it, say where it is now and its list comes with it.	Esta carpeta ya no está donde estaba. Si la movió o le cambió el nombre, indique dónde está ahora y su lista la acompañará.	Ce dossier n’est plus où il était. Si vous l’avez déplacé ou renommé, indiquez où il se trouve maintenant et sa liste le suivra.	Dieser Ordner ist nicht mehr dort, wo er war. Wenn Sie ihn verschoben oder umbenannt haben, geben Sie an, wo er jetzt ist, dann zieht seine Liste mit um.
+Reconnect this folder…	Reconectar esta carpeta…	Reconnecter ce dossier…	Diesen Ordner neu verbinden…
+Phrases in this list	Frases de esta lista	Expressions de cette liste	Wendungen in dieser Liste
+Nothing on this list yet.	Todavía no hay nada en esta lista.	Rien sur cette liste pour l’instant.	Noch nichts auf dieser Liste.
+Phrase	Frase	Expression	Wendung
+Say this instead (optional)	Decir esto en su lugar (opcional)	Dire plutôt ceci (facultatif)	Stattdessen dies sagen (optional)
+A * stands for any one word, so “a * of” finds “a lot of” and “a number of”.	Un * representa cualquier palabra, así que «a * of» encuentra «a lot of» y «a number of».	Un * remplace n’importe quel mot : « a * of » trouve « a lot of » et « a number of ».	Ein * steht für ein beliebiges Wort, also findet „a * of“ auch „a lot of“ und „a number of“.
+Stop changing	Dejar de cambiar	Arrêter la modification	Ändern beenden
+Add to the list	Añadir a la lista	Ajouter à la liste	Zur Liste hinzufügen
+Save the change	Guardar el cambio	Enregistrer la modification	Änderung speichern
+Type a word or phrase first.	Escriba primero una palabra o frase.	Saisissez d’abord un mot ou une expression.	Geben Sie zuerst ein Wort oder eine Wendung ein.
+Count across the open folder	Contar en la carpeta abierta	Compter dans le dossier ouvert	Im geöffneten Ordner zählen
+Open a folder to count your phrases across all of its documents. Locked documents are left out and never opened.	Abra una carpeta para contar sus frases en todos sus documentos. Los documentos bloqueados se dejan fuera y nunca se abren.	Ouvrez un dossier pour compter vos expressions dans tous ses documents. Les documents verrouillés sont laissés de côté et jamais ouverts.	Öffnen Sie einen Ordner, um Ihre Wendungen in allen seinen Dokumenten zu zählen. Gesperrte Dokumente bleiben außen vor und werden nie geöffnet.
+Counts how often each of your phrases appears in every document of the open folder, and which folders they’re in. Locked documents are left out and never opened.	Cuenta cuántas veces aparece cada una de sus frases en todos los documentos de la carpeta abierta y en qué carpetas están. Los documentos bloqueados se dejan fuera y nunca se abren.	Compte combien de fois chacune de vos expressions apparaît dans tous les documents du dossier ouvert, et dans quels dossiers. Les documents verrouillés sont laissés de côté et jamais ouverts.	Zählt, wie oft jede Ihrer Wendungen in allen Dokumenten des geöffneten Ordners vorkommt und in welchen Ordnern. Gesperrte Dokumente bleiben außen vor und werden nie geöffnet.
+Count	Contar	Compter	Zählen
+Counting…	Contando…	Comptage…	Zähle …
+{0} documents counted	{0} documentos contados	{0} documents comptés	{0} Dokumente gezählt
+1 document counted	1 documento contado	1 document compté	1 Dokument gezählt
+Found {0} times in all	Encontradas {0} veces en total	Trouvées {0} fois en tout	Insgesamt {0} Mal gefunden
+Found 1 time in all	Encontrada 1 vez en total	Trouvée 1 fois en tout	Insgesamt 1 Mal gefunden
+1 document was left out (locked, too big or unreadable).	Se dejó fuera 1 documento (bloqueado, demasiado grande o ilegible).	1 document a été laissé de côté (verrouillé, trop gros ou illisible).	1 Dokument blieb außen vor (gesperrt, zu groß oder nicht lesbar).
+{0} documents were left out (locked, too big or unreadable).	Se dejaron fuera {0} documentos (bloqueados, demasiado grandes o ilegibles).	{0} documents ont été laissés de côté (verrouillés, trop gros ou illisibles).	{0} Dokumente blieben außen vor (gesperrt, zu groß oder nicht lesbar).
+The folder has more documents than the app lists, so this count is partial.	La carpeta tiene más documentos de los que la aplicación enumera, así que este recuento es parcial.	Le dossier contient plus de documents que l’application n’en liste ; ce décompte est donc partiel.	Der Ordner enthält mehr Dokumente, als die App auflistet; diese Zählung ist also unvollständig.
+Your list has no phrases that apply in this folder yet.	Su lista aún no tiene frases que se apliquen en esta carpeta.	Votre liste n’a pas encore d’expressions qui s’appliquent dans ce dossier.	Ihre Liste hat noch keine Wendungen, die in diesem Ordner gelten.
+In 1 document	En 1 documento	Dans 1 document	In 1 Dokument
+In {0} documents	En {0} documentos	Dans {0} documents	In {0} Dokumenten
+and {0} more	y {0} más	et {0} de plus	und {0} weitere
+For an AI session	Para una sesión de IA	Pour une session d’IA	Für eine KI-Sitzung
+Paste this at the start of a session so it avoids your phrases. It is made from the list chosen above, and the lists of the folders it is inside.	Péguelo al comienzo de una sesión para que evite sus frases. Se hace con la lista elegida arriba y con las listas de las carpetas que la contienen.	Collez ceci au début d’une session pour qu’elle évite vos expressions. Il est fait à partir de la liste choisie ci-dessus et des listes des dossiers qui la contiennent.	Fügen Sie dies zu Beginn einer Sitzung ein, damit sie Ihre Wendungen vermeidet. Es entsteht aus der oben gewählten Liste und den Listen der Ordner, in denen sie liegt.
+Also add the built-in stock phrases	Añadir también las frases hechas incluidas	Ajouter aussi les formules toutes faites intégrées	Auch die eingebauten Floskeln hinzufügen
+The block to paste	El bloque para pegar	Le bloc à coller	Der Block zum Einfügen
+Your list is empty, so there is nothing to paste yet.	Su lista está vacía, así que todavía no hay nada que pegar.	Votre liste est vide ; il n’y a donc encore rien à coller.	Ihre Liste ist leer, also gibt es noch nichts einzufügen.
+There is nothing to copy yet	Todavía no hay nada que copiar	Il n’y a encore rien à copier	Es gibt noch nichts zu kopieren
+Copied. Paste it at the start of your AI session.	Copiado. Péguelo al comienzo de su sesión de IA.	Copié. Collez-le au début de votre session d’IA.	Kopiert. Fügen Sie es zu Beginn Ihrer KI-Sitzung ein.
+Phrases that turn up in a lot of writing, and that AI writing leans on. Writing Patterns marks them. Untick any you don’t mind, or add your own. These stay in this app only.	Frases que aparecen en muchos textos y en las que se apoya la escritura de la IA. Los patrones de escritura las marcan. Desmarque las que no le molesten, o añada las suyas. Esto se queda solo en esta aplicación.	Des expressions qui reviennent dans beaucoup de textes et sur lesquelles s’appuie l’écriture de l’IA. Les habitudes d’écriture les signalent. Décochez celles qui ne vous gênent pas, ou ajoutez les vôtres. Cela reste dans cette application seulement.	Wendungen, die in vielen Texten vorkommen und auf die sich KI-Texte stützen. Die Schreibmuster markieren sie. Entfernen Sie das Häkchen bei denen, die Sie nicht stören, oder fügen Sie eigene hinzu. Das bleibt nur in dieser App.
+Add a stock phrase	Añadir una frase hecha	Ajouter une formule toute faite	Eine Floskel hinzufügen
+yours	suya	la vôtre	von Ihnen
+Keep or share the list	Guardar o compartir la lista	Garder ou partager la liste	Liste sichern oder teilen
+Every Recon Towers app on this computer reads the same file.	Todas las aplicaciones de Recon Towers de este equipo leen el mismo archivo.	Toutes les applications Recon Towers de cet ordinateur lisent le même fichier.	Alle Recon-Towers-Apps auf diesem Computer lesen dieselbe Datei.
+Import a list…	Importar una lista…	Importer une liste…	Liste importieren…
+Save a copy…	Guardar una copia…	Enregistrer une copie…	Kopie speichern …
+Import takes a list saved from here or another Recon Towers app, or a plain text file with one phrase a line. Phrases you already have are kept as they are.	Se puede importar una lista guardada desde aquí o desde otra aplicación de Recon Towers, o un archivo de texto con una frase por línea. Las frases que ya tiene se quedan como están.	L’importation accepte une liste enregistrée d’ici ou d’une autre application Recon Towers, ou un fichier texte avec une expression par ligne. Les expressions que vous avez déjà restent telles quelles.	Importieren lässt sich eine Liste, die hier oder in einer anderen Recon-Towers-App gespeichert wurde, oder eine Textdatei mit einer Wendung pro Zeile. Wendungen, die Sie schon haben, bleiben unverändert.
+Change “{0}”	Cambiar «{0}»	Modifier « {0} »	„{0}“ ändern
+Remove “{0}”	Quitar «{0}»	Supprimer « {0} »	„{0}“ entfernen
+List reconnected	Lista reconectada	Liste reconnectée	Liste neu verbunden
+{0} lists reconnected	{0} listas reconectadas	{0} listes reconnectées	{0} Listen neu verbunden
+1 phrase added	1 frase añadida	1 expression ajoutée	1 Wendung hinzugefügt
+{0} phrases added	{0} frases añadidas	{0} expressions ajoutées	{0} Wendungen hinzugefügt
+Copy saved	Copia guardada	Copie enregistrée	Kopie gespeichert
+That isn’t a phrase.	Eso no es una frase.	Ce n’est pas une expression.	Das ist keine Wendung.
+That file is far too big to be a phrase list.	Ese archivo es demasiado grande para ser una lista de frases.	Ce fichier est bien trop gros pour être une liste d’expressions.	Diese Datei ist viel zu groß für eine Wendungsliste.
+A phrase can be up to {0} characters.	Una frase puede tener hasta {0} caracteres.	Une expression peut compter jusqu’à {0} caractères.	Eine Wendung darf bis zu {0} Zeichen lang sein.
+There’s no word in that to look for.	No hay ninguna palabra que buscar ahí.	Il n’y a aucun mot à chercher là-dedans.	Darin ist kein Wort zum Suchen.
+That list is full.	Esa lista está llena.	Cette liste est pleine.	Diese Liste ist voll.
+That folder isn’t there.	Esa carpeta no está.	Ce dossier n’existe pas.	Diesen Ordner gibt es nicht.
+The phrase list couldn’t be saved ({0}).	No se pudo guardar la lista de frases ({0}).	La liste d’expressions n’a pas pu être enregistrée ({0}).	Die Wendungsliste konnte nicht gespeichert werden ({0}).
+Choose where this folder is now	Elija dónde está ahora esta carpeta	Choisissez où se trouve ce dossier maintenant	Wählen Sie, wo dieser Ordner jetzt ist
+Import a phrase list	Importar una lista de frases	Importer une liste d’expressions	Wendungsliste importieren
+Save your never-write list	Guardar su lista de lo que nunca escribir	Enregistrer votre liste à ne jamais écrire	Ihre Nie-schreiben-Liste speichern
+Phrase lists	Listas de frases	Listes d’expressions	Wendungslisten

@@ -60,3 +60,37 @@
 @media print {
   .writing-panel { display: none !important; }
 }
+
+/* Your never-write list (3.15): a dialog. */
+.phrases-dlg { width: min(640px, 94vw); max-height: 92vh; overflow-y: auto; }
+.phrases-dlg .field { display: flex; flex-direction: column; gap: 5px; margin: 10px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.phrases-dlg input[type="text"], .phrases-dlg select, .phrases-dlg textarea {
+  width: 100%; box-sizing: border-box; padding: 7px 9px; border: 1px solid var(--chrome-border); border-radius: 7px;
+  background: var(--page); color: var(--text); font: 13px var(--font-sans);
+}
+.phrases-dlg textarea { resize: vertical; font-family: var(--font-mono, monospace); font-size: 12px; }
+.np-list, .np-stock, .np-counts, .np-where { list-style: none; margin: 10px 0 0; padding: 0; }
+.np-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--chrome-border); }
+.np-words { overflow-wrap: anywhere; }
+.np-row-actions { display: flex; gap: 12px; flex: none; }
+.np-form.np-inline { display: flex; align-items: flex-end; gap: 10px; }
+.np-form.np-inline .field { flex: 1; }
+.np-section { margin-top: 14px; border-top: 1px solid var(--chrome-border); padding-top: 10px; }
+.np-section summary { cursor: pointer; font-weight: 600; color: var(--heading); }
+.np-check { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; }
+.np-stock { max-height: 220px; overflow-y: auto; }
+.np-stock li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.np-total { margin: 10px 0 0; font-weight: 600; color: var(--heading); overflow-wrap: anywhere; }
+.np-counts li { padding: 6px 0; border-bottom: 1px solid var(--chrome-border); }
+.np-count-head { display: flex; justify-content: space-between; gap: 12px; }
+.np-n { font-variant-numeric: tabular-nums; color: var(--text-soft); }
+.np-where { margin-top: 4px; font-size: 12px; color: var(--text-soft); }
+.np-where li { border: 0; padding: 1px 0; overflow-wrap: anywhere; }
+.np-sep { height: 4px; }
+.np-reconnect { margin-top: 10px; }
+.phrases-dlg .hint-text { margin: 6px 0 0; }
+@media (forced-colors: active) {
+  .phrases-dlg input, .phrases-dlg select, .phrases-dlg textarea { border-color: CanvasText; }
+}
+@media print { .phrases-dlg { display: none; } }
+.phrases-dlg .lock-msg:empty { display: none; }

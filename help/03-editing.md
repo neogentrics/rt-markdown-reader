@@ -34,6 +34,19 @@ The original is backed up before the first save. Change what you've allowed in [
 
 For a locked document, or one you haven't saved, your choices are kept only until it's closed or locked. On a narrow window the panel takes the sidebar's place; close it, or ask for the sidebar's lists from the menu, to get the sidebar back. The checks don't judge grammar or spelling, and make no promise about AI detectors.
 
+### Your never-write list
+
+Words and phrases you never want in your writing. Open it with **Your never-write list…** at the bottom of the Writing Patterns panel, or press `Ctrl+K` and type "never".
+
+- **Add** a phrase, and optionally what to say instead. A `*` stands for any one word, so "a * of" finds "a lot of" and "a number of". **Change** or **Remove** any of them.
+- There's a list for **Everywhere**, and you can keep one for a folder. A folder's list covers the folders inside it, together with the list for everywhere.
+- **Count across the open folder** shows how often each phrase appears in every document of the folder you have open, and in which book or part, so a habit shows across a whole series. Locked documents are left out and never opened.
+- **For an AI session** gives you a block to paste at the start of a session, so it avoids your phrases. The built-in stock phrases are added only if you tick that box.
+- **Stock phrases** lists the built-in ones that Writing Patterns marks. Untick any you don't mind, or add your own.
+- **Keep or share the list** saves a copy, or imports one from another Recon Towers app or a plain text file with one phrase a line. If you move or rename a folder that has a list, choose it in the list and use **Reconnect this folder…** to say where it is now.
+
+The list is one file, kept in the folder your Recon Towers apps share, so the others can use it too. If that file can't be read, nothing is written over it, and the window says why.
+
 ## Locking a document
 
 **File → This Document → Protect with Password…** saves an encrypted copy. A forgotten password can't be recovered.

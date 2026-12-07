@@ -117,3 +117,16 @@ test('the same words in two places are each found in their own block, and whole 
   assert.deepEqual(locate('ferryman ferry', [], 'ferry', [spot]), [{ start: 9, end: 14 }]);
   assert.deepEqual(locate('nothing alike', [], 'ferry', [spot]), [null]);
 });
+
+test('memory: stock phrase changes are kept, cleaned, and change what is checked', () => {
+  const file = path.join(temp(), 'writing.json');
+  const memory = new WritingMemory(file);
+  assert.deepEqual(memory.stock(), { add: [], remove: [] });
+  memory.setStock({ add: ['  in due   course ', 'IN DUE COURSE', '', 7, '***'], remove: ['At the end of the day', 'at the end of the day'] });
+  assert.deepEqual(memory.stock(), { add: ['in due course'], remove: ['At the end of the day'] });
+  assert.deepEqual(new WritingMemory(file).stock(), memory.stock());
+  const source = 'At the end of the day we left. In due course we came back.';
+  const phrases = (options) => check(source, options).findings.filter((f) => f.rule === 'stock-phrase').map((f) => f.values.phrase.toLowerCase());
+  assert.ok(phrases({}).includes('at the end of the day'));
+  assert.deepEqual(phrases({ stock: memory.stock() }), ['in due course']);
+});
