@@ -5,6 +5,7 @@ const { check, RULES, LIMITS } = require('./rules.js');
 const { parseProse } = require('./text.js');
 const { createMatcher, phraseId } = require('./match.js');
 const { createCounter, neverWriteBlock, PhraseError } = require('./phrase-lists.js');
+const { applyChoices, placesOf } = require('./choices.js');
 const { STOCK_PHRASES, CONSTRUCTIONS } = require('./english.js');
 
-module.exports = { check, RULES, LIMITS, STOCK_PHRASES, CONSTRUCTIONS, parseProse, createMatcher, phraseId, createCounter, neverWriteBlock, PhraseError };
+module.exports = { check, RULES, LIMITS, STOCK_PHRASES, CONSTRUCTIONS, parseProse, createMatcher, phraseId, createCounter, neverWriteBlock, PhraseError, applyChoices, placesOf };

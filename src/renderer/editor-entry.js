@@ -1,7 +1,7 @@
 // The Markdown editor (CodeMirror 6). Built as its own script (dist/editor.js) and only loaded the
 // first time a document is edited, so reading stays fast.
-import { EditorView, keymap, drawSelection, highlightActiveLine, dropCursor, rectangularSelection, placeholder } from '@codemirror/view';
-import { EditorState, EditorSelection } from '@codemirror/state';
+import { EditorView, Decoration, keymap, drawSelection, highlightActiveLine, dropCursor, rectangularSelection, placeholder } from '@codemirror/view';
+import { EditorState, EditorSelection, StateEffect, StateField } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { yamlFrontmatter } from '@codemirror/lang-yaml';
@@ -44,6 +44,19 @@ const theme = EditorView.theme({
   '.cm-panels': { background: 'var(--chrome)', color: 'var(--text)', borderColor: 'var(--chrome-border)' },
   '.cm-panel input, .cm-panel button': { font: 'inherit' },
   '.cm-placeholder': { color: 'var(--muted)' },
+});
+
+// ---------------------------------------------------------------- Writing patterns marks
+// They move with the text as you type, until the next check replaces them.
+const setWritingMarks = StateEffect.define();
+const writingMarks = StateField.define({
+  create: () => Decoration.none,
+  update(marks, tr) {
+    let next = marks.map(tr.changes);
+    for (const effect of tr.effects) if (effect.is(setWritingMarks)) next = effect.value;
+    return next;
+  },
+  provide: (field) => EditorView.decorations.from(field),
 });
 
 // ---------------------------------------------------------------- formatting commands
@@ -224,6 +237,7 @@ function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTarg
         bracketMatching(),
         highlightActiveLine(),
         highlightSelectionMatches(),
+        writingMarks,
         EditorView.lineWrapping,
         // The --- YAML block at the top (title, author, tags…) is highlighted as YAML, not as a heading.
         yamlFrontmatter({ content: markdown({ base: markdownLanguage }) }),
@@ -316,6 +330,19 @@ function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTarg
     },
     replaceRange(from, to, text) {
       view.dispatch({ changes: { from, to, insert: text }, selection: { anchor: from + text.length }, scrollIntoView: true });
+      view.focus();
+    },
+    /** Mark places: [{ from, to, title, current }]. An empty list clears them. */
+    setMarks(list) {
+      const end = view.state.doc.length;
+      const ranges = list.filter((m) => m.from >= 0 && m.to > m.from && m.to <= end)
+        .map((m) => Decoration.mark({ class: m.current ? 'cm-writing cm-writing-current' : 'cm-writing', attributes: { title: m.title } }).range(m.from, m.to));
+      view.dispatch({ effects: setWritingMarks.of(Decoration.set(ranges, true)) });
+    },
+    /** Bring a place into view without moving the cursor. */
+    reveal(from) { view.dispatch({ effects: EditorView.scrollIntoView(Math.min(from, view.state.doc.length), { y: 'center' }) }); },
+    select(from, to) {
+      view.dispatch({ selection: EditorSelection.range(from, to), effects: EditorView.scrollIntoView(from, { y: 'center' }) });
       view.focus();
     },
     focus: () => view.focus(),

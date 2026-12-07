@@ -219,6 +219,30 @@
       </div>
       <div class="pages" id="pages2"></div>
     </main>
+
+    <aside class="writing-panel" id="writing-panel" aria-labelledby="wp-title" hidden>
+      <header class="wp-head">
+        <h2 id="wp-title">Writing patterns</h2>
+        <button type="button" class="tb-btn sm" id="wp-again" title="Check again" aria-label="Check again"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+        <button type="button" class="tb-btn sm" id="wp-close" title="Close (Esc)" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="wp-body" id="wp-body" tabindex="0">
+        <p class="wp-note">English only. Checked on this computer, with nothing sent anywhere. Your text changes only when you change it, or accept a replacement of your own.</p>
+        <p class="wp-status" id="wp-status" role="status"></p>
+        <p class="wp-problem" id="wp-problem" role="alert" hidden></p>
+        <p class="wp-note" id="wp-kept" hidden>Choices for this document are kept only until it’s closed or locked.</p>
+        <ul class="wp-list" id="wp-list"></ul>
+        <button type="button" class="link-btn" id="wp-more" hidden>Show more</button>
+        <details class="wp-section" id="wp-hidden" hidden>
+          <summary><span>Hidden by you</span><span id="wp-hidden-count" translate="no"></span></summary>
+          <ul id="wp-hidden-list"></ul>
+        </details>
+        <details class="wp-section" id="wp-checks">
+          <summary>What to check</summary>
+          <div id="wp-rules"></div>
+        </details>
+      </div>
+    </aside>
   </div>
 
   <div class="palette-wrap" id="palette" hidden>

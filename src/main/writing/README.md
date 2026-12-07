@@ -28,6 +28,7 @@ what a reader sees, with the Markdown taken out.
 | `rules.js` | The checks, and the starting limits (`LIMITS`). |
 | `phrase-lists.js` | The never-write list: reading the file's text, merging, counting across documents, and the block for an AI session. |
 | `phrase-store.js` | The shared file on disk. |
+| `choices.js` | What a person has said about earlier findings (fine here, fine in this folder), applied to new ones. Storing them is the app’s job. |
 | `match.js` | Finds listed phrases. `*` stands for any one word. |
 | `english.js` | Everyday words, the starter list of stock phrases and the sentence shapes. It's public: general habits only. |
 

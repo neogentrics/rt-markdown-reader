@@ -7,6 +7,8 @@ const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
 const { Settings, FONTS, FONT_NAMES, cleanAccelerator } = require('./settings');
 const { PronunciationStore } = require('./pronounce');
+const { WritingMemory } = require('./writing-memory');
+const { PhraseStore, fileIn: phraseFile } = require('./writing/phrase-store');
 const { DictationStore } = require('./dictation');
 const { SmartStore } = require('./smart-search');
 const { isMarkdownPath, isLockedPath, isOpenablePath, isViewablePath, isDataPath, fileFromArgv, readMarkdown, readDocument, isWritable, encodeForSave } = require('./files');
@@ -836,6 +838,7 @@ function rebuildMenu() {
         cmd('study', 'Study Flashcards…'),
         cmd('focus-mode', 'Focus Mode', 'F8'),
         cmd('split-toggle', 'Split View', 'CmdOrCtrl+\\'),
+        cmd('writing', 'Writing Patterns'),
         { type: 'separator' },
         { id: 'toggle-outline', label: 'Sidebar', type: 'checkbox', checked: s.showToc, accelerator: 'CmdOrCtrl+B', click: () => setSetting({ showToc: !settings.get().showToc }) },
         {
@@ -3075,6 +3078,20 @@ function registerIpc() {
   ipcMain.handle('say:get', (_e, doc) => pronunciation.lists(typeof doc === 'string' ? doc : null));
   ipcMain.handle('say:rules', (_e, doc) => pronunciation.rules(typeof doc === 'string' ? doc : null));
   ipcMain.handle('say:set', (_e, change) => pronunciation.set(typeof change?.folder === 'string' ? change.folder : null, change?.list));
+
+  // ---- Writing patterns (3.15): the page does the checking; your choices and your phrase list are kept here
+  const writingMemory = new WritingMemory(path.join(app.getPath('userData'), 'writing.json'));
+  const writingDoc = (p) => (isStr(p, 4096) && isOpenablePath(p) ? p : null);
+  ipcMain.handle('writing:context', (_e, p) => {
+    const doc = writingDoc(p);
+    const lists = new PhraseStore(phraseFile(linkFolder())).read();
+    return { ...writingMemory.choices(doc), banned: lists.rulesFor(doc), problem: lists.problem?.message || '', kept: !!doc && !isLockedPath(doc) };
+  });
+  ipcMain.handle('writing:ignore', (_e, p, choice) => !!writingDoc(p) && writingMemory.ignore(p, choice));
+  ipcMain.handle('writing:unignore', (_e, folder, rule, key) => { if (isStr(folder, 4096) && isStr(rule, 40) && isStr(key, 2000)) writingMemory.unignore(folder, rule, key); });
+  ipcMain.handle('writing:reject', (_e, p, rejection) => !!writingDoc(p) && writingMemory.reject(p, rejection));
+  ipcMain.handle('writing:unreject', (_e, p, id) => { if (writingDoc(p) && isStr(id, 40)) writingMemory.unreject(p, id); });
+  ipcMain.handle('writing:set-off', (_e, rules) => writingMemory.setOff(rules));
 
   ipcMain.handle('tutorial:get', () => {
     const { tutorial, tutorialStep } = settings.get();

@@ -16,6 +16,13 @@ contextBridge.exposeInMainWorld('reader', {
   openDialog: invoke('doc:open-dialog'),
   showcase: invoke('doc:showcase'),
   resolveLink: invoke('doc:resolve-link'),
+  // Writing patterns (3.15)
+  writingContext: invoke('writing:context'),
+  writingIgnore: invoke('writing:ignore'),
+  writingUnignore: invoke('writing:unignore'),
+  writingReject: invoke('writing:reject'),
+  writingUnreject: invoke('writing:unreject'),
+  writingSetOff: invoke('writing:set-off'),
   // tabs & windows
   syncTabs: invoke('tabs:sync'),
   detachTab: invoke('tab:detach'),
