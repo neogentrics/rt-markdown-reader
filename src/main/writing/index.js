@@ -7,5 +7,6 @@ const { createMatcher, phraseId } = require('./match.js');
 const { createCounter, neverWriteBlock, PhraseError } = require('./phrase-lists.js');
 const { applyChoices, placesOf } = require('./choices.js');
 const { STOCK_PHRASES, CONSTRUCTIONS } = require('./english.js');
+const aiPass = require('./ai-pass.js');
 
-module.exports = { check, RULES, LIMITS, STOCK_PHRASES, CONSTRUCTIONS, parseProse, createMatcher, phraseId, createCounter, neverWriteBlock, PhraseError, applyChoices, placesOf };
+module.exports = { check, RULES, LIMITS, STOCK_PHRASES, CONSTRUCTIONS, parseProse, createMatcher, phraseId, createCounter, neverWriteBlock, PhraseError, applyChoices, placesOf, AI_RULE: aiPass.AI_RULE, buildAiPrompt: aiPass.buildPrompt, readAiAnswer: aiPass.readAnswer };

@@ -242,6 +242,21 @@
           <div id="wp-rules"></div>
         </details>
         <div class="wp-section"><button type="button" class="link-btn" id="wp-phrases">Your never-write list…</button></div>
+        <details class="wp-section" id="wp-ai">
+          <summary>AI pass (optional)</summary>
+          <label class="wp-check" for="wp-ai-on"><input type="checkbox" id="wp-ai-on"> Turn on the AI pass</label>
+          <div id="wp-ai-body" hidden>
+            <p class="wp-note">When you press the button, the open document (or your selection, if you have one) is sent to the AI service you set up in AI Assist. It points out habits and says why. It never rewrites. It can be wrong, so each note is only a mark you can accept, reject or ignore. Nothing is sent otherwise, and never from a locked document.</p>
+            <p class="wp-note" id="wp-ai-setup" hidden></p>
+            <button type="button" class="link-btn" id="wp-ai-settings" hidden>AI Assist Settings…</button>
+            <div class="wp-actions">
+              <button type="button" class="wp-do" id="wp-ai-run">Ask the AI to look</button>
+              <button type="button" class="wp-do" id="wp-ai-stop" hidden>Stop</button>
+              <button type="button" class="wp-do" id="wp-ai-clear" hidden>Clear AI notes</button>
+            </div>
+            <p class="wp-status" id="wp-ai-status" role="status"></p>
+          </div>
+        </details>
       </div>
     </aside>
   </div>

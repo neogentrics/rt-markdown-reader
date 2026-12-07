@@ -5,11 +5,11 @@ import writing from '../main/writing/index.js';
 import { buildIndex, rangeFor } from './find.js';
 import { locate } from './writing-marks.js';
 
-const { check, applyChoices, placesOf, RULES, CONSTRUCTIONS } = writing;
+const { check, applyChoices, placesOf, RULES, CONSTRUCTIONS, AI_RULE } = writing;
 
 const PAGE = 100;               // cards shown at a time
 const MOST_PAINTED = 3000;      // places marked on the page and in the editor
-const nameOf = (rule) => RULES.find((r) => r.id === rule)?.name || rule;
+const nameOf = (rule) => (rule === AI_RULE.id ? AI_RULE.name : RULES.find((r) => r.id === rule)?.name || rule);
 // These two are labelled with the app's own words; every other label is words from the document or your list.
 const OUR_WORDS = new Set(['even-lengths', 'construction']);
 
@@ -40,13 +40,16 @@ function make(tag, { cls, text, own, ...attrs } = {}, ...children) {
  * @param {(el: Element, tab: any) => void} ctx.reveal  unfold whatever hides an element
  * @param {(text: string) => string} ctx.translate
  * @param {() => void} ctx.openPhrases  open the never-write list
+ * @param {(tab: any) => string} ctx.selectionIn  the words selected in the document, or ''
  */
-export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, reveal, translate, openPhrases }) {
+export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, reveal, translate, openPhrases, selectionIn }) {
   const $ = (id) => document.getElementById(id);
   const els = {
     panel: $('writing-panel'), body: $('wp-body'), status: $('wp-status'), problem: $('wp-problem'), kept: $('wp-kept'),
     list: $('wp-list'), more: $('wp-more'), hidden: $('wp-hidden'), hiddenCount: $('wp-hidden-count'),
     hiddenList: $('wp-hidden-list'), rules: $('wp-rules'),
+    aiOn: $('wp-ai-on'), aiBody: $('wp-ai-body'), aiSetup: $('wp-ai-setup'), aiSettings: $('wp-ai-settings'),
+    aiRun: $('wp-ai-run'), aiStop: $('wp-ai-stop'), aiClear: $('wp-ai-clear'), aiStatus: $('wp-ai-status'),
   };
   const session = new WeakMap();   // tab -> choices that aren't saved (unsaved and locked documents)
   let open = false;
@@ -58,6 +61,11 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
   let timer = 0;
   let took = 0;                    // how long the last check took, in milliseconds
   let sessionIds = 0;
+  const aiNotes = new WeakMap();   // tab -> { source, epoch, findings }: what the AI pass said about this document, kept only until it's closed
+  let aiEpoch = 0;                 // turning the AI pass off forgets what it said
+  let aiVersion = 0;               // changes when its notes do, so the checks are drawn again
+  let aiAsk = null;                // { id } while a request is out
+  let aiIds = 0;
   // A long document takes longer to check, so it waits for a longer pause in your typing.
   const pause = () => Math.max(600, Math.min(4000, took * 3));
 
@@ -132,7 +140,7 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     item.append(
       make('p', { cls: 'wp-rule', text: nameOf(finding.rule) }),
       make('button', { type: 'button', cls: 'wp-quote', own: true, text: finding.spots[here].quote, 'data-do': 'show' }),
-      make('p', { cls: 'wp-reason', text: finding.reason }),
+      make('p', { cls: 'wp-reason', text: finding.reason, ...(finding.rule === AI_RULE.id ? { own: true } : {}) }),
     );
     const instead = finding.rule === 'banned-phrase' ? finding.values.instead : '';
     if (instead) item.append(make('p', { cls: 'wp-instead' }, make('span', { text: 'Use instead:' }), ' ', make('strong', { own: true, text: instead })));
@@ -235,7 +243,8 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     if (id !== run || !checkable(tab)) return;
     for (const box of els.rules.querySelectorAll('input')) box.checked = !context.off.includes(box.value);
     const source = textOf(tab);
-    const asked = JSON.stringify([context.off, context.banned, context.stock]);
+    const asked = JSON.stringify([context.off, context.banned, context.stock, context.ai, aiVersion]);
+    paintAi(tab, context);
     if (result?.tab === tab && result.source === source && result.asked === asked) {
       // Nothing to check again. The page may have been redrawn, or a choice changed in another window.
       const same = JSON.stringify(result.context) === JSON.stringify(context);
@@ -256,12 +265,85 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
       blank('The check couldn’t finish.');
       return;
     }
+    if (context.ai) findings = [...findings, ...freshNotes(aiNotes.get(tab), source)];
     const was = current && result?.tab === tab ? current.finding : null;
     if (result?.tab !== tab) limit = PAGE;
     result = { tab, source, asked, context, findings };
     const again = was && findings.find((f) => f.rule === was.rule && f.key === was.key);
     current = again ? { finding: again, place: 0 } : null;
     sift();
+  }
+
+  // ---------------------------------------------------------------- the optional AI pass
+  const isLocked = (tab) => /\.mdlock$/i.test(tab?.doc?.path || '');
+  const flat = (text) => text.replace(/\s+/g, ' ');
+
+  /** What the AI pass said about this document, as far as it still holds in the text as it is now. */
+  function freshNotes(saved, source) {
+    if (!saved || saved.epoch !== aiEpoch) return [];
+    const out = [];
+    for (const finding of saved.findings) {
+      const [spot] = finding.spots;
+      let start = spot.start;
+      if (saved.source !== source && flat(source.slice(start, spot.end)) !== spot.quote) {
+        start = source.indexOf(spot.quote);
+        if (start < 0) continue;
+      }
+      out.push({ ...finding, spots: [{ ...spot, start, end: start + (spot.end - spot.start) }] });
+    }
+    return out;
+  }
+
+  function aiMessage(...lines) {
+    els.aiStatus.replaceChildren(...lines.filter(Boolean).map((text) => make('span', { text, cls: 'wp-line' })));
+  }
+
+  /** The AI pass's controls: its own switch, and whether it can run now. */
+  async function paintAi(tab, context) {
+    els.aiOn.checked = !!context.ai;
+    els.aiBody.hidden = !context.ai;
+    if (!context.ai) return;
+    els.aiClear.hidden = !(aiNotes.get(tab)?.epoch === aiEpoch);
+    els.aiRun.hidden = !!aiAsk;
+    els.aiStop.hidden = !aiAsk;
+    const status = await api.aiStatus();
+    const locked = isLocked(tab);
+    els.aiSetup.hidden = status.ready || locked;
+    els.aiSettings.hidden = status.ready || locked;
+    if (!status.ready) els.aiSetup.textContent = 'AI Assist isn’t set up yet. Choose a service and add your key in AI Assist Settings, and the AI pass uses it.';
+    els.aiRun.disabled = !status.ready || locked || !!aiAsk;
+    if (locked && !aiAsk) aiMessage('AI assist is off for locked documents, so their text never leaves this computer.');
+  }
+
+  async function askAi() {
+    const tab = activeTab();
+    if (!tab || !checkable(tab) || isLocked(tab) || aiAsk) return;
+    const source = textOf(tab);
+    const selection = selectionIn(tab);
+    const id = `writing-${++aiIds}`;
+    aiAsk = { id };
+    els.aiRun.hidden = true;
+    els.aiStop.hidden = false;
+    aiMessage('Asking the AI…');
+    let res;
+    try {
+      res = await api.writingAi({ id, path: tab.doc.path || '', text: source, selection, title: tab.doc.name });
+    } catch (err) {
+      res = { error: err.message };
+    }
+    aiAsk = null;
+    els.aiRun.hidden = false;
+    els.aiStop.hidden = true;
+    if (res.error) { aiMessage(res.error); return; }
+    if (res.unreadable) { aiMessage('The AI’s answer couldn’t be read, so nothing was marked. You can try again.'); return; }
+    aiNotes.set(tab, { source, epoch: aiEpoch, findings: res.findings });
+    aiVersion++;
+    const n = res.findings.length;
+    aiMessage(
+      !n ? 'The AI found nothing to point out.' : n === 1 ? '1 note from the AI.' : `${n} notes from the AI.`,
+      res.dropped ? (res.dropped === 1 ? '1 was left out because its words aren’t in the text.' : `${res.dropped} were left out because their words aren’t in the text.`) : '',
+    );
+    if (tab === activeTab()) refresh();
   }
 
   /** The document, or the page showing it, may have changed. */
@@ -398,6 +480,15 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
   }));
   $('wp-close').onclick = close;
   $('wp-phrases').onclick = () => openPhrases?.();
+  els.aiOn.onchange = async () => {
+    await api.writingAiSet(els.aiOn.checked);
+    if (!els.aiOn.checked) { aiEpoch++; aiVersion++; aiMessage(); if (aiAsk) api.aiCancel(aiAsk.id); }
+    refresh();
+  };
+  els.aiRun.onclick = askAi;
+  els.aiStop.onclick = () => { if (aiAsk) api.aiCancel(aiAsk.id); };
+  els.aiClear.onclick = () => { aiEpoch++; aiVersion++; aiMessage(); refresh(); };
+  els.aiSettings.onclick = () => api.runCommand('ai-settings');
   $('wp-again').onclick = () => { result = result && { ...result, asked: null }; refresh(); };
   els.more.onclick = () => { limit += PAGE; renderList(); };
 

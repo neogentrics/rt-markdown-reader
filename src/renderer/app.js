@@ -1291,6 +1291,13 @@ writingUi = createWritingUi({
   reveal: (el, tab) => readUi?.reveal(el, tab),
   translate: (s) => uiText.t(s),
   openPhrases: () => phrasesUi?.open(),
+  /** The words selected in the editor, or on the page. */
+  selectionIn(tab) {
+    const view = tab.editing && tab.editor?.view;
+    if (view) { const { from, to } = view.state.selection.main; return view.state.sliceDoc(from, to); }
+    const sel = window.getSelection();
+    return !sel || sel.isCollapsed || !tab.el.contains(sel.anchorNode) ? '' : sel.toString().trim();
+  },
 });
 phrasesUi = createPhrasesUi({ api, toast, activeTab, changed: () => writingUi?.schedule(), translate: (s) => uiText.t(s) });
 palette = createPalette({

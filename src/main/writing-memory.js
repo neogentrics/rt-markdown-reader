@@ -6,17 +6,18 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 const { isLockedPath } = require('./files');
-const { RULES, phraseId } = require('./writing');
+const { RULES, AI_RULE, phraseId } = require('./writing');
 
 const LIMITS = Object.freeze({ perList: 2000, spots: 500, text: 2000, context: 64, stock: 500, phrase: 200 });
 const RULE_IDS = new Set(RULES.map((r) => r.id));
+const CHOICE_RULE_IDS = new Set([...RULE_IDS, AI_RULE.id]);      // the AI pass's notes can be rejected or ignored like any other
 
 const text = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
 const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** A choice as it's kept, or null if it says nothing. */
 function cleanChoice(raw) {
-  if (!isObject(raw) || !RULE_IDS.has(raw.rule)) return null;
+  if (!isObject(raw) || !CHOICE_RULE_IDS.has(raw.rule)) return null;
   const key = text(raw.key, LIMITS.text);
   return key ? { rule: raw.rule, key, label: text(raw.label, 200) || key.slice(0, 200) } : null;
 }
@@ -52,13 +53,14 @@ const listsOf = (raw, clean) => Object.fromEntries(Object.entries(isObject(raw) 
 class WritingMemory {
   constructor(file) {
     this.file = file;
-    this.data = { version: 1, off: [], stock: { add: [], remove: [] }, folders: {}, documents: {} };
+    this.data = { version: 1, off: [], ai: false, stock: { add: [], remove: [] }, folders: {}, documents: {} };
     this.damaged = false;
     let saved;
     try { saved = fs.readFileSync(file, 'utf8'); } catch { return; }       // nothing remembered yet
     try {
       const raw = JSON.parse(saved);
       this.data.off = (Array.isArray(raw.off) ? raw.off : []).filter((id) => RULE_IDS.has(id));
+      this.data.ai = raw.ai === true;
       this.data.stock = cleanStock(raw.stock);
       this.data.folders = listsOf(raw.folders, cleanChoice);
       this.data.documents = listsOf(raw.documents, cleanRejection);
@@ -85,6 +87,17 @@ class WritingMemory {
   setOff(rules) {
     this.data.off = [...new Set((Array.isArray(rules) ? rules : []).filter((id) => RULE_IDS.has(id)))];
     this.save();
+  }
+
+  /** Whether the optional AI pass is switched on. It is off until the person turns it on. */
+  ai() {
+    return this.data.ai === true;
+  }
+
+  setAi(on) {
+    this.data.ai = on === true;
+    this.save();
+    return this.data.ai;
   }
 
   /** Changes to the starter stock phrases: { add: [...], remove: [...] }. */

@@ -34,6 +34,15 @@ The original is backed up before the first save. Change what you've allowed in [
 
 For a locked document, or one you haven't saved, your choices are kept only until it's closed or locked. On a narrow window the panel takes the sidebar's place; close it, or ask for the sidebar's lists from the menu, to get the sidebar back. The checks don't judge grammar or spelling, and make no promise about AI detectors.
 
+### The AI pass (optional)
+
+The checks above run on your computer. If you also want a second opinion, the panel has an **AI pass (optional)** section. It's off until you turn it on, and it needs AI Assist to be set up first (*AI Assist Settings…* in the section takes you there).
+
+- Press **Ask the AI to look** and the open document, or your selection if you've selected something, is sent to your AI service. One press is one request. Nothing is sent at any other time, and a locked document is never sent.
+- It points out habits and says why. It never rewrites, so there's no replacement to accept: **Accept** just takes you to the words.
+- A model can be wrong or make things up. Any note about words that aren't in your text is left out, and the panel says how many. **Reject** and **Ignore** work as for any other mark, and **Clear AI notes** removes them all.
+- Turn the switch off and the notes are forgotten.
+
 ### Your never-write list
 
 Words and phrases you never want in your writing. Open it with **Your never-write list…** at the bottom of the Writing Patterns panel, or press `Ctrl+K` and type "never".
