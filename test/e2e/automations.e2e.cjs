@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const http = require('node:http');
 const os = require('node:os');
 const path = require('node:path');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const root = path.join(__dirname, '..', '..');

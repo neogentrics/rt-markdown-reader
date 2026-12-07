@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 const requests = [];
 let reply = '## Summary\n\nThree **short** lines.';

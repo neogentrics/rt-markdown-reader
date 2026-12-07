@@ -10,7 +10,7 @@
   "scripts": {
     "build:renderer": "node scripts/build-renderer.mjs",
     "start": "npm run build:renderer && electron .",
-    "test": "node --test \"test/*.test.mjs\"",
+    "test": "node --require ./test/helpers/clean-temp.cjs --test \"test/*.test.mjs\"",
     "dist:win": "npm run build:renderer && npm run build:preview && electron-builder --win nsis portable --x64 --publish never",
     "dist:mac": "npm run build:renderer && electron-builder --mac dmg --arm64 --x64 --publish never",
     "dist:linux": "npm run build:renderer && electron-builder --linux AppImage deb --publish never",

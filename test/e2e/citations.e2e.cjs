@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { unzipSync, strFromU8 } = require('fflate');
 const { PDFDocument } = require('pdf-lib');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 const axeSource = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 const root = path.join(__dirname, '..', '..');

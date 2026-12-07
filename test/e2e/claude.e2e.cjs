@@ -25,6 +25,7 @@ const calls = path.join(tmp, 'claude-calls.txt');
 const fake = path.join(tmp, 'fake-claude.js');
 fs.writeFileSync(fake, `
 const fs = require('node:fs');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 fs.appendFileSync(${JSON.stringify(calls)}, process.argv.slice(2).join(' ') + '\\n');
 if (process.argv[2] === 'mcp') process.exit(0);
 let input = '';

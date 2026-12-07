@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const http = require('node:http');
 const locked = require('../../src/main/locked.js');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 // A stand-in for the Anthropic Messages API: records each request and streams a canned answer
 // in the API's server-sent-events format.
