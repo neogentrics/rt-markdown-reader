@@ -9,7 +9,7 @@ const { Settings, FONTS, FONT_NAMES, cleanAccelerator } = require('./settings');
 const { PronunciationStore } = require('./pronounce');
 const { WritingMemory } = require('./writing-memory');
 const { PhraseStore, fileIn: phraseFile } = require('./writing/phrase-store');
-const { PhraseError, neverWriteBlock, STOCK_PHRASES } = require('./writing');
+const { PhraseError, neverWriteBlock, STOCK_PHRASES, buildAiPrompt, readAiAnswer } = require('./writing');
 const { countFolder } = require('./writing-folder');
 const { DictationStore } = require('./dictation');
 const { SmartStore } = require('./smart-search');
@@ -3088,7 +3088,7 @@ function registerIpc() {
   ipcMain.handle('writing:context', (_e, p) => {
     const doc = writingDoc(p);
     const lists = new PhraseStore(phraseFile(linkFolder())).read();
-    return { ...writingMemory.choices(doc), stock: writingMemory.stock(), banned: lists.rulesFor(doc), problem: lists.problem?.message || '', kept: !!doc && !isLockedPath(doc) };
+    return { ...writingMemory.choices(doc), stock: writingMemory.stock(), ai: writingMemory.ai(), banned: lists.rulesFor(doc), problem: lists.problem?.message || '', kept: !!doc && !isLockedPath(doc) };
   });
   ipcMain.handle('writing:ignore', (_e, p, choice) => !!writingDoc(p) && writingMemory.ignore(p, choice));
   ipcMain.handle('writing:unignore', (_e, folder, rule, key) => { if (isStr(folder, 4096) && isStr(rule, 40) && isStr(key, 2000)) writingMemory.unignore(folder, rule, key); });
@@ -3176,6 +3176,27 @@ function registerIpc() {
     return { root: st.folder.root, ...(await countFolder(st.folder.scan, phraseStore())) };
   });
   ipcMain.handle('writing:stock-set', (_e, stock) => writingMemory.setStock(stock));
+  ipcMain.handle('writing:ai-set', (_e, on) => writingMemory.setAi(on === true));
+  /**
+   * The optional AI pass. It has its own switch (off until turned on), uses the AI service from AI Assist, and is
+   * one request for each click: the open document, or the selection if there is one. A locked document is never
+   * sent. The answer only points and explains, and a point whose quoted words aren't in the text is dropped.
+   */
+  ipcMain.handle('writing:ai', async (e, req = {}) => {
+    if (!writingMemory.ai()) return { error: 'The AI pass is off. Turn it on in the Writing Patterns panel first.' };
+    if (isStr(req.path, 4096) && isLockedPath(req.path)) return { error: 'AI assist is off for locked documents, so their text never leaves this computer.' };
+    if (!isStr(req.id, 100)) return { error: 'invalid' };
+    const text = typeof req.text === 'string' ? req.text : '';
+    const selection = typeof req.selection === 'string' ? req.selection.trim() : '';
+    let content;
+    try { content = buildAiPrompt({ text: selection || text, title: isStr(req.title, 500) ? req.title : '', selection: !!selection }); } catch (err) { return { error: err.message }; }
+    const res = await aiRequest(e, req.id, 'writing', content);
+    if (res.error) return res;
+    // Where the selection is in the whole text, so a point inside it is marked there.
+    const at = selection ? text.indexOf(selection) : -1;
+    const read = at >= 0 ? readAiAnswer(res.text, selection, { offset: at }) : readAiAnswer(res.text, selection ? text : text);
+    return { ...read, name: res.name };
+  });
 
   ipcMain.handle('tutorial:get', () => {
     const { tutorial, tutorialStep } = settings.get();

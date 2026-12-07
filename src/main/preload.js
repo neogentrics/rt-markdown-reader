@@ -32,6 +32,8 @@ contextBridge.exposeInMainWorld('reader', {
   writingPhraseBlock: invoke('writing:phrase-block'),
   writingPhraseCount: invoke('writing:phrase-count'),
   writingStockSet: invoke('writing:stock-set'),
+  writingAiSet: invoke('writing:ai-set'),
+  writingAi: invoke('writing:ai'),
   // tabs & windows
   syncTabs: invoke('tabs:sync'),
   detachTab: invoke('tab:detach'),

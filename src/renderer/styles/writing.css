@@ -94,3 +94,8 @@
 }
 @media print { .phrases-dlg { display: none; } }
 .phrases-dlg .lock-msg:empty { display: none; }
+
+/* The optional AI pass, in the panel. */
+#wp-ai-body { margin-top: 8px; }
+#wp-ai .wp-status { margin: 8px 0 0; font-weight: 400; color: var(--text-soft); }
+.wp-line { display: block; }
