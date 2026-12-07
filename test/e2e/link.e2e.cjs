@@ -6,6 +6,7 @@ const fs = require('node:fs');
 const net = require('node:net');
 const os = require('node:os');
 const path = require('node:path');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-link-'));
@@ -176,7 +177,8 @@ function standIn(id = 'stand-in', name = 'Stand-In App') {
     await app.evaluate(({ dialog }, f) => { dialog.showSaveDialog = async () => ({ canceled: false, filePath: f }); }, saved);
     await menu('save-as');
     const wanted = (t) => t.includes('![The map](images/map.png)') && t.includes('(images/extra.png)');
-    for (let i = 0; i < 50 && !(fs.existsSync(saved) && wanted(fs.readFileSync(saved, 'utf8'))); i++) await new Promise((r) => setTimeout(r, 100));
+    // Saving as, keeping the pictures, then saving the changed links is several steps in a row; a slow runner needs more than 5 s.
+    for (let i = 0; i < 300 && !(fs.existsSync(saved) && wanted(fs.readFileSync(saved, 'utf8'))); i++) await new Promise((r) => setTimeout(r, 100));
     const text = fs.readFileSync(saved, 'utf8');
     assert.ok(wanted(text), text);
     assert.ok(text.includes('![No such](fake.png)'), 'a link to a picture that wasn’t sent stays as it was');

@@ -7,6 +7,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { PDFDocument } = require('pdf-lib');
 const { unzipSync, strFromU8 } = require('fflate');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-pub-'));
