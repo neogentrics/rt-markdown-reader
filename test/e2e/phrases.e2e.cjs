@@ -8,6 +8,7 @@ const os = require('node:os');
 const path = require('node:path');
 const locked = require('../../src/main/locked');
 const { PhraseStore, fileIn } = require('../../src/main/writing/phrase-store');
+require('../helpers/clean-temp.cjs'); // removes the temporary folders this test makes when it ends
 
 const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-phrases-'));
