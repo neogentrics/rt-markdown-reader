@@ -40,6 +40,7 @@ const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
 const gitLib = require('./git');
+const themes = require('./themes');
 const { AnnotationStore } = require('./annotations');
 const flashcards = require('./flashcards');
 const bibliography = require('./bibliography');
@@ -61,7 +62,6 @@ const isMac = process.platform === 'darwin';
 const ROOT = path.join(__dirname, '..', '..');
 const RENDERER_HTML = path.join(ROOT, 'dist', 'index.html');
 const SHOWCASE = path.join(ROOT, 'samples', 'showcase.md');
-const THEME_BG = { light: '#e8ebf0', dark: '#0e1014', sepia: '#e6dccb', mist: '#dfe5ec', forest: '#0b120e', dusk: '#110e18', contrast: '#000000', blue: '#1f6fa8', red: '#a8201a', yellow: '#ffb627' };
 
 registerScheme(protocol);                     // the code sandbox's private scheme (must precede app ready)
 let sandbox = null;
@@ -216,7 +216,7 @@ function createWindow(opts = {}) {
     minHeight: 420,
     show: false,
     title: 'RT Markdown Reader',
-    backgroundColor: THEME_BG[resolvedTheme()],
+    backgroundColor: themes.deskOf(resolvedTheme()),
     icon: path.join(ROOT, 'dist', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -548,7 +548,7 @@ async function runExport(state, payload) {
   const format = payload?.format;
   if (!EXPORT_FORMATS[format] || !payload.meta || typeof payload.meta !== 'object') return { ok: false, error: 'Nothing to export' };
   const css = typeof payload.css === 'string' && payload.css.length < 2e6 ? payload.css : '';
-  const theme = Object.hasOwn(THEME_BG, payload.theme) ? payload.theme : 'light';
+  const theme = themes.resolve(payload.theme) || 'light';
   const font = FONTS.includes(payload.font) ? payload.font : 'sans';
   const meta = {
     name: typeof payload.meta.name === 'string' ? payload.meta.name.slice(0, 500) : '',
@@ -609,7 +609,7 @@ async function runExport(state, payload) {
 // ---------------------------------------------------------------- settings broadcast
 function broadcastSettings() {
   for (const { win } of liveStates()) {
-    win.setBackgroundColor(THEME_BG[resolvedTheme()]);
+    win.setBackgroundColor(themes.deskOf(resolvedTheme()));
     applyMenuBarSetting(win);
     win.webContents.send('settings:changed', rendererSettings());
   }
@@ -868,7 +868,8 @@ function rebuildMenu() {
             { id: 'text-reset', label: 'Reset Text Size', accelerator: 'CmdOrCtrl+0', click: () => setSetting({ fontScale: 1 }) },
           ],
         },
-        moved({ label: 'Theme', submenu: [radio('Follow System', 'theme', 'system'), { type: 'separator' }, radio('Paper (light)', 'theme', 'light'), radio('Sepia', 'theme', 'sepia'), radio('Mist', 'theme', 'mist'), radio('Blue', 'theme', 'blue'), radio('Red', 'theme', 'red'), radio('Yellow', 'theme', 'yellow'), { type: 'separator' }, radio('Night (dark)', 'theme', 'dark'), radio('Forest (dark)', 'theme', 'forest'), radio('Dusk (dark)', 'theme', 'dusk'), radio('High Contrast', 'theme', 'contrast'),
+        moved({ label: 'Theme', submenu: [radio('Follow System', 'theme', 'system'),
+          ...themes.GROUPS.flatMap((g) => [{ type: 'separator' }, ...(g.id === 'shared' ? [] : [{ label: g.label, enabled: false }]), ...g.themes.map((t) => radio(themes.labelOf(t), 'theme', t.id))]),
           ...addonThemeItems(s)] }),
         moved({ id: 'color-safe', label: 'Colour-Safe Colours', type: 'checkbox', checked: s.colorSafe, click: () => setSetting({ colorSafe: !settings.get().colorSafe }) }),
         moved({ label: 'Look', submenu: [radio('Solid', 'surface', 'solid'), radio('Metallic', 'surface', 'metallic'), radio('Glass', 'surface', 'glass')] }),

@@ -32,6 +32,7 @@
     ],
     "files": [
       "src/main/**",
+      "src/renderer/shared/theme/themes.json",
       "src/locales/*.json",
       "dist/**",
       "samples/**",

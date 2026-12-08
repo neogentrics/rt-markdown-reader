@@ -195,3 +195,11 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* v3.16: the themes beyond the ten, from the shared list. Two to a row, a swatch beside each name. */
+#theme-menu { max-height: calc(100vh - 80px); overflow-y: auto; }
+.seg.seg-themes { display: grid; grid-template-columns: repeat(2, 1fr); }
+.seg-themes button { display: flex; align-items: center; gap: 6px; text-align: left; min-width: 0; padding: 5px 6px; }
+.theme-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.theme-sw { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--rule-strong);
+  background: linear-gradient(135deg, var(--sw-desk) 0 38%, var(--sw-page) 38% 70%, var(--sw-accent) 70%); }

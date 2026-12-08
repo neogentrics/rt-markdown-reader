@@ -10,7 +10,7 @@ const { DEFAULT_TOOLBAR, cleanToolbar } = require('./toolbar-tools');
 const path = require('node:path');
 
 const DEFAULTS = Object.freeze({
-  theme: 'system',        // system | light | dark | sepia | mist | forest | dusk | contrast | blue | red | yellow
+  theme: 'system',        // system, or the id of a theme in the shared list (themes.json)
   font: 'sans',           // one of FONTS
   surface: 'solid',       // solid | metallic | glass
   toolbar: DEFAULT_TOOLBAR,   // the buttons on the right: their order, the hidden ones, small, names beside icons (3.14)
@@ -69,7 +69,7 @@ const EXPORT_CHOICES = { paper: ['auto', 'letter', 'a4', 'legal', 'a5'], margins
 
 const BRAND_DEFAULTS = Object.freeze({ accent: '', panel: '', background: '', bodyFont: '', headingFont: '', codeFont: '', stylesheet: '' });
 
-const THEMES = ['system', 'light', 'dark', 'sepia', 'mist', 'forest', 'dusk', 'contrast', 'blue', 'red', 'yellow'];
+const themes = require('./themes');
 // The two the app has always had, then fonts by name. FONT_NAMES also sets the font of Word and PowerPoint exports.
 const FONT_NAMES = Object.freeze({ times: 'Times New Roman', georgia: 'Georgia', century: 'Century Schoolbook', garamond: 'Garamond', palatino: 'Palatino Linotype', cambria: 'Cambria', arial: 'Arial', calibri: 'Calibri', verdana: 'Verdana', tahoma: 'Tahoma', gothic: 'Century Gothic', trebuchet: 'Trebuchet MS', courier: 'Courier New' });
 const FONTS = ['sans', 'serif', ...Object.keys(FONT_NAMES)];
@@ -165,7 +165,8 @@ function sanitize(input) {
   s.shortcuts = {};
   s.ai = cleanAiSettings(null);
   if (!input || typeof input !== 'object') return s;
-  if (THEMES.includes(input.theme) || /^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) s.theme = input.theme;
+  if (input.theme === 'system' || /^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) s.theme = input.theme;
+  else if (themes.resolve(input.theme)) s.theme = themes.resolve(input.theme);
   if (FONTS.includes(input.font)) s.font = input.font;
   if (['solid', 'metallic', 'glass'].includes(input.surface)) s.surface = input.surface;
   s.toolbar = cleanToolbar(input.toolbar);

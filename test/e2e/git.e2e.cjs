@@ -14,7 +14,7 @@ const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-git-e2e-'));
 const home = path.join(tmp, 'home');                       // a Git home of its own: no name, no email, nothing from this computer
 fs.mkdirSync(home);
-const THEMES = ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow', 'contrast'];
+const THEMES = JSON.parse(fs.readFileSync(path.join(root, 'src/renderer/shared/theme/themes.json'), 'utf8')).themes.map((t) => t.id);   // every theme in the shared list
 const SURFACES = ['solid', 'metallic', 'glass'];
 const fwd = (p) => p.split(path.sep).join('/');
 

@@ -33,6 +33,7 @@
           <div class="seg" data-key="theme">
             <button data-value="system">Auto</button><button data-value="light">Paper</button><button data-value="sepia">Sepia</button><button data-value="mist">Mist</button><button data-value="dark">Night</button><button data-value="forest">Forest</button><button data-value="dusk">Dusk</button><button data-value="blue">Blue</button><button data-value="red">Red</button><button data-value="yellow">Yellow</button><button data-value="contrast" title="High contrast">Contrast</button>
           </div>
+          <div id="theme-more"></div>
           <div class="pop-label">Look</div>
           <div class="seg" data-key="surface"><button data-value="solid">Solid</button><button data-value="metallic">Metallic</button><button data-value="glass">Glass</button></div>
           <div class="pop-label">Typeface</div>
@@ -938,10 +939,7 @@ Term
           <div class="prefs-actions"><button type="button" class="link-btn" data-run="check-updates">Check for Updates…</button><button type="button" class="link-btn" data-run="releases-page">Releases Page</button></div>
         </section>
         <section class="prefs-pane" data-pane="appearance" hidden>
-          <label class="field">Theme<select id="pref-theme">
-            <option value="system">Follow System</option><option value="light">Paper (light)</option><option value="sepia">Sepia</option><option value="mist">Mist</option><option value="blue">Blue</option><option value="red">Red</option><option value="yellow">Yellow</option>
-            <option value="dark">Night (dark)</option><option value="forest">Forest (dark)</option><option value="dusk">Dusk (dark)</option><option value="contrast">High Contrast</option>
-          </select></label>
+          <label class="field">Theme<select id="pref-theme"></select></label>
           <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>
           <p class="hint-text">For colour blindness. Compare, charts and highlights use colours that stay different with all three main kinds, in any theme.</p>
