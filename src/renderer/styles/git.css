@@ -1,0 +1,54 @@
+/* ===================== v3.16: Git in the Files panel. Colours are the panel's own text colours, so every theme and look reads
+   the same as the file names beside them. A mark is told apart by its letter and its shape, never by colour alone. */
+.vh { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+.git-box { margin: 0 8px 8px; border: 1px solid var(--rule-strong); border-radius: 8px; color: var(--text-soft); }
+.git-toggle {
+  display: flex; align-items: center; gap: 7px; width: 100%; border: 0; background: transparent; color: var(--heading);
+  font: 600 12.5px var(--font-sans); padding: 6px 8px; border-radius: 8px; cursor: pointer; text-align: left;
+}
+.git-toggle:hover { background: var(--btn-hover); }
+.git-toggle #git-summary { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.git-caret::before { content: "▸"; display: inline-block; width: 10px; color: var(--muted); font-size: 11px; transition: transform .12s; }
+.git-toggle[aria-expanded="true"] .git-caret::before { transform: rotate(90deg); }
+.git-body { padding: 2px 8px 8px; }
+.git-note { margin: 4px 0 6px; font-size: 12.5px; line-height: 1.5; color: var(--text); }
+.git-list { list-style: none; margin: 0 0 6px; padding: 0; max-height: 26vh; overflow-y: auto; }   /* a long list scrolls; the message and Commit stay in view */
+.git-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; min-width: 0; }
+.git-row input[type="checkbox"] { margin: 0; flex: none; accent-color: var(--accent); }
+.git-tick-gap { width: 13px; flex: none; }
+.git-file { flex: 1; min-width: 0; border: 0; background: none; padding: 0; text-align: left; color: var(--text-soft); font: 13px var(--font-sans); cursor: default; }
+.git-file.link-btn { cursor: pointer; color: var(--text-soft); }
+.git-file.link-btn:hover { color: var(--heading); text-decoration: underline; }
+.git-file .file-name { display: block; }
+.git-compare { flex: none; font-size: 12px; }
+
+/* The mark: a small letter in an outlined box, in the colour of the words beside it. */
+.git-mark, .git-dot { position: relative; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+.git-mark {
+  min-width: 15px; height: 15px; padding: 0 2px; box-sizing: border-box; border: 1px solid currentColor; border-radius: 4px;
+  font: 700 9.5px/1 var(--font-sans); color: inherit;
+}
+.git-mark[data-code="new"] { border-width: 2px; }
+.git-mark[data-code="deleted"] { border-style: dashed; }
+.git-mark[data-code="conflict"] { border-width: 2px; border-style: double; border-radius: 50%; }
+.file-item .git-mark { margin-left: auto; }
+.file-item.git-changed .file-name { font-weight: 600; }
+.file-item .file-sub + .git-mark { margin-left: 6px; }
+.git-dot { margin-left: auto; font-size: 8px; color: inherit; }
+
+.git-form { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.git-label { font: 600 12px var(--font-sans); color: var(--heading); }
+.git-form textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 56px; font: 13px/1.4 var(--font-sans); color: var(--text);
+  background: var(--page); border: 1px solid var(--rule-strong); border-radius: 6px; padding: 6px 8px;
+}
+.git-form textarea::placeholder, .git-form .side-filter::placeholder { color: var(--muted); opacity: 1; }
+.git-who { display: flex; flex-direction: column; gap: 6px; }
+.git-who .side-filter { margin: 0; width: auto; }
+.git-hint { margin: 0; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.git-why { color: var(--text); }
+.git-form .big-btn { align-self: flex-start; }
+.git-form .big-btn:disabled { opacity: .55; cursor: default; transform: none; filter: none; }
+
+@media print { .git-box, .git-mark, .git-dot { display: none; } }

@@ -144,7 +144,7 @@ function createGit({ exe, tmp = os.tmpdir(), env = process.env } = {}) {
     const cfg = await run(root, 'config', ['--list', '-z'], { plain: true });                    // reading settings runs nothing
     const guards = driverGuards(text(cfg));
 
-    const st = await run(root, 'status', ['--porcelain=v2', '-z', '--branch', '--untracked-files=normal', '--ignore-submodules=all', '--no-renames', '--', '.'], { guards });
+    const st = await run(root, 'status', ['--porcelain=v2', '-z', '--branch', '--untracked-files=all', '--ignore-submodules=all', '--no-renames', '--', '.'], { guards });
     if (st.code !== 0) return failure(st);
     const parsed = parseStatus(text(st));
 

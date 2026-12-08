@@ -20,6 +20,7 @@ const DEFAULTS = Object.freeze({
   showToc: true,
   showMenuBar: true,      // Windows/Linux: always-visible menu bar (false = press Alt)
   restoreSession: true,   // reopen last windows/tabs on launch
+  gitMarks: true,         // mark changed files in a folder that is a Git repository (3.16)
   recent: [],             // most-recent-first absolute paths
   positions: {},          // path -> scroll ratio (0..1), remembered reading positions
   session: [],            // [{ bounds, tabs: [{ path, scroll }], active }]
@@ -169,7 +170,7 @@ function sanitize(input) {
   if (['solid', 'metallic', 'glass'].includes(input.surface)) s.surface = input.surface;
   s.toolbar = cleanToolbar(input.toolbar);
   if (WIDTHS.includes(input.pageWidth)) s.pageWidth = input.pageWidth;
-  for (const k of ['showToc', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe']) if (typeof input[k] === 'boolean') s[k] = input[k];
+  for (const k of ['showToc', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks']) if (typeof input[k] === 'boolean') s[k] = input[k];
   const scale = Number(input.fontScale);
   if (Number.isFinite(scale)) s.fontScale = Math.min(1.8, Math.max(0.7, Math.round(scale * 100) / 100));
   if (Array.isArray(input.recent)) s.recent = input.recent.filter(isPath).slice(0, MAX_RECENT);

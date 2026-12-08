@@ -39,6 +39,7 @@ const { Updater, RELEASES_URL } = require('./updater');
 const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
+const gitLib = require('./git');
 const { AnnotationStore } = require('./annotations');
 const flashcards = require('./flashcards');
 const bibliography = require('./bibliography');
@@ -1173,6 +1174,64 @@ async function openRecentFolder(state, root) {
   else state.win.webContents.send('doc:error', { message: `Folder not found:\n${root}` });
 }
 
+// ---------------------------------------------------------------- Git in the Files panel (3.16)
+// Only the folder the person opened in this window is ever looked at, and only when it is (inside) a Git repository.
+// Everything Git is run through ./git.js, which switches off whatever a repository's own settings could run.
+let gitRunner = null;
+function getGit() {
+  if (gitRunner) return gitRunner;
+  const exe = process.env.NMR_NO_GIT ? null : gitLib.findGit();          // NMR_NO_GIT: tests pretend Git isn't installed
+  if (!exe) return null;
+  gitRunner = gitLib.createGit({ exe, tmp: app.getPath('temp') });
+  return gitRunner;
+}
+app.on('will-quit', () => gitRunner?.dispose());
+
+/** What the Files panel is told about the open folder's Git state. */
+async function gitStatus(st) {
+  if (!st?.folder) return { state: 'off' };
+  if (!settings.get().gitMarks) return { state: 'off' };
+  const root = st.folder.root;
+  if (!gitLib.looksLikeRepo(root)) return { state: 'none' };               // no .git here or above: nothing is run
+  const g = getGit();
+  if (!g) return { state: 'no-git' };
+  const res = await g.status(root);
+  if (st.folder?.root !== root) return { state: 'off' };                   // the window moved to another folder meanwhile
+  st.folder.git = res;
+  const { toplevel, ...rest } = res;
+  return { ...rest, files: (res.files || []).map(({ path: p, inside, code, staged }) => ({ path: p, inside, code, staged })) };
+}
+
+async function gitCommit(st, req) {
+  if (!st?.folder || !req || typeof req !== 'object' || !Array.isArray(req.paths) || !isStr(req.message, 20000)) return { ok: false, reason: 'invalid' };
+  const g = getGit();
+  if (!g || !settings.get().gitMarks) return { ok: false, reason: 'off' };
+  const root = st.folder.root;
+  const now = await g.status(root);                                         // decide from what is true now, not from what the window showed
+  if (now.state !== 'ok') return { ok: false, reason: 'not-ready' };
+  if (now.detached) return { ok: false, reason: 'detached' };
+  if (now.busy) return { ok: false, reason: 'busy' };
+  if (now.signing) return { ok: false, reason: 'signing' };
+  const byPath = new Map(now.files.map((f) => [f.path, f]));
+  const picked = [...new Set(req.paths.filter((p) => typeof p === 'string'))].map((p) => byPath.get(p));
+  if (!picked.length || picked.some((f) => !f)) return { ok: false, reason: 'nothing' };
+  const author = !now.identity && req.author && typeof req.author === 'object' ? { name: req.author.name, email: req.author.email } : undefined;
+  if (!now.identity && !author) return { ok: false, reason: 'identity' };
+  // Paths are given to Git from the opened folder, which is where they were found.
+  return g.commit(root, { paths: picked.map((f) => f.inside), message: req.message, author });
+}
+
+async function gitOriginal(st, p) {
+  if (!st?.folder || !isStr(p, 4096)) return { ok: false, reason: 'invalid' };
+  const g = getGit();
+  if (!g) return { ok: false, reason: 'off' };
+  const now = await g.status(st.folder.root);
+  const entry = now.state === 'ok' ? now.files.find((f) => f.path === p) : null;
+  if (!entry) return { ok: false, reason: 'not-changed' };
+  const res = await g.original(st.folder.root, entry.top);
+  return res.ok ? { ...res, hash: now.last?.hash || '' } : res;
+}
+
 // ---------------------------------------------------------------- the Claude connector (3.4)
 let connectorServer = null;
 const claudeSuggestions = new Map();                 // id -> { path, oldText, newText, done }
@@ -1793,6 +1852,9 @@ function registerIpc() {
     st.folder.scan = await scanFolder(st.folder.root);
     return folderInfo(st.folder.scan);
   });
+  ipcMain.handle('git:status', (e) => gitStatus(stateFor(e)));
+  ipcMain.handle('git:original', (e, p) => gitOriginal(stateFor(e), p));
+  ipcMain.handle('git:commit', (e, req) => gitCommit(stateFor(e), req));
   ipcMain.handle('folder:search', async (e, query) => {
     const st = stateFor(e);
     if (!st?.folder || !isStr(query, 200)) return { results: [], total: 0, truncated: false };
@@ -1925,7 +1987,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'showMenuBar', 'restoreSession', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'surface', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });

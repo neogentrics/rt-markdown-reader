@@ -135,9 +135,8 @@ test('git: changed, new, staged and deleted files are found, inside the opened f
   write(repo, 'elsewhere.md', 'Else, changed\n');
   const g = appGit(repo);
   const whole = await g.status(repo);
-  assert.deepEqual(kinds(whole), { 'one.md': 'modified', 'elsewhere.md': 'modified', 'notes/new.md': 'new', 'notes/staged.md': 'new', 'notes/old.md': 'deleted', 'drafts': 'new' });
+  assert.deepEqual(kinds(whole), { 'one.md': 'modified', 'elsewhere.md': 'modified', 'notes/new.md': 'new', 'notes/staged.md': 'new', 'notes/old.md': 'deleted', 'drafts/a.md': 'new' });
   assert.equal(whole.files.find((f) => f.inside === 'notes/staged.md').staged, true);
-  assert.equal(whole.files.find((f) => f.inside === 'drafts').dir, true);
   const inside = await g.status(path.join(repo, 'notes'));
   assert.deepEqual(kinds(inside), { 'new.md': 'new', 'staged.md': 'new', 'old.md': 'deleted' });
   assert.equal(inside.files[0].path.startsWith(path.join(repo, 'notes')), true);
