@@ -29,7 +29,10 @@ function makeRepo(name, { identity = true } = {}) {
   const repo = path.join(tmp, name);
   fs.mkdirSync(repo);
   git(repo, 'init', '-q', '-b', 'main');
+  // The app runs with this computer's own home (Electron needs it), so a name and email set there would show. "No identity" is made in the
+  // repository itself, with both left empty, which Git and the app both treat as not set.
   if (identity) { git(repo, 'config', 'user.name', 'Test Writer'); git(repo, 'config', 'user.email', 'writer@example.invalid'); }
+  else { git(repo, 'config', 'user.name', ''); git(repo, 'config', 'user.email', ''); }
   write(repo, 'one.md', '# The lighthouse\n\nThe keeper climbed the stairs every night.\n');
   write(repo, 'notes/tide.md', '# Tides\n\nThe water came in slowly.\n');
   write(repo, 'notes/rocks.md', '# Rocks\n\nShips passed the rocks safely.\n');
@@ -51,7 +54,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 const launch = (extra = {}) => electron.launch({
   executablePath: require(path.join(root, 'node_modules/electron')),
   args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
-  env: { ...gitEnv(), ELECTRON_DISABLE_SECURITY_WARNINGS: '1', NMR_USER_DATA: path.join(tmp, `profile-${Object.keys(extra).join('') || 'main'}`), NMR_DISABLE_UPDATES: '1', NMR_NO_TOUR: '1', NMR_NO_REVEAL: '1', ...extra },
+  env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', NMR_USER_DATA: path.join(tmp, `profile-${Object.keys(extra).join('') || 'main'}`), NMR_DISABLE_UPDATES: '1', NMR_NO_TOUR: '1', NMR_NO_REVEAL: '1', ...extra },
 });
 
 (async () => {
@@ -167,7 +170,7 @@ const launch = (extra = {}) => electron.launch({
     await win.click('#git-commit');
     await win.waitForFunction(() => document.getElementById('git-summary').textContent.endsWith('No changes'));
     assert.equal(git(lone, 'log', '-1', '--format=%an <%ae>').trim(), 'Ada Writer <ada@example.invalid>');
-    assert.throws(() => git(lone, 'config', '--get-regexp', '^user\\.'), /Command failed/, 'nothing was written to the settings (no user.* is set)');
+    assert.equal(git(lone, 'config', '--local', '--get-regexp', '^user\\.').replace(/\r/g, '').trim().split('\n').map((l) => l.trim()).sort().join('|'), 'user.email|user.name', 'the settings still hold only the two empty values: nothing was written to them');
   });
 
   await step('a folder set to sign commits, one that is not on a branch, and one in the middle of a merge: the panel says why it won’t commit', async () => {
