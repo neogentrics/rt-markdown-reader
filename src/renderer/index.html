@@ -35,7 +35,7 @@
           </div>
           <div id="theme-more"></div>
           <div class="pop-label">Look</div>
-          <div class="seg" data-key="surface"><button data-value="solid">Solid</button><button data-value="metallic">Metallic</button><button data-value="glass">Glass</button></div>
+          <div class="seg" data-key="surface"><button data-value="solid">Solid</button><button data-value="metallic">Metallic</button><button data-value="glass">Glass</button><button data-value="crystal">Crystal</button></div>
           <div class="pop-label">Typeface</div>
           <select class="pop-select" id="pop-font" aria-label="Typeface"></select>
           <div class="pop-label">Page width</div>
@@ -168,30 +168,30 @@
 
     <section class="editor-pane" id="editor-pane" hidden aria-label="Editor">
       <div class="fmt-bar" id="fmt-bar" role="toolbar" aria-label="Formatting">
-        <button data-cmd="h1" title="Heading 1">H1</button>
-        <button data-cmd="h2" title="Heading 2">H2</button>
-        <button data-cmd="h3" title="Heading 3">H3</button>
+        <button class="tb-btn" data-cmd="h1" title="Heading 1">H1</button>
+        <button class="tb-btn" data-cmd="h2" title="Heading 2">H2</button>
+        <button class="tb-btn" data-cmd="h3" title="Heading 3">H3</button>
         <span class="fmt-sep"></span>
-        <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
-        <button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
-        <button data-cmd="strike" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button>
-        <button data-cmd="code" title="Inline code (Ctrl+`)"><code>&lt;/&gt;</code></button>
+        <button class="tb-btn" data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button>
+        <button class="tb-btn" data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button>
+        <button class="tb-btn" data-cmd="strike" title="Strikethrough (Ctrl+Shift+X)"><s>S</s></button>
+        <button class="tb-btn" data-cmd="code" title="Inline code (Ctrl+`)"><code>&lt;/&gt;</code></button>
         <span class="fmt-sep"></span>
-        <button data-cmd="bullet" title="Bulleted list"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="17" r="1.3"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button>
-        <button data-cmd="numbered" title="Numbered list"><svg viewBox="0 0 24 24"><path d="M10 7h10M10 12h10M10 17h10"/><text x="2.5" y="9" font-size="6" fill="currentColor" stroke="none">1</text><text x="2.5" y="14.5" font-size="6" fill="currentColor" stroke="none">2</text><text x="2.5" y="20" font-size="6" fill="currentColor" stroke="none">3</text></svg></button>
-        <button data-cmd="task" title="Checklist"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1.2"/><path d="M4.5 8l1.2 1.2L8 6.8M12 8h9M3 15h6v6H3zM12 18h9"/></svg></button>
-        <button data-cmd="quote" title="Quote"><svg viewBox="0 0 24 24"><path d="M5 6v12M9 9h11M9 14h8"/></svg></button>
+        <button class="tb-btn" data-cmd="bullet" title="Bulleted list"><svg viewBox="0 0 24 24"><circle cx="5" cy="7" r="1.3"/><circle cx="5" cy="12" r="1.3"/><circle cx="5" cy="17" r="1.3"/><path d="M9 7h11M9 12h11M9 17h11"/></svg></button>
+        <button class="tb-btn" data-cmd="numbered" title="Numbered list"><svg viewBox="0 0 24 24"><path d="M10 7h10M10 12h10M10 17h10"/><text x="2.5" y="9" font-size="6" fill="currentColor" stroke="none">1</text><text x="2.5" y="14.5" font-size="6" fill="currentColor" stroke="none">2</text><text x="2.5" y="20" font-size="6" fill="currentColor" stroke="none">3</text></svg></button>
+        <button class="tb-btn" data-cmd="task" title="Checklist"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="6" height="6" rx="1.2"/><path d="M4.5 8l1.2 1.2L8 6.8M12 8h9M3 15h6v6H3zM12 18h9"/></svg></button>
+        <button class="tb-btn" data-cmd="quote" title="Quote"><svg viewBox="0 0 24 24"><path d="M5 6v12M9 9h11M9 14h8"/></svg></button>
         <span class="fmt-sep"></span>
-        <button data-cmd="link" title="Link (Ctrl+K)"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
-        <button data-cmd="image" title="Image"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
-        <button data-cmd="table" title="Insert or edit a table"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 5v14M15 5v14"/></svg></button>
-        <button data-cmd="codeblock" title="Code block"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></button>
-        <button data-cmd="hr" title="Divider line"><svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg></button>
+        <button class="tb-btn" data-cmd="link" title="Link (Ctrl+K)"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></button>
+        <button class="tb-btn" data-cmd="image" title="Image"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 8"/></svg></button>
+        <button class="tb-btn" data-cmd="table" title="Insert or edit a table"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M3 15h18M9 5v14M15 5v14"/></svg></button>
+        <button class="tb-btn" data-cmd="codeblock" title="Code block"><svg viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg></button>
+        <button class="tb-btn" data-cmd="hr" title="Divider line"><svg viewBox="0 0 24 24"><path d="M3 12h18"/></svg></button>
         <span class="fmt-sep"></span>
-        <button data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-        <button data-cmd="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+        <button class="tb-btn" data-cmd="undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+        <button class="tb-btn" data-cmd="redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
         <span class="fmt-sep"></span>
-        <button type="button" id="fmt-dictate" title="Dictation (Ctrl+Alt+D)" aria-label="Dictation" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+        <button type="button" class="tb-btn" id="fmt-dictate" title="Dictation (Ctrl+Alt+D)" aria-label="Dictation" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
         <span class="fmt-status" id="dictate-status" role="status"></span>
         <span class="fmt-status" id="edit-status"></span>
       </div>
@@ -265,9 +265,9 @@
             <p class="wp-note" id="wp-ai-setup" hidden></p>
             <button type="button" class="link-btn" id="wp-ai-settings" hidden>AI Assist Settings…</button>
             <div class="wp-actions">
-              <button type="button" class="wp-do" id="wp-ai-run">Ask the AI to look</button>
-              <button type="button" class="wp-do" id="wp-ai-stop" hidden>Stop</button>
-              <button type="button" class="wp-do" id="wp-ai-clear" hidden>Clear AI notes</button>
+              <button type="button" class="tb-btn wp-do" id="wp-ai-run">Ask the AI to look</button>
+              <button type="button" class="tb-btn wp-do" id="wp-ai-stop" hidden>Stop</button>
+              <button type="button" class="tb-btn wp-do" id="wp-ai-clear" hidden>Clear AI notes</button>
             </div>
             <p class="wp-status" id="wp-ai-status" role="status"></p>
           </div>
@@ -285,8 +285,8 @@
   </div>
 
   <div class="sel-bar" id="sel-bar" hidden>
-    <button id="sel-highlight"><span class="sw hl-yellow"></span>Highlight</button>
-    <button id="sel-note"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Add note</button>
+    <button class="tb-btn" id="sel-highlight"><span class="sw hl-yellow"></span>Highlight</button>
+    <button class="tb-btn" id="sel-note"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>Add note</button>
   </div>
 
   <div class="hl-pop" id="hl-pop" hidden>
@@ -620,10 +620,10 @@ Term
         <button type="button" class="big-btn sm" id="cards-show">Show Answer</button>
         <button type="button" class="big-btn sm" id="cards-next" hidden>Next</button>
         <div class="cards-grades" id="cards-grades" role="group" aria-label="How well did you know it?" hidden>
-          <button type="button" data-grade="1" data-name="again">Again<small></small></button>
-          <button type="button" data-grade="2" data-name="hard">Hard<small></small></button>
-          <button type="button" data-grade="3" data-name="good">Good<small></small></button>
-          <button type="button" data-grade="4" data-name="easy">Easy<small></small></button>
+          <button type="button" class="tb-btn" data-grade="1" data-name="again">Again<small></small></button>
+          <button type="button" class="tb-btn" data-grade="2" data-name="hard">Hard<small></small></button>
+          <button type="button" class="tb-btn" data-grade="3" data-name="good">Good<small></small></button>
+          <button type="button" class="tb-btn" data-grade="4" data-name="easy">Easy<small></small></button>
         </div>
       </div>
     </section>
@@ -940,7 +940,7 @@ Term
         </section>
         <section class="prefs-pane" data-pane="appearance" hidden>
           <label class="field">Theme<select id="pref-theme"></select></label>
-          <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option></select></label>
+          <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option><option value="crystal">Crystal</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>
           <p class="hint-text">For colour blindness. Compare, charts and highlights use colours that stay different with all three main kinds, in any theme.</p>
           <label class="field">Typeface<select id="pref-font"><option value="sans">Sans-serif (modern)</option><option value="serif">Serif (book)</option><option value="times">Times New Roman</option><option value="georgia">Georgia</option><option value="century">Century Schoolbook</option><option value="garamond">Garamond</option><option value="palatino">Palatino Linotype</option><option value="cambria">Cambria</option><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="gothic">Century Gothic</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option></select></label>

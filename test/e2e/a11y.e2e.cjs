@@ -56,7 +56,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }] });
     // Glass and Metallic on all ten themes (Glass was four). The Metallic look is also measured pixel by pixel in
     // metallic.e2e.cjs, because axe can't judge text over a gradient.
-    for (const surface of ['glass', 'metallic']) {
+    for (const surface of ['glass', 'metallic', 'crystal']) {
       await win.evaluate((s) => window.reader.setSettings({ surface: s }), surface);
       for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'contrast', 'blue', 'red', 'yellow']) {
         await win.evaluate((t) => window.reader.setSettings({ theme: t }), theme);

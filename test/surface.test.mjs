@@ -6,9 +6,9 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { sanitize, DEFAULTS } = require('../src/main/settings.js');
 
-test('the Look is Solid, Metallic or Glass, and anything else is ignored', () => {
+test('the Look is Solid, Metallic, Glass or Crystal, and anything else is ignored', () => {
   assert.equal(DEFAULTS.surface, 'solid');
-  for (const look of ['solid', 'metallic', 'glass']) assert.equal(sanitize({ surface: look }).surface, look);
+  for (const look of ['solid', 'metallic', 'glass', 'crystal']) assert.equal(sanitize({ surface: look }).surface, look);
   assert.equal(sanitize({ surface: 'chrome' }).surface, 'solid', 'a look this version does not know falls back to Solid');
   assert.equal(sanitize({ surface: ['metallic'] }).surface, 'solid');
   assert.equal(sanitize(null).surface, 'solid');
@@ -16,9 +16,9 @@ test('the Look is Solid, Metallic or Glass, and anything else is ignored', () =>
 
 test('the Look can be picked everywhere a theme can: the theme button, Preferences and the View menu', () => {
   const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<div class="seg" data-key="surface"><button data-value="solid">Solid<\/button><button data-value="metallic">Metallic<\/button><button data-value="glass">Glass<\/button>/);
-  assert.match(html, /<select id="pref-surface"><option value="solid">Solid<\/option><option value="metallic">Metallic<\/option><option value="glass">Glass<\/option>/);
-  assert.match(fs.readFileSync(new URL('../src/main/main.js', import.meta.url), 'utf8'), /radio\('Solid', 'surface', 'solid'\), radio\('Metallic', 'surface', 'metallic'\), radio\('Glass', 'surface', 'glass'\)/);
+  assert.match(html, /<div class="seg" data-key="surface"><button data-value="solid">Solid<\/button><button data-value="metallic">Metallic<\/button><button data-value="glass">Glass<\/button><button data-value="crystal">Crystal<\/button>/);
+  assert.match(html, /<select id="pref-surface"><option value="solid">Solid<\/option><option value="metallic">Metallic<\/option><option value="glass">Glass<\/option><option value="crystal">Crystal<\/option>/);
+  assert.match(fs.readFileSync(new URL('../src/main/main.js', import.meta.url), 'utf8'), /radio\('Solid', 'surface', 'solid'\), radio\('Metallic', 'surface', 'metallic'\), radio\('Glass', 'surface', 'glass'\), radio\('Crystal', 'surface', 'crystal'\)/);
 });
 
 test('the Metallic stylesheet steps aside for High Contrast, forced colours and a request for more contrast, and never touches the page or the editor', () => {
@@ -58,4 +58,20 @@ test('the Glass stylesheet steps aside in the same cases, and for less transpare
     assert.match(line || '', /oklch\(from var\(--g-ink\) [^/]+\/ clamp\(/, `${name} comes from the text's lightness, within limits`);
   }
   assert.match(fs.readFileSync(new URL('../src/renderer/styles/app.css', import.meta.url), 'utf8'), /@import '\.\.\/shared\/theme\/glass\.css';/);
+});
+
+test('buttons.css loads after the app’s own styles and every look, and our own button names carry .tb-btn so it finds them', () => {
+  const app = fs.readFileSync(new URL('../src/renderer/styles/app.css', import.meta.url), 'utf8');
+  const imports = [...app.matchAll(/^@import '([^']+)';/gm)].map((m) => m[1]);
+  assert.equal(imports.at(-1), '../shared/theme/buttons.css');
+  assert.ok(imports.includes('../shared/theme/crystal.css'));
+  const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8');
+  const buttons = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from))).match(/<button[^>]*>/g);
+  for (const b of [...buttons('id="fmt-bar"', 'id="disk-banner"'), ...buttons('id="sel-bar"', 'id="hl-pop"'), ...html.match(/<button[^>]*wp-do[^>]*>/g), ...html.match(/<button[^>]*data-grade=[^>]*>/g)]) assert.match(b, /class="tb-btn[ "]/, b);
+});
+
+
+test('buttons made in code carry .tb-btn too', () => {
+  const js = fs.readFileSync(new URL('../src/renderer/writing-ui.js', import.meta.url), 'utf8');
+  assert.ok(!/cls: 'wp-(do|step)'/.test(js));
 });

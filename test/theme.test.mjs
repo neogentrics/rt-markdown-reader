@@ -18,7 +18,7 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.equal(lock.source, 'neogentrics/recon-theme');
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
-  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'glass.css', 'metallic.css', 'theme.css', 'themes.json']);
+  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'buttons.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'glass.css', 'metallic.css', 'theme.css', 'themes.json']);
 });
 
 test('theme: an edited, missing or added file is caught', () => {
@@ -46,7 +46,7 @@ test('theme: the app loads the shared copy, in order, and has no other copy besi
   assert.match(read('src/renderer/theme-ui.js'), /from '\.\/shared\/theme\/brand\.js';/);
   // A new file under an old name would be loaded by nobody the lock checks.
   const strays = fs.readdirSync(path.join(root, 'src'), { recursive: true }).map((f) => `src/${String(f).split(path.sep).join('/')}`)
-    .filter((f) => /\/(theme\.css|glass\.css|metallic\.css|brand\.js)$/.test(f) && !f.startsWith(`${THEME.into}/`));
+    .filter((f) => /\/(theme\.css|glass\.css|metallic\.css|crystal\.css|buttons\.css|brand\.js)$/.test(f) && !f.startsWith(`${THEME.into}/`));
   assert.deepEqual(strays, []);
 });
 

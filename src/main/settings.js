@@ -12,7 +12,7 @@ const path = require('node:path');
 const DEFAULTS = Object.freeze({
   theme: 'system',        // system, or the id of a theme in the shared list (themes.json)
   font: 'sans',           // one of FONTS
-  surface: 'solid',       // solid | metallic | glass
+  surface: 'solid',       // solid | metallic | glass | crystal
   toolbar: DEFAULT_TOOLBAR,   // the buttons on the right: their order, the hidden ones, small, names beside icons (3.14)
   colorSafe: false,       // colours that stay apart with colour blindness
   fontScale: 1,           // 0.7 – 1.8
@@ -168,7 +168,7 @@ function sanitize(input) {
   if (input.theme === 'system' || /^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) s.theme = input.theme;
   else if (themes.resolve(input.theme)) s.theme = themes.resolve(input.theme);
   if (FONTS.includes(input.font)) s.font = input.font;
-  if (['solid', 'metallic', 'glass'].includes(input.surface)) s.surface = input.surface;
+  if (['solid', 'metallic', 'glass', 'crystal'].includes(input.surface)) s.surface = input.surface;
   s.toolbar = cleanToolbar(input.toolbar);
   if (WIDTHS.includes(input.pageWidth)) s.pageWidth = input.pageWidth;
   for (const k of ['showToc', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks']) if (typeof input[k] === 'boolean') s[k] = input[k];
