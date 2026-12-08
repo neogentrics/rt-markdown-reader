@@ -62,7 +62,7 @@ const launch = (extra = {}) => electron.launch({
   const win = await app.firstWindow();
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
-  await win.waitForSelector('#welcome-open');                                    // the page has started
+  await win.waitForSelector('html[data-surface]');                              // the app's script has run: the welcome button shows before it has
   await win.setViewportSize({ width: 1180, height: 780 });
   await win.emulateMedia({ reducedMotion: 'reduce' });
   await app.evaluate(({ dialog, shell }) => {
