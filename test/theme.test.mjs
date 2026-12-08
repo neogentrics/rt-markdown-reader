@@ -18,7 +18,7 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.equal(lock.source, 'neogentrics/recon-theme');
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
-  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'glass.css', 'metallic.css', 'theme.css']);
+  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'glass.css', 'metallic.css', 'theme.css', 'themes.json']);
 });
 
 test('theme: an edited, missing or added file is caught', () => {
