@@ -260,3 +260,13 @@ Raised by the owner on 2026-11-27. **The owner said go for RT Markdown Reader on
 **Where it fits in Reader.** After the look update and v3.14, as its own feature release (v3.15), not 4.0. Grammar checking in the style of Word's Editor (passive voice, grammar) is a separate gap; check what the app does today before promising it.
 
 **One shared engine** (the rules, the starter list and the tests), taken in the same way as the shared themes file, is the likely way to keep every app identical. Not decided.
+
+## Theme v0.5.0 goes into every app's next update (8 December 2026)
+
+The owner wants every app to take `recon-theme` **v0.5.0** in its very next update, not a later one. No release goes out without it.
+
+It has two things: buttons that stand apart in every theme and look (`theme/buttons.css`), and Crystal, a fourth look.
+
+- Copying the files is not enough: link `buttons.css` **after** the app's own styles and the looks (`docs/adopting.md` in `recon-theme`).
+- It knows `.tb-btn` and Story Tracker's button names. An app with other button classes has to check them.
+- Recon Media Player is not a web app: its colours are in `theme/crystal-colors.json` (`theme/README.md`, section 7), and its buttons need the same contrast in Avalonia.
