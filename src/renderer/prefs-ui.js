@@ -24,6 +24,7 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
     const s = settings();
     $('pref-language').value = ['en', 'es', 'fr', 'de'].includes(s.language) ? s.language : 'system';
     $('pref-restore').checked = !!s.restoreSession;
+    $('pref-git').checked = s.gitMarks !== false;
     $('pref-menubar').checked = !!s.showMenuBar;
     $('pref-menubar-row').hidden = info.mac;
     $('pref-theme').value = s.theme;
@@ -87,6 +88,7 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
   }
   $('pref-colorsafe').addEventListener('change', () => api.setSettings({ colorSafe: $('pref-colorsafe').checked }));
   $('pref-restore').addEventListener('change', () => api.setSettings({ restoreSession: $('pref-restore').checked }));
+  $('pref-git').addEventListener('change', () => api.setSettings({ gitMarks: $('pref-git').checked }));
   $('pref-menubar').addEventListener('change', () => api.setSettings({ showMenuBar: $('pref-menubar').checked }));
   $('pref-wiki').addEventListener('change', () => run('wiki-style'));
   $('pref-run').addEventListener('change', () => run('allow-run'));

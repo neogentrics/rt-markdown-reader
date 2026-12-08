@@ -139,7 +139,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   });
 
   await step('the add-on’s theme is in View › Theme and colours the app', async () => {
-    assert.deepEqual(await findMenu(/Solar/), ['Solar (Neo Extras)']);
+    assert.deepEqual(await findMenu(/Solar \(Neo Extras\)/), ['Solar (Neo Extras)']);
     await win.evaluate(() => window.reader.setSettings({ theme: 'addon:neo-extras:solar' }));
     await win.waitForFunction(() => document.documentElement.dataset.addonTheme === 'neo-extras:solar');
     assert.equal(await win.evaluate(() => document.documentElement.dataset.theme), 'light', 'over the light theme');
@@ -174,7 +174,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.waitForSelector(`${page} pre.code-block[data-lang="timeline"]`);
     assert.equal(await win.$(`${page} figure.addon-block`), null);
     await waitSaved((s) => (s.addonsOff || []).includes('neo-extras'));
-    assert.deepEqual(await findMenu(/OPML|Solar/), []);
+    assert.deepEqual(await findMenu(/OPML|Solar \(Neo Extras\)/), []);
     assert.equal(await win.evaluate(() => document.documentElement.dataset.addonTheme), undefined, 'its theme is off too');
     await win.click('#addons-list .addon-row input[type=checkbox]');
     await win.waitForSelector(`${page} figure.addon-block svg`);

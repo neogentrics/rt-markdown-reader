@@ -39,6 +39,8 @@ const { Updater, RELEASES_URL } = require('./updater');
 const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
+const gitLib = require('./git');
+const themes = require('./themes');
 const { AnnotationStore } = require('./annotations');
 const flashcards = require('./flashcards');
 const bibliography = require('./bibliography');
@@ -60,7 +62,6 @@ const isMac = process.platform === 'darwin';
 const ROOT = path.join(__dirname, '..', '..');
 const RENDERER_HTML = path.join(ROOT, 'dist', 'index.html');
 const SHOWCASE = path.join(ROOT, 'samples', 'showcase.md');
-const THEME_BG = { light: '#e8ebf0', dark: '#0e1014', sepia: '#e6dccb', mist: '#dfe5ec', forest: '#0b120e', dusk: '#110e18', contrast: '#000000', blue: '#1f6fa8', red: '#a8201a', yellow: '#ffb627' };
 
 registerScheme(protocol);                     // the code sandbox's private scheme (must precede app ready)
 let sandbox = null;
@@ -215,7 +216,7 @@ function createWindow(opts = {}) {
     minHeight: 420,
     show: false,
     title: 'RT Markdown Reader',
-    backgroundColor: THEME_BG[resolvedTheme()],
+    backgroundColor: themes.deskOf(resolvedTheme()),
     icon: path.join(ROOT, 'dist', 'icon.png'),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -547,7 +548,7 @@ async function runExport(state, payload) {
   const format = payload?.format;
   if (!EXPORT_FORMATS[format] || !payload.meta || typeof payload.meta !== 'object') return { ok: false, error: 'Nothing to export' };
   const css = typeof payload.css === 'string' && payload.css.length < 2e6 ? payload.css : '';
-  const theme = Object.hasOwn(THEME_BG, payload.theme) ? payload.theme : 'light';
+  const theme = themes.resolve(payload.theme) || 'light';
   const font = FONTS.includes(payload.font) ? payload.font : 'sans';
   const meta = {
     name: typeof payload.meta.name === 'string' ? payload.meta.name.slice(0, 500) : '',
@@ -608,7 +609,7 @@ async function runExport(state, payload) {
 // ---------------------------------------------------------------- settings broadcast
 function broadcastSettings() {
   for (const { win } of liveStates()) {
-    win.setBackgroundColor(THEME_BG[resolvedTheme()]);
+    win.setBackgroundColor(themes.deskOf(resolvedTheme()));
     applyMenuBarSetting(win);
     win.webContents.send('settings:changed', rendererSettings());
   }
@@ -867,7 +868,8 @@ function rebuildMenu() {
             { id: 'text-reset', label: 'Reset Text Size', accelerator: 'CmdOrCtrl+0', click: () => setSetting({ fontScale: 1 }) },
           ],
         },
-        moved({ label: 'Theme', submenu: [radio('Follow System', 'theme', 'system'), { type: 'separator' }, radio('Paper (light)', 'theme', 'light'), radio('Sepia', 'theme', 'sepia'), radio('Mist', 'theme', 'mist'), radio('Blue', 'theme', 'blue'), radio('Red', 'theme', 'red'), radio('Yellow', 'theme', 'yellow'), { type: 'separator' }, radio('Night (dark)', 'theme', 'dark'), radio('Forest (dark)', 'theme', 'forest'), radio('Dusk (dark)', 'theme', 'dusk'), radio('High Contrast', 'theme', 'contrast'),
+        moved({ label: 'Theme', submenu: [radio('Follow System', 'theme', 'system'),
+          ...themes.GROUPS.flatMap((g) => [{ type: 'separator' }, ...(g.id === 'shared' ? [] : [{ label: g.label, enabled: false }]), ...g.themes.map((t) => radio(themes.labelOf(t), 'theme', t.id))]),
           ...addonThemeItems(s)] }),
         moved({ id: 'color-safe', label: 'Colour-Safe Colours', type: 'checkbox', checked: s.colorSafe, click: () => setSetting({ colorSafe: !settings.get().colorSafe }) }),
         moved({ label: 'Look', submenu: [radio('Solid', 'surface', 'solid'), radio('Metallic', 'surface', 'metallic'), radio('Glass', 'surface', 'glass')] }),
@@ -1171,6 +1173,64 @@ async function openRecentFolder(state, root) {
   const info = await setFolder(state, root);
   if (info) { state.win.webContents.send('folder:opened', info); smartRefresh(state); }
   else state.win.webContents.send('doc:error', { message: `Folder not found:\n${root}` });
+}
+
+// ---------------------------------------------------------------- Git in the Files panel (3.16)
+// Only the folder the person opened in this window is ever looked at, and only when it is (inside) a Git repository.
+// Everything Git is run through ./git.js, which switches off whatever a repository's own settings could run.
+let gitRunner = null;
+function getGit() {
+  if (gitRunner) return gitRunner;
+  const exe = process.env.NMR_NO_GIT ? null : gitLib.findGit();          // NMR_NO_GIT: tests pretend Git isn't installed
+  if (!exe) return null;
+  gitRunner = gitLib.createGit({ exe, tmp: app.getPath('temp') });
+  return gitRunner;
+}
+app.on('will-quit', () => gitRunner?.dispose());
+
+/** What the Files panel is told about the open folder's Git state. */
+async function gitStatus(st) {
+  if (!st?.folder) return { state: 'off' };
+  if (!settings.get().gitMarks) return { state: 'off' };
+  const root = st.folder.root;
+  if (!gitLib.looksLikeRepo(root)) return { state: 'none' };               // no .git here or above: nothing is run
+  const g = getGit();
+  if (!g) return { state: 'no-git' };
+  const res = await g.status(root);
+  if (st.folder?.root !== root) return { state: 'off' };                   // the window moved to another folder meanwhile
+  st.folder.git = res;
+  const { toplevel, ...rest } = res;
+  return { ...rest, files: (res.files || []).map(({ path: p, inside, code, staged }) => ({ path: p, inside, code, staged })) };
+}
+
+async function gitCommit(st, req) {
+  if (!st?.folder || !req || typeof req !== 'object' || !Array.isArray(req.paths) || !isStr(req.message, 20000)) return { ok: false, reason: 'invalid' };
+  const g = getGit();
+  if (!g || !settings.get().gitMarks) return { ok: false, reason: 'off' };
+  const root = st.folder.root;
+  const now = await g.status(root);                                         // decide from what is true now, not from what the window showed
+  if (now.state !== 'ok') return { ok: false, reason: 'not-ready' };
+  if (now.detached) return { ok: false, reason: 'detached' };
+  if (now.busy) return { ok: false, reason: 'busy' };
+  if (now.signing) return { ok: false, reason: 'signing' };
+  const byPath = new Map(now.files.map((f) => [f.path, f]));
+  const picked = [...new Set(req.paths.filter((p) => typeof p === 'string'))].map((p) => byPath.get(p));
+  if (!picked.length || picked.some((f) => !f)) return { ok: false, reason: 'nothing' };
+  const author = !now.identity && req.author && typeof req.author === 'object' ? { name: req.author.name, email: req.author.email } : undefined;
+  if (!now.identity && !author) return { ok: false, reason: 'identity' };
+  // Paths are given to Git from the opened folder, which is where they were found.
+  return g.commit(root, { paths: picked.map((f) => f.inside), message: req.message, author });
+}
+
+async function gitOriginal(st, p) {
+  if (!st?.folder || !isStr(p, 4096)) return { ok: false, reason: 'invalid' };
+  const g = getGit();
+  if (!g) return { ok: false, reason: 'off' };
+  const now = await g.status(st.folder.root);
+  const entry = now.state === 'ok' ? now.files.find((f) => f.path === p) : null;
+  if (!entry) return { ok: false, reason: 'not-changed' };
+  const res = await g.original(st.folder.root, entry.top);
+  return res.ok ? { ...res, hash: now.last?.hash || '' } : res;
 }
 
 // ---------------------------------------------------------------- the Claude connector (3.4)
@@ -1793,6 +1853,9 @@ function registerIpc() {
     st.folder.scan = await scanFolder(st.folder.root);
     return folderInfo(st.folder.scan);
   });
+  ipcMain.handle('git:status', (e) => gitStatus(stateFor(e)));
+  ipcMain.handle('git:original', (e, p) => gitOriginal(stateFor(e), p));
+  ipcMain.handle('git:commit', (e, req) => gitCommit(stateFor(e), req));
   ipcMain.handle('folder:search', async (e, query) => {
     const st = stateFor(e);
     if (!st?.folder || !isStr(query, 200)) return { results: [], total: 0, truncated: false };
@@ -1925,7 +1988,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'showMenuBar', 'restoreSession', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'surface', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });

@@ -1,0 +1,54 @@
+en	es	fr	de
+Commit message	Mensaje de la confirmación	Message du commit	Commit-Nachricht
+Describe what changed	Describa qué ha cambiado	Décrivez ce qui a changé	Beschreiben Sie, was sich geändert hat
+Git doesn’t know who you are yet. Enter your name and email for this commit. They aren’t saved.	Git aún no sabe quién es usted. Escriba su nombre y correo para esta confirmación. No se guardan.	Git ne sait pas encore qui vous êtes. Saisissez votre nom et votre e-mail pour ce commit. Ils ne sont pas enregistrés.	Git weiß noch nicht, wer Sie sind. Geben Sie Ihren Namen und Ihre E-Mail-Adresse für diesen Commit ein. Sie werden nicht gespeichert.
+Your name	Su nombre	Votre nom	Ihr Name
+Your email	Su correo electrónico	Votre e-mail	Ihre E-Mail-Adresse
+Commit	Confirmar	Commit	Commit
+Commits only the files ticked above. Hooks and programs set in this folder’s Git settings are never run from here.	Solo confirma los archivos marcados arriba. Los ganchos y programas definidos en la configuración de Git de esta carpeta nunca se ejecutan desde aquí.	Ne valide que les fichiers cochés ci-dessus. Les hooks et programmes définis dans les réglages Git de ce dossier ne sont jamais exécutés d’ici.	Übernimmt nur die oben markierten Dateien. Hooks und Programme aus den Git-Einstellungen dieses Ordners werden von hier aus nie ausgeführt.
+Get Git	Obtener Git	Obtenir Git	Git herunterladen
+Show which files have changed in a folder that uses Git	Mostrar qué archivos han cambiado en una carpeta que usa Git	Montrer quels fichiers ont changé dans un dossier qui utilise Git	Anzeigen, welche Dateien in einem Ordner mit Git geändert wurden
+Git	Git	Git	Git
+not on a branch	sin rama	hors branche	auf keinem Branch
+nothing committed yet	aún sin confirmaciones	aucun commit pour l’instant	noch nichts committet
+1 change	1 cambio	1 modification	1 Änderung
+{0} changes	{0} cambios	{0} modifications	{0} Änderungen
+No changes	Sin cambios	Aucune modification	Keine Änderungen
+Last commit	Última confirmación	Dernier commit	Letzter Commit
+Changed since the last commit	Cambiado desde la última confirmación	Modifié depuis le dernier commit	Seit dem letzten Commit geändert
+New: not in the last commit yet	Nuevo: aún no está en la última confirmación	Nouveau : pas encore dans le dernier commit	Neu: noch nicht im letzten Commit
+Deleted since the last commit	Eliminado desde la última confirmación	Supprimé depuis le dernier commit	Seit dem letzten Commit gelöscht
+Has a conflict. Sort it out in Git.	Tiene un conflicto. Resuélvalo en Git.	A un conflit. Résolvez-le dans Git.	Hat einen Konflikt. Lösen Sie ihn in Git.
+Changed	Cambiado	Modifié	Geändert
+New file	Nuevo archivo	Nouveau fichier	Neue Datei
+Deleted	Eliminado	Supprimé	Gelöscht
+Conflict	Conflicto	Conflit	Konflikt
+Has changes	Tiene cambios	A des modifications	Hat Änderungen
+Include in the commit	Incluir en la confirmación	Inclure dans le commit	In den Commit aufnehmen
+Show what changed since the last commit	Mostrar qué ha cambiado desde la última confirmación	Montrer ce qui a changé depuis le dernier commit	Zeigen, was sich seit dem letzten Commit geändert hat
+Compare	Comparar	Comparer	Vergleichen
+Showing the first {0} changes.	Se muestran los primeros {0} cambios.	Affichage des {0} premières modifications.	Die ersten {0} Änderungen werden angezeigt.
+You aren’t on a branch (Git calls this a detached HEAD), so the app won’t commit here. Use Git in a terminal.	No está en ninguna rama (Git lo llama HEAD separado), así que la aplicación no confirma aquí. Use Git en un terminal.	Vous n’êtes sur aucune branche (Git parle de HEAD détaché) : l’application ne fera pas de commit ici. Utilisez Git dans un terminal.	Sie befinden sich auf keinem Branch (Git nennt das „detached HEAD“), deshalb committet die App hier nicht. Verwenden Sie Git in einem Terminal.
+A merge, rebase or something like it is half-done in this folder. Finish it in Git first.	Hay una fusión, un rebase o algo parecido a medias en esta carpeta. Termínelo primero en Git.	Une fusion, un rebase ou une opération semblable est inachevée dans ce dossier. Terminez-la d’abord dans Git.	In diesem Ordner ist ein Merge, Rebase oder Ähnliches halb fertig. Schließen Sie es zuerst in Git ab.
+This folder is set to sign its commits, which the app can’t do. Commit from a terminal.	Esta carpeta está configurada para firmar sus confirmaciones, algo que la aplicación no puede hacer. Confirme desde un terminal.	Ce dossier est réglé pour signer ses commits, ce que l’application ne sait pas faire. Faites le commit depuis un terminal.	Dieser Ordner signiert seine Commits, was die App nicht kann. Committen Sie in einem Terminal.
+This folder uses Git, but Git isn’t installed on this computer. Install it from git-scm.com to see changes here.	Esta carpeta usa Git, pero Git no está instalado en este equipo. Instálelo desde git-scm.com para ver aquí los cambios.	Ce dossier utilise Git, mais Git n’est pas installé sur cet ordinateur. Installez-le depuis git-scm.com pour voir les modifications ici.	Dieser Ordner verwendet Git, aber Git ist auf diesem Computer nicht installiert. Installieren Sie es von git-scm.com, um hier Änderungen zu sehen.
+Git doesn’t trust this folder because another user owns it, so changes aren’t shown. If it’s yours, tell Git it’s safe from a terminal.	Git no confía en esta carpeta porque pertenece a otro usuario, así que no se muestran los cambios. Si es suya, indíquele a Git desde un terminal que es segura.	Git ne fait pas confiance à ce dossier, car il appartient à un autre utilisateur : les modifications ne sont pas affichées. S’il est à vous, dites à Git depuis un terminal qu’il est sûr.	Git vertraut diesem Ordner nicht, weil er einem anderen Benutzer gehört; Änderungen werden deshalb nicht angezeigt. Wenn er Ihnen gehört, sagen Sie Git in einem Terminal, dass er sicher ist.
+Git took too long to answer, so changes aren’t shown. Refresh to try again.	Git tardó demasiado en responder, así que no se muestran los cambios. Actualice para volver a intentarlo.	Git a mis trop de temps à répondre : les modifications ne sont pas affichées. Actualisez pour réessayer.	Git hat zu lange gebraucht, deshalb werden keine Änderungen angezeigt. Aktualisieren Sie, um es erneut zu versuchen.
+Git couldn’t read this folder, so changes aren’t shown.	Git no pudo leer esta carpeta, así que no se muestran los cambios.	Git n’a pas pu lire ce dossier : les modifications ne sont pas affichées.	Git konnte diesen Ordner nicht lesen, deshalb werden keine Änderungen angezeigt.
+The Git on this computer is too old ({0}). RT Markdown Reader needs Git 2.20 or newer.	El Git de este equipo es demasiado antiguo ({0}). RT Markdown Reader necesita Git 2.20 o posterior.	Le Git de cet ordinateur est trop ancien ({0}). RT Markdown Reader a besoin de Git 2.20 ou plus récent.	Das Git auf diesem Computer ist zu alt ({0}). RT Markdown Reader braucht Git 2.20 oder neuer.
+That file isn’t text, so it can’t be compared.	Ese archivo no es de texto, así que no se puede comparar.	Ce fichier n’est pas du texte : impossible de le comparer.	Diese Datei ist kein Text und kann nicht verglichen werden.
+That file is too big to compare.	Ese archivo es demasiado grande para compararlo.	Ce fichier est trop volumineux pour être comparé.	Diese Datei ist zu groß zum Vergleichen.
+This file isn’t in the last commit.	Este archivo no está en la última confirmación.	Ce fichier n’est pas dans le dernier commit.	Diese Datei ist nicht im letzten Commit.
+That file couldn’t be read.	No se pudo leer ese archivo.	Ce fichier n’a pas pu être lu.	Diese Datei konnte nicht gelesen werden.
+{0} (last commit)	{0} (última confirmación)	{0} (dernier commit)	{0} (letzter Commit)
+{0} (deleted)	{0} (eliminado)	{0} (supprimé)	{0} (gelöscht)
+{0} (now)	{0} (ahora)	{0} (maintenant)	{0} (jetzt)
+Commit 1 file	Confirmar 1 archivo	Valider 1 fichier	1 Datei committen
+Commit {0} files	Confirmar {0} archivos	Valider {0} fichiers	{0} Dateien committen
+Committed {0}	Confirmado {0}	Commit {0} créé	Commit {0} erstellt
+Write a message that says what changed.	Escriba un mensaje que diga qué ha cambiado.	Écrivez un message qui dit ce qui a changé.	Schreiben Sie eine Nachricht, die sagt, was sich geändert hat.
+Those files have changed since you looked. Tick the ones you want and try again.	Esos archivos han cambiado desde que los vio. Marque los que quiera e inténtelo de nuevo.	Ces fichiers ont changé depuis votre dernier coup d’œil. Cochez ceux que vous voulez et réessayez.	Diese Dateien haben sich seit Ihrem letzten Blick geändert. Markieren Sie die gewünschten und versuchen Sie es erneut.
+Git needs your name and email for a commit.	Git necesita su nombre y correo para una confirmación.	Git a besoin de votre nom et de votre e-mail pour un commit.	Git braucht Ihren Namen und Ihre E-Mail-Adresse für einen Commit.
+Git isn’t ready in this folder.	Git no está listo en esta carpeta.	Git n’est pas prêt dans ce dossier.	Git ist in diesem Ordner nicht bereit.
+Git is switched off.	Git está desactivado.	Git est désactivé.	Git ist ausgeschaltet.
+The commit didn’t go through, and nothing was changed. Try it in a terminal to see why.	La confirmación no se realizó y no se cambió nada. Inténtelo en un terminal para ver por qué.	Le commit n’a pas abouti et rien n’a été modifié. Essayez dans un terminal pour voir pourquoi.	Der Commit ist nicht durchgegangen, und es wurde nichts geändert. Versuchen Sie es in einem Terminal, um den Grund zu sehen.

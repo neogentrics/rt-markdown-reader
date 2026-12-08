@@ -14,6 +14,8 @@ export function createSidebar(ctx) {
   let panel = 'outline';
   let bookmarks = [];
   let tagFilter = null;           // { tag, files: [{ path }] } — the Files panel shows only these
+  let gitMarks = new Map();       // lower-case path -> 'modified' | 'new' | 'conflict' (Git, 3.16)
+  let gitDirs = new Set();        // lower-case paths of folders with a change somewhere inside
 
   // ---------------------------------------------------------------- switching panels
   function show(name) {
@@ -52,6 +54,12 @@ export function createSidebar(ctx) {
     b.title = path;
     b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span class="file-name">${esc(label)}</span>${sub ? `<span class="file-sub">${esc(sub)}</span>` : ''}`;
     b.onclick = () => ctx.openPath(path);
+    const code = gitMarks.get(path.toLowerCase());
+    if (code) {
+      const m = ctx.gitMarkInfo?.[code];
+      b.classList.add('git-changed');
+      b.insertAdjacentHTML('beforeend', `<span class="git-mark" data-code="${code}" title="${esc(ctx.translate ? ctx.translate(m?.title || '') : m?.title || '')}"><span aria-hidden="true">${esc(m?.letter || '•')}</span><span class="vh">${esc(ctx.translate ? ctx.translate(m?.word || '') : m?.word || '')}</span></span>`);
+    }
     return b;
   }
 
@@ -59,7 +67,8 @@ export function createSidebar(ctx) {
     const det = document.createElement('details');
     det.className = 'tree-dir';
     det.open = depth < 2;                    // the folder and its first level of subfolders start expanded
-    det.innerHTML = `<summary><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>${esc(node.name)}</summary>`;
+    const dot = gitDirs.has(node.path.toLowerCase()) ? `<span class="git-dot" title="${esc(ctx.translate ? ctx.translate('Has changes') : 'Has changes')}"><span aria-hidden="true">●</span><span class="vh">${esc(ctx.translate ? ctx.translate('Has changes') : 'Has changes')}</span></span>` : '';
+    det.innerHTML = `<summary><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>${esc(node.name)}${dot}</summary>`;
     for (const d of node.dirs) det.appendChild(dirNode(d, depth + 1));
     for (const f of node.files) { const b = fileButton(f.path, f.name); if (f.locked) b.classList.add('locked'); det.appendChild(b); }
     return det;
@@ -118,6 +127,26 @@ export function createSidebar(ctx) {
       b.classList.toggle('active', on);
       if (on) { let d = b.parentElement; while (d && d !== els.files) { if (d.tagName === 'DETAILS') d.open = true; d = d.parentElement; } }
     }
+  }
+
+  /** Git's answer for the open folder (or null): which files are marked, and which folders hold a change. */
+  function setGit(st) {
+    gitMarks = new Map();
+    gitDirs = new Set();
+    for (const f of st?.files || []) {
+      if (f.code === 'deleted') continue;                       // a deleted file isn't in the tree; the Git list has it
+      gitMarks.set(f.path.toLowerCase(), f.code);
+    }
+    for (const f of st?.files || []) {
+      let dir = f.path;
+      for (let i = 0; i < 40; i++) {
+        const up = dir.replace(/[\\/][^\\/]*$/, '');
+        if (!up || up === dir || !folder || up.length < folder.root.length - 1) break;
+        gitDirs.add(up.toLowerCase());
+        dir = up;
+      }
+    }
+    renderFiles();
   }
 
   function setFolder(info) {
@@ -395,6 +424,7 @@ export function createSidebar(ctx) {
     folder: () => folder,
     allFiles: () => (folder ? flatFiles(folder.tree).map((f) => ({ path: f.path, name: f.name, rel: f.path.slice(folder.root.length + 1) })) : []),
     setBookmarks(list) { bookmarks = list || []; renderFiles(); },
+    setGit,
     setTagFilter(t) { tagFilter = t || null; renderFiles(); },
     async refresh() { if (folder) setFolder(await api.refreshFolder()); },
     syncSmart,

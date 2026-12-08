@@ -33,6 +33,7 @@
           <div class="seg" data-key="theme">
             <button data-value="system">Auto</button><button data-value="light">Paper</button><button data-value="sepia">Sepia</button><button data-value="mist">Mist</button><button data-value="dark">Night</button><button data-value="forest">Forest</button><button data-value="dusk">Dusk</button><button data-value="blue">Blue</button><button data-value="red">Red</button><button data-value="yellow">Yellow</button><button data-value="contrast" title="High contrast">Contrast</button>
           </div>
+          <div id="theme-more"></div>
           <div class="pop-label">Look</div>
           <div class="seg" data-key="surface"><button data-value="solid">Solid</button><button data-value="metallic">Metallic</button><button data-value="glass">Glass</button></div>
           <div class="pop-label">Typeface</div>
@@ -107,6 +108,26 @@
         </div>
         <input class="side-filter" id="files-filter" type="search" placeholder="Filter files…" spellcheck="false" aria-label="Filter files">
         <div class="tag-chips" id="tag-chips" role="group" aria-label="Tags" hidden></div>
+        <section class="git-box" id="git-box" aria-label="Git" hidden>
+          <button class="git-toggle" id="git-toggle" type="button" aria-expanded="false" aria-controls="git-body"><span class="git-caret" aria-hidden="true"></span><span id="git-summary">Git</span></button>
+          <div class="git-body" id="git-body" hidden>
+            <p class="git-note" id="git-note" role="status"></p>
+            <button class="link-btn" id="git-get" type="button" hidden>Get Git</button>
+            <ul class="git-list" id="git-list"></ul>
+            <form class="git-form" id="git-form" onsubmit="return false" hidden>
+              <label class="git-label" for="git-message">Commit message</label>
+              <textarea id="git-message" rows="3" spellcheck="true" placeholder="Describe what changed"></textarea>
+              <div class="git-who" id="git-who" hidden>
+                <p class="git-hint">Git doesn’t know who you are yet. Enter your name and email for this commit. They aren’t saved.</p>
+                <input class="side-filter" id="git-name" type="text" placeholder="Your name" aria-label="Your name" autocomplete="off">
+                <input class="side-filter" id="git-email" type="email" placeholder="Your email" aria-label="Your email" autocomplete="off">
+              </div>
+              <p class="git-hint git-why" id="git-why" role="status" hidden></p>
+              <button class="big-btn sm" id="git-commit" type="button" disabled>Commit</button>
+              <p class="git-hint">Commits only the files ticked above. Hooks and programs set in this folder’s Git settings are never run from here.</p>
+            </form>
+          </div>
+        </section>
         <div class="files-body" id="files-body"></div>
       </section>
       <section class="side-panel" data-panel="search" role="tabpanel" id="side-panel-search" aria-labelledby="side-tab-search" hidden>
@@ -913,14 +934,12 @@ Term
         <section class="prefs-pane" data-pane="general">
           <label class="field">Language<select id="pref-language"></select></label>
           <label class="check"><input type="checkbox" id="pref-restore"> Reopen my windows and tabs when the app starts</label>
+          <label class="check"><input type="checkbox" id="pref-git"> Show which files have changed in a folder that uses Git</label>
           <label class="check" id="pref-menubar-row"><input type="checkbox" id="pref-menubar"> Always show the menu bar</label>
           <div class="prefs-actions"><button type="button" class="link-btn" data-run="check-updates">Check for Updates…</button><button type="button" class="link-btn" data-run="releases-page">Releases Page</button></div>
         </section>
         <section class="prefs-pane" data-pane="appearance" hidden>
-          <label class="field">Theme<select id="pref-theme">
-            <option value="system">Follow System</option><option value="light">Paper (light)</option><option value="sepia">Sepia</option><option value="mist">Mist</option><option value="blue">Blue</option><option value="red">Red</option><option value="yellow">Yellow</option>
-            <option value="dark">Night (dark)</option><option value="forest">Forest (dark)</option><option value="dusk">Dusk (dark)</option><option value="contrast">High Contrast</option>
-          </select></label>
+          <label class="field">Theme<select id="pref-theme"></select></label>
           <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>
           <p class="hint-text">For colour blindness. Compare, charts and highlights use colours that stay different with all three main kinds, in any theme.</p>

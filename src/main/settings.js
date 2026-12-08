@@ -10,7 +10,7 @@ const { DEFAULT_TOOLBAR, cleanToolbar } = require('./toolbar-tools');
 const path = require('node:path');
 
 const DEFAULTS = Object.freeze({
-  theme: 'system',        // system | light | dark | sepia | mist | forest | dusk | contrast | blue | red | yellow
+  theme: 'system',        // system, or the id of a theme in the shared list (themes.json)
   font: 'sans',           // one of FONTS
   surface: 'solid',       // solid | metallic | glass
   toolbar: DEFAULT_TOOLBAR,   // the buttons on the right: their order, the hidden ones, small, names beside icons (3.14)
@@ -20,6 +20,7 @@ const DEFAULTS = Object.freeze({
   showToc: true,
   showMenuBar: true,      // Windows/Linux: always-visible menu bar (false = press Alt)
   restoreSession: true,   // reopen last windows/tabs on launch
+  gitMarks: true,         // mark changed files in a folder that is a Git repository (3.16)
   recent: [],             // most-recent-first absolute paths
   positions: {},          // path -> scroll ratio (0..1), remembered reading positions
   session: [],            // [{ bounds, tabs: [{ path, scroll }], active }]
@@ -68,7 +69,7 @@ const EXPORT_CHOICES = { paper: ['auto', 'letter', 'a4', 'legal', 'a5'], margins
 
 const BRAND_DEFAULTS = Object.freeze({ accent: '', panel: '', background: '', bodyFont: '', headingFont: '', codeFont: '', stylesheet: '' });
 
-const THEMES = ['system', 'light', 'dark', 'sepia', 'mist', 'forest', 'dusk', 'contrast', 'blue', 'red', 'yellow'];
+const themes = require('./themes');
 // The two the app has always had, then fonts by name. FONT_NAMES also sets the font of Word and PowerPoint exports.
 const FONT_NAMES = Object.freeze({ times: 'Times New Roman', georgia: 'Georgia', century: 'Century Schoolbook', garamond: 'Garamond', palatino: 'Palatino Linotype', cambria: 'Cambria', arial: 'Arial', calibri: 'Calibri', verdana: 'Verdana', tahoma: 'Tahoma', gothic: 'Century Gothic', trebuchet: 'Trebuchet MS', courier: 'Courier New' });
 const FONTS = ['sans', 'serif', ...Object.keys(FONT_NAMES)];
@@ -164,12 +165,13 @@ function sanitize(input) {
   s.shortcuts = {};
   s.ai = cleanAiSettings(null);
   if (!input || typeof input !== 'object') return s;
-  if (THEMES.includes(input.theme) || /^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) s.theme = input.theme;
+  if (input.theme === 'system' || /^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) s.theme = input.theme;
+  else if (themes.resolve(input.theme)) s.theme = themes.resolve(input.theme);
   if (FONTS.includes(input.font)) s.font = input.font;
   if (['solid', 'metallic', 'glass'].includes(input.surface)) s.surface = input.surface;
   s.toolbar = cleanToolbar(input.toolbar);
   if (WIDTHS.includes(input.pageWidth)) s.pageWidth = input.pageWidth;
-  for (const k of ['showToc', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe']) if (typeof input[k] === 'boolean') s[k] = input[k];
+  for (const k of ['showToc', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks']) if (typeof input[k] === 'boolean') s[k] = input[k];
   const scale = Number(input.fontScale);
   if (Number.isFinite(scale)) s.fontScale = Math.min(1.8, Math.max(0.7, Math.round(scale * 100) / 100));
   if (Array.isArray(input.recent)) s.recent = input.recent.filter(isPath).slice(0, MAX_RECENT);

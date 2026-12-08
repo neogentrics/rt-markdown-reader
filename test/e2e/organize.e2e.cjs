@@ -53,8 +53,12 @@ const launch = () => electron.launch({
   await win.waitForSelector('#welcome-open');
 
   await step('Open Folder lists the Markdown files as a tree (skipping node_modules)', async () => {
-    await menu('open-folder');
-    await win.waitForSelector('.side-panel[data-panel="files"]:not([hidden]) .file-item >> visible=true');
+    // The welcome screen is on the page before the page's own code has finished starting, and a menu click that arrives in between is lost
+    // (on a slow computer that can be seconds). Click again a few times rather than wait on a fixed delay.
+    for (let tries = 1; ; tries++) {
+      await menu('open-folder');
+      try { await win.waitForSelector('.side-panel[data-panel="files"]:not([hidden]) .file-item >> visible=true', { timeout: 8000 }); break; } catch (e) { if (tries >= 4) throw e; }
+    }
     const names = await win.$$eval('.file-item .file-name', (n) => n.map((x) => x.textContent).sort());
     assert.deepEqual(names, ['install-v2.md', 'install.md', 'long-2.md', 'long.md', 'meeting.md']);
     assert.equal(await win.textContent('#folder-name'), 'kb');

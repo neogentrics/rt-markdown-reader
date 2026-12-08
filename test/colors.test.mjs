@@ -104,7 +104,13 @@ function stops(text, theme) {
   return [...block.matchAll(/--(?:toolbar|tabstrip|sidebar)-fill:[^;]*/g)].flatMap((m) => m[0].match(/#[0-9a-f]{6}/g));
 }
 
-for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow']) {
+// Every theme in the shared list (themes.json), so one added there is measured here without a change to this file. High Contrast is flat.
+const LISTED = JSON.parse(fs.readFileSync(new URL('../src/renderer/shared/theme/themes.json', import.meta.url), 'utf8')).themes.filter((t) => !t.flat).map((t) => t.id);
+test('the list has the ten the app always had, and more', () => {
+  assert.ok(LISTED.length >= 25);
+  for (const id of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow']) assert.ok(LISTED.includes(id), id);
+});
+for (const theme of LISTED) {
   test(`${theme}: what's on the panels can be read everywhere the colour runs`, () => {
     const text = css('theme');
     const panel = { ...tokens(text, `:root[data-theme="${theme}"]`), ...tokens(text, `:root[data-theme="${theme}"] :is(.toolbar, .tabstrip, .sidebar)`) };

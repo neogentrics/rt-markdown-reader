@@ -3,6 +3,8 @@
 import { createRenderer } from './markdown.js';
 import { createEditMode } from './editmode.js';
 import { createSidebar } from './sidebar.js';
+import { createGitUi, GIT_MARKS } from './git-ui.js';
+import { toneOf, buildThemePicker } from './theme-picker.js';
 import { createPalette } from './palette.js';
 import { createSplit } from './split.js';
 import { createHighlights } from './highlights.js';
@@ -44,7 +46,6 @@ import { resolveWiki, relative, dirOf, slugify as wikiSlug } from '../main/notes
 import './styles/app.css';
 
 const api = window.reader;
-const DARK_THEMES = new Set(['dark', 'forest', 'dusk', 'contrast']);
 const render = createRenderer(window);
 const $ = (id) => document.getElementById(id);
 
@@ -68,6 +69,9 @@ const closedTabs = [];       // [{ path, scroll, index }] most recent last
 let nextId = 1;
 let editMode = null;         // these feature modules are created once the tab functions below exist
 let sidebar = null;
+let gitUi = null;
+let gitFolder = null;           // the open folder, as Git's panel last heard of it
+let gitMarksOn = true;
 let palette = null;
 let split = null;
 let highlights = null;
@@ -901,6 +905,7 @@ $('btn-customize').onclick = () => { els.themeMenu.hidden = true; themeUi.open()
 $('btn-print').onclick = () => (activeTab() ? api.print() : toast('Open a document first'));
 $('btn-theme').onclick = (e) => { e.stopPropagation(); els.themeMenu.hidden = !els.themeMenu.hidden; };
 document.addEventListener('click', (e) => { if (!els.themeMenu.hidden && !e.target.closest('.tb-menu-wrap')) els.themeMenu.hidden = true; });
+buildThemePicker($('theme-menu'), $('theme-more'), $('pref-theme'));
 $('pop-font').append(...[...$('pref-font').children].map((o) => o.cloneNode(true)));
 $('pop-font').onchange = (e) => api.setSettings({ font: e.target.value });
 for (const seg of document.querySelectorAll('.seg[data-key]')) {
@@ -1082,6 +1087,8 @@ function showSidebar() {
  */
 let folderKey = '';
 function folderUpdated(folder) {
+  gitFolder = folder;
+  gitUi?.refresh(folder);
   const key = folder ? `${folder.root}\n${(sidebar?.allFiles() || []).map((f) => f.path).join('\n')}` : '';
   if (key !== folderKey) {
     folderKey = key;
@@ -1168,15 +1175,17 @@ const importedNote = (res) => `Imported from Word${res.images ? ` with ${res.ima
 // ================================================================ settings, updates, misc
 function applySettings(s) {
   settings = s;
+  if (gitMarksOn !== (s.gitMarks !== false)) { gitMarksOn = s.gitMarks !== false; gitUi?.refresh(gitFolder); }
   citeUi?.settingsChanged(s);
   uiText.setLanguage(s.lang || 'en');
   updateNotice?.refresh();
+  gitUi?.redraw();
   addonsUi?.apply(s);
   const root = document.documentElement;
   const prevTheme = root.dataset.theme;
   const prevTone = root.dataset.tone;
   root.dataset.theme = s.resolvedTheme || 'light';
-  root.dataset.tone = DARK_THEMES.has(root.dataset.theme) ? 'dark' : 'light';
+  root.dataset.tone = toneOf(root.dataset.theme);
   root.dataset.font = s.font;
   root.dataset.surface = s.surface;
   root.dataset.colors = s.colorSafe ? 'safe' : 'normal';
@@ -1269,7 +1278,21 @@ sidebar = createSidebar({
   renderTasks: () => notesUi.renderTasks(),
   smartChanged: () => notesUi.renderRelated(),
   onFolder: folderUpdated,
+  translate: (x) => uiText.t(x),
+  gitMarkInfo: GIT_MARKS,
   toast,
+});
+gitUi = createGitUi({
+  api, toast, openPath, openCompare,
+  translate: (x) => uiText.t(x),
+  setMarks: (st) => sidebar.setGit(st),
+  // The file as it is now: what is in its tab (edits included), or else what is on disk.
+  currentText: async (p) => {
+    const tab = tabs.find((x) => x.doc.path && x.doc.path.toLowerCase() === p.toLowerCase());
+    if (tab) return docText(tab);
+    const res = await api.readDoc(p, { remember: false });
+    return res?.doc ? res.doc.content : null;
+  },
 });
 notesUi = createNotesUi({
   api, activeTab, openAtLine, openPath, toast,

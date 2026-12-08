@@ -12,3 +12,7 @@
 - **Other Recon Towers apps** are found by small files on your own computer. The only thing asked of the internet is one list of latest version numbers from the Recon Towers website, only when you open the apps list, at most once a day, with nothing about you in the request. A linked app that asks what you're doing learns only the open file's name.
 - **Your servers** only hear from the app when you use them. Passwords and keys are encrypted and go only to the server they're for. If an address starts with `http://`, it isn't encrypted on the way, which is usually fine inside your home network.
 - **Password-locked documents** are never sent to AI, shared with Claude, sent to Notion, published or synced. On a server folder they stay locked, because only the locked file is copied.
+
+## Git
+
+The Files panel runs the Git already on your computer, on the folder you opened, to mark changes and make a commit when you ask. Nothing is sent anywhere. The app never pushes, so a commit stays on your computer until you push it yourself. It doesn't run a folder's own Git hooks or settings that name a program.

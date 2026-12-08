@@ -1,6 +1,6 @@
 # Themes and looks in every Recon Towers app
 
-One place that says how themes are supposed to look, so a new app is built to it and nobody has to explain it again. It is part of [app-suite.md](app-suite.md). Last checked against the code on 2026-11-27.
+One place that says how themes are supposed to look, so a new app is built to it and nobody has to explain it again. It is part of [app-suite.md](app-suite.md). Last checked against the code on 2026-12-08.
 
 **Copy, don't invent.** RT Markdown Reader is the reference for themes, tokens, contrast and the Settings. Recon Browser's Metallic and Glass finish is the one the owner likes best, and Reader's two looks were brought closer to it in 3.13.1. **Reader's looks are now the reference for both**, and their files are shared with every app through `recon-theme`. Recon Browser is moved to the same names. One difference will show when it moves: Recon Browser's exact shading for Metallic dialogs is readable in Reader's Night, Forest and Dusk themes, but not in the six with light dialogs (Paper, Sepia, Mist, Blue, Red and Yellow), where small text in Preferences fell as low as 3.36:1 (it needs 4.5:1). Light dialogs are gentler in Reader, so Recon Browser's will get softer.
 
@@ -9,6 +9,7 @@ One place that says how themes are supposed to look, so a new app is built to it
 | Shared file | What's in it |
 |---|---|
 | `theme.css` | The themes and their tokens, and the shared defaults |
+| `themes.json` | The list of themes (id, name, tone, group, swatch), which the pickers are built from (v0.4.0) |
 | `glass.css` | Glass |
 | `metallic.css` | Metallic |
 | `brand.js` | *Customize Theme*: the person's own colours and fonts, and how each look treats them |
@@ -43,7 +44,7 @@ Settings keys in Reader: `theme` (*Auto* is saved as `system`), `surface` (`soli
 
 ## The themes
 
-Every app has the same ten, with the same names, plus *Auto*. Themes any app adds to the shared set (see Decisions) join them. Where the app is dark or light the name decides, not the app.
+Every app has the same ten, with the same names, plus *Auto*. Themes any app adds to the shared set (see Decisions) join them. Since `recon-theme` v0.4.0 the shared set has sixteen more, and Reader (3.16) builds its theme menus and Preferences from the shared list, `themes.json`, so a theme added there needs no change in the app. Where the app is dark or light the name decides, not the app.
 
 | Name | `data-theme` | Note |
 |---|---|---|
@@ -124,7 +125,7 @@ The owner chose both of the earlier open questions, in his words: if the themes 
 2. **Themes added or uploaded are kept once.** A theme made in *Customize Theme*, or loaded from a file, is stored once in the shared per-user App Link folder, so every app offers it. A theme file is data only, is validated, and is refused if it fails contrast.
 3. **Following.** Changing theme, look or colour-safe in one app tells the linked apps on the same computer, and they switch too. Only linked apps are told, no document text travels, and *Preferences → Appearance* can turn it off. This needs a small addition to App Link (a message like `status`) and so a protocol decision. It is not built, and no app should start it before the owner says go.
 
-The shared set is the ten themes above plus themes that apps add to it. RT Author Desk's extras (Slate, Plum, Evergreen and Aero) are being added to the shared set, so every app can use them. Recon Browser's own extras are decided when it moves to the shared themes.
+The shared set is the ten themes above plus sixteen more that apps added to it (as of recon-theme v0.4.0, 26 in all, which Reader's Theme menu lists in five groups). RT Author Desk's extras (Slate, Plum, Evergreen and Aero) are in the shared set, so every app can use them. Recon Browser's own extras are decided when it moves to the shared themes.
 
 ## Still to settle
 

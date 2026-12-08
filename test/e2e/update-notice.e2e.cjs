@@ -16,7 +16,7 @@ const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-update-notice-'));
 const doc = path.join(tmp, 'story.md');
 fs.writeFileSync(doc, '# The lighthouse\n\nThe keeper climbed the stairs every night. The lamp was old, but it still turned.\n\n## Morning\n\nShips passed the rocks safely.\n\n## Evening\n\nNobody thanked the lamp.\n');
-const THEMES = ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow', 'contrast'];
+const THEMES = JSON.parse(fs.readFileSync(path.join(root, 'src/renderer/shared/theme/themes.json'), 'utf8')).themes.map((t) => t.id);   // every theme in the shared list
 const SURFACES = ['solid', 'metallic', 'glass'];
 
 const step = async (name, fn) => { await fn(); console.log('ok -', name); };
