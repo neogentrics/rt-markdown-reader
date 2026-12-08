@@ -22,13 +22,14 @@ const LIMITS = Object.freeze({ files: 5000, paths: 2000, blob: 2 * 1024 * 1024, 
 /** Where Git is, as an absolute path, or null. PATH entries that aren't absolute are skipped: on Windows an empty or
  *  "." entry means "the current folder", and that must never be where Git comes from. */
 function findGit({ platform = process.platform, env = process.env, exists = isFile } = {}) {
+  const P = platform === 'win32' ? path.win32 : path.posix;          // the named platform's rules, whatever this computer is
   const name = platform === 'win32' ? 'git.exe' : 'git';
-  const dirs = String(env.PATH ?? env.Path ?? '').split(platform === 'win32' ? ';' : ':').filter((d) => d && path.isAbsolute(d));
+  const dirs = String(env.PATH ?? env.Path ?? '').split(platform === 'win32' ? ';' : ':').filter((d) => d && P.isAbsolute(d));
   const extra = platform === 'win32'
-    ? [env.ProgramFiles, env['ProgramFiles(x86)'], env.ProgramW6432].filter(Boolean).map((d) => path.join(d, 'Git', 'cmd')).concat(env.LOCALAPPDATA ? [path.join(env.LOCALAPPDATA, 'Programs', 'Git', 'cmd')] : [])
+    ? [env.ProgramFiles, env['ProgramFiles(x86)'], env.ProgramW6432].filter(Boolean).map((d) => P.join(d, 'Git', 'cmd')).concat(env.LOCALAPPDATA ? [P.join(env.LOCALAPPDATA, 'Programs', 'Git', 'cmd')] : [])
     : platform === 'darwin' ? ['/opt/homebrew/bin', '/usr/local/bin', '/usr/bin'] : ['/usr/bin', '/usr/local/bin', '/bin'];
   for (const dir of [...dirs, ...extra]) {
-    const file = path.join(dir, name);
+    const file = P.join(dir, name);
     // On a Mac without developer tools, /usr/bin/git is a stand-in that opens an install window when run.
     if (platform === 'darwin' && file === '/usr/bin/git' && !macToolsInstalled(exists)) continue;
     if (exists(file)) return file;
@@ -64,7 +65,7 @@ function baseGuards(emptyDir) {
     'core.untrackedCache': 'false', 'core.quotePath': 'false', 'credential.helper': '', 'gc.auto': '0', 'gc.autoDetach': 'false',
     'maintenance.auto': 'false', 'commit.gpgSign': 'false', 'tag.gpgSign': 'false', 'log.showSignature': 'false',
     'status.submoduleSummary': 'false', 'diff.submodule': 'log', 'diff.external': '', 'core.editor': 'true', 'color.ui': 'false',
-    'advice.detachedHead': 'false',
+    'advice.detachedHead': 'false', 'user.useConfigOnly': 'true',   // never guess a name or email from the computer
   };
   return Object.entries(set).flatMap(([k, v]) => ['-c', `${k}=${v}`]);
 }
@@ -216,11 +217,16 @@ function createGit({ exe, tmp = os.tmpdir(), env = process.env } = {}) {
       extraEnv = { GIT_AUTHOR_NAME: name, GIT_AUTHOR_EMAIL: email, GIT_COMMITTER_NAME: name, GIT_COMMITTER_EMAIL: email };
     }
 
+    if (!author) {                                         // no name and email set: say so before anything is staged, rather than let Git guess one
+      const has = async (key) => { const r = await run(root, 'config', ['--get', key], { guards }); return r.code === 0 && text(r).trim() !== ''; };
+      if (!(await has('user.name')) || !(await has('user.email'))) return { ok: false, reason: 'identity' };
+    }
+
     const add = await run(root, 'add', ['--', ...list], { writes: true, guards });
     if (add.code !== 0) return { ok: false, reason: 'add-failed' };
     const done = await run(root, 'commit', ['--only', '--no-verify', '--no-gpg-sign', '--no-status', '--cleanup=whitespace', '-F', '-', '--', ...list], { writes: true, guards, input: msg, extraEnv });
     if (done.code !== 0) {
-      if (/unable to auto-detect email|Author identity unknown|empty ident/i.test(done.stderr)) return { ok: false, reason: 'identity' };
+      if (/unable to auto-detect email|Author identity unknown|empty ident|auto-detection is disabled|no (email|name) was given/i.test(done.stderr)) return { ok: false, reason: 'identity' };
       return { ok: false, reason: 'commit-failed' };
     }
     const head = await run(root, 'rev-parse', ['--short', 'HEAD']);

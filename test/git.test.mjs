@@ -205,14 +205,17 @@ test('git: a deleted file and a file in a new folder are committed; a name that 
   commitAll(repo);
   fs.rmSync(path.join(repo, 'gone.md'));
   write(repo, 'deep/er/page.md', 'Page\n');
-  write(repo, '*.md', 'a file really named star\n');
+  const star = process.platform !== 'win32';                 // Windows can't have a file named *.md
+  if (star) write(repo, '*.md', 'a file really named star\n');
   const g = appGit(repo);
   const res = await g.commit(repo, { paths: ['gone.md', 'deep/er/page.md'], message: 'Tidy' });
   assert.equal(res.ok, true, JSON.stringify(res));
   assert.deepEqual(git(repo, 'show', '--name-status', '--format=', 'HEAD').trim().split('\n').sort(), ['A\tdeep/er/page.md', 'D\tgone.md']);
-  const lone = await g.commit(repo, { paths: ['*.md'], message: 'Only the one named star' });
-  assert.equal(lone.ok, true, JSON.stringify(lone));
-  assert.deepEqual(git(repo, 'show', '--name-only', '--format=', 'HEAD').trim().split('\n'), ['*.md']);
+  if (star) {
+    const lone = await g.commit(repo, { paths: ['*.md'], message: 'Only the one named star' });
+    assert.equal(lone.ok, true, JSON.stringify(lone));
+    assert.deepEqual(git(repo, 'show', '--name-only', '--format=', 'HEAD').trim().split('\n'), ['*.md']);
+  }
   assert.equal(fs.existsSync(path.join(repo, 'keep.md')), true);
 });
 
@@ -222,6 +225,7 @@ test('git: with no name and email set, the commit says so, and a name given for 
   const g = appGit(repo);
   assert.equal((await g.status(repo)).identity, null);
   assert.equal((await g.commit(repo, { paths: ['a.md'], message: 'First' })).reason, 'identity');
+  assert.equal(git(repo, 'status', '--porcelain').trim(), '?? a.md', 'a refused commit stages nothing');
   assert.equal((await g.commit(repo, { paths: ['a.md'], message: 'First', author: { name: 'Nobody', email: 'not-an-email' } })).reason, 'identity');
   assert.equal((await g.commit(repo, { paths: ['a.md'], message: 'First', author: { name: 'Line\nBreak', email: 'a@b.c' } })).reason, 'identity');
   const ok = await g.commit(repo, { paths: ['a.md'], message: 'First', author: { name: 'Ada Writer', email: 'ada@example.invalid' } });
