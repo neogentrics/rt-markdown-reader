@@ -59,7 +59,7 @@ const launch = (extra = {}) => electron.launch({
   const win = await app.firstWindow();
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
-  await win.waitForFunction(() => !!document.documentElement.dataset.theme);        // the page has started and has its settings
+  await win.waitForSelector('#welcome-open');                                    // the page has started
   await win.setViewportSize({ width: 1180, height: 780 });
   await win.emulateMedia({ reducedMotion: 'reduce' });
   await app.evaluate(({ dialog, shell }) => {
@@ -336,7 +336,7 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
   await step('when Git is not installed, a repository’s folder says so in one line and offers where to get it; a plain folder says nothing', async () => {
     const app2 = await launch({ NMR_NO_GIT: '1' });
     const w2 = await app2.firstWindow();
-    await w2.waitForFunction(() => !!document.documentElement.dataset.theme);          // the page has started and has its settings
+    await w2.waitForSelector('#welcome-open');                                     // the page has started
     await w2.setViewportSize({ width: 1180, height: 780 });
     await app2.evaluate(({ dialog, shell }, folder) => {
       global.__opened = [];
