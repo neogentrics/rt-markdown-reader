@@ -6,7 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Git built in.** If the folder you open is a Git repository, the **Files** panel marks each changed file (**M**) and new file (**N**), and each folder that holds a change. **Git · main · 3 changes** opens the list, with **Compare** beside a changed file (it opens the file as it was at the last commit beside what it says now) and a **Commit** form: tick the files, write a message, press Commit. Your Markdown files start ticked and other files don't. It runs the Git on your computer, on the folder you opened, and sends nothing anywhere.
+- **Safe on a folder you didn't make.** A repository's own settings can run programs. The app never lets them: it switches off the file-system monitor, hooks, filters, text converters, external diffs and signing programs for every call, runs Git without a shell and never from inside the folder, and only ever runs the few commands it needs. It **never pushes, discards or rewrites anything** (no amend, reset, rebase or stash); a commit only adds a commit. It won't commit while a merge is half-done, when you aren't on a branch, or when the folder signs its commits, and says why. Tests open a hostile repository and check that nothing in it runs.
+- **When Git isn't there**, the panel says so in one line, with a link to git-scm.com. When your name and email aren't set in Git, the commit form asks for them for that one commit and saves nothing. *Preferences → General* has a tick box to switch it all off.
+- **More themes.** The theme picker now has every theme in the shared list (Cyber, Obsidian, Slate, Plum, Ocean, Azure, Evergreen, Evergreen Soft, Crimson, Scarlet, Solar, Aero, Aero Sky, Blue/Orange and two colour-blind friendly themes), in the toolbar's theme menu, *View → Theme* and *Preferences*. The picker is built from the list, so a theme added to the shared set appears without a change here. Your saved theme is unchanged, and the ten themes look as they did.
+
 ### Changed
+- **Takes in the shared theme `v0.4.0`** (it was `v0.2.0`). The ten themes and the three looks are the same bytes; the new release adds the themes above and the list they come from (`themes.json`).
+- **Docs:** screenshots that still showed the old name, Neo Markdown Reader, were retaken in RT Markdown Reader, with made-up documents.
 - **One update notice, with a Later button.** The card that says a new version is ready (or, for a copy that can't update itself, available) is now the notice shared by every Recon Towers app, from `recon-core`. It floats at the bottom centre, has **Restart to update** (or **Open the download page**) and **Later**, and covers nothing. **Later** hides it until Reader is next started or a newer version is ready, in every window, and leaves a small dot on the Help button (on Preferences if Help is hidden); **Help → Restart to Update** stays. Escape on the card means Later. If Reader can't restart yet (dictating, or making audio) the card says why. It is solid in every theme and look, and its text and edges are measured against the themes in a test.
 
 ## [3.15.0] - 2026-12-07

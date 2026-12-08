@@ -2,7 +2,7 @@
 
 ## Themes and text
 
-Click the moon button in the toolbar to change the theme, look, typeface and page width. There are ten themes. The **Look** setting changes how the toolbar, tabs, sidebar and dialogs are finished: **Solid** is flat, **Metallic** is brushed metal, and **Glass** is frosted glass. All three work with any theme. Choose from fifteen fonts, including Times New Roman, Georgia and Century.
+Click the moon button in the toolbar to change the theme, look, typeface and page width. There are 26 themes, the ten main ones and sixteen more (dark, colourful, light and colour-blind friendly), all in the **Theme** menu. The **Look** setting changes how the toolbar, tabs, sidebar and dialogs are finished: **Solid** is flat, **Metallic** is brushed metal, and **Glass** is frosted glass. All three work with any theme. Choose from fifteen fonts, including Times New Roman, Georgia and Century.
 
 For colour blindness, turn on **Colour-safe colours** in [Preferences → Appearance](#do=preferences:appearance). Compare, charts and highlights change to colours that stay different, in any theme. Make the text larger or smaller with the **A** buttons, or `Ctrl+=` and `Ctrl+-`. The same choices are in [Preferences → Appearance](#do=preferences:appearance).
 

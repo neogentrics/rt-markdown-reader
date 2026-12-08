@@ -25,7 +25,7 @@ Markdown Reader until version 3.4.1.
 
 <table>
 <tr>
-<td width="50%"><img src="docs/screenshots/paper-overview.png" alt="A document open in the Paper theme"><br><b>Read.</b> Clean pages, ten themes, a Glass look and fifteen fonts.</td>
+<td width="50%"><img src="docs/screenshots/paper-overview.png" alt="A document open in the Paper theme"><br><b>Read.</b> Clean pages, 26 themes, a Glass look and fifteen fonts.</td>
 <td width="50%"><img src="docs/screenshots/editor.png" alt="The editor beside its live preview"><br><b>Write.</b> A side-by-side editor, dictation and AI help from the service you choose.</td>
 </tr>
 <tr>
@@ -54,7 +54,8 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 | **Diagrams** | Mermaid flowcharts, sequence diagrams, Gantt charts, pie charts and more |
 | **Document header** | YAML front matter (`title`, `author`, `date`, `tags`) becomes a header card at the top |
 | **Outline sidebar** | Clickable table of contents that follows your scroll position, with a filter box |
-| **Ten themes** | Paper, Sepia and Mist (light); Blue, Red and Yellow; Night, Forest and Dusk (dark); High Contrast; or follow Windows' setting |
+| **Themes** | Ten to start with: Paper, Sepia and Mist (light); Blue, Red and Yellow; Night, Forest and Dusk (dark); High Contrast; or follow Windows' setting. Sixteen more (Cyber, Ocean, Aero and others) since 3.16 |
+| **Git** *(3.16)* | In a folder that is a Git repository, the Files panel marks changed files, compares one with the last commit, and commits the files you tick. It never pushes, discards or rewrites, and never runs a folder's own hooks |
 | **Reading comfort** | Modern or book typeface; adjustable text size and page width; reading-progress bar |
 | **Live reload** | Edit the file in VS Code / Notepad++ and the page updates when you save |
 | **Export & print** | Designed PDFs, Word documents, self-contained web pages and plain text, or print it |
@@ -639,6 +640,12 @@ Double-click it to put it back.
   - Only that document, or that selection, is sent.
   - Locked documents are never sent.
 - Your keys are encrypted by your operating system and never stored in the settings file.
+
+### Git, built in
+
+*New in 3.16.* Open a folder that is a Git repository and the **Files** panel marks what has changed since the last commit: an **M** beside a changed file, an **N** beside a new one, and a dot beside a folder with a change inside. **Git · main · 3 changes** above the files opens the list. **Compare** shows a file beside the last commit, and **Commit** takes the files you tick and your message.
+
+It runs the Git already on your computer, on the folder you opened, and sends nothing anywhere. A folder you open can be anyone's, and a repository's own settings can run programs, so the app switches those off on every call (hooks, a file-system monitor, filters, text converters, external diffs, signing programs), starts Git without a shell and not from inside the folder, and only runs the few commands it needs. It **never pushes, discards or rewrites** anything, and a commit only adds a commit. If Git isn't installed, the panel says so. A test opens a hostile repository and checks that nothing in it runs. *Preferences → General* has a switch for all of it.
 
 ### More colour themes
 

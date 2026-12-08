@@ -48,7 +48,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.13](#v313--metallic-finish) | Metallic finish | ✅ Released ([3.13.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.0)) · ✅ [3.13.1](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.13.1) |
 | [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | ✅ Released 2026-11-30 |
 | [v3.15](#v315--writing-patterns) | Writing patterns | ✅ Released 2026-12-07 |
-| [v3.16](#v316--git-built-in) | Git built in | Planned |
+| [v3.16](#v316--git-built-in) | Git built in | Built, in review, not released |
 | [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | Planned |
 | [v3.18](#v318--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
@@ -393,7 +393,11 @@ Raised by the owner on 2026-11-30: the Writing studio is split into smaller rele
 
 | Feature | Size | Details |
 |---|:-:|---|
-| Git built in | M | Moved from *Later*. Changed files are marked in the Files panel; compare with the last commit, and commit, from the app. |
+| ✅ Git built in | M | Moved from *Later*. Changed files are marked in the Files panel; compare with the last commit, and commit, from the app. Built: a **M** or **N** mark on each changed or new file and a dot on folders that hold a change, a **Git · branch · n changes** list with **Compare** and a **Commit** form (only the ticked files, your Markdown files start ticked). It never pushes, discards or rewrites anything, and never runs a folder's own hooks or settings that name a program (a folder you open may be hostile; a test opens one). It says what it does when Git isn't installed. |
+| ✅ The shared theme `v0.4.0` | S | Taken in with the shared list of themes (`themes.json`); the picker is built from it, so every theme in the shared set is a choice and one added later appears with no change here. |
+| ✅ Screenshots, retaken | S | The docs' screenshots that still said Neo Markdown Reader were retaken in RT Markdown Reader, with made-up documents. |
+
+**Decisions made while building it** (the owner can change any of them): marks are on by default, with a switch in *Preferences → General*; the app never runs hooks or signs, so it won't commit where a folder signs its commits (Git does that); a commit takes only the files you tick, and shows every changed file, not only Markdown; with no name and email in Git it asks for them for that commit and saves nothing; it won't commit on a detached HEAD or mid-merge. Not built, on purpose: push, pull, discard, branches, history, merge, and `git init`.
 
 ## v3.17 — Publish a folder as a website
 
