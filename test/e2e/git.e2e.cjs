@@ -59,6 +59,7 @@ const launch = (extra = {}) => electron.launch({
   const win = await app.firstWindow();
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
+  await win.waitForFunction(() => !!document.documentElement.dataset.theme);        // the page has started and has its settings
   await win.setViewportSize({ width: 1180, height: 780 });
   await win.emulateMedia({ reducedMotion: 'reduce' });
   await app.evaluate(({ dialog, shell }) => {
@@ -335,6 +336,7 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
   await step('when Git is not installed, a repository’s folder says so in one line and offers where to get it; a plain folder says nothing', async () => {
     const app2 = await launch({ NMR_NO_GIT: '1' });
     const w2 = await app2.firstWindow();
+    await w2.waitForFunction(() => !!document.documentElement.dataset.theme);          // the page has started and has its settings
     await w2.setViewportSize({ width: 1180, height: 780 });
     await app2.evaluate(({ dialog, shell }, folder) => {
       global.__opened = [];
@@ -343,8 +345,12 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
     }, book);
     const openIn = async (folder) => {
       await app2.evaluate((_, f) => { global.__f = f; }, folder);
-      await app2.evaluate(({ Menu, dialog }) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [global.__f] }); Menu.getApplicationMenu().getMenuItemById('open-folder').click(); });
-      await w2.waitForFunction((n) => document.getElementById('folder-name').textContent === n, path.basename(folder));
+      // A window that has only just opened may not be listening yet, so a click that arrives first is lost (as it would be for a person
+      // clicking in the first instant); try again a few times rather than wait on a fixed delay.
+      for (let tries = 1; ; tries++) {
+        await app2.evaluate(({ Menu, dialog }) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [global.__f] }); Menu.getApplicationMenu().getMenuItemById('open-folder').click(); });
+        try { await w2.waitForFunction((n) => document.getElementById('folder-name').textContent === n, path.basename(folder), { timeout: 6000 }); break; } catch (e) { if (tries >= 4) throw e; }
+      }
     };
     await openIn(book);
     await w2.waitForSelector('#git-box:not([hidden])');
