@@ -53,16 +53,11 @@ const launch = () => electron.launch({
   await win.waitForSelector('#welcome-open');
 
   await step('Open Folder lists the Markdown files as a tree (skipping node_modules)', async () => {
-    const diagLog = [];
-    win.on('console', (m) => diagLog.push(`${m.type()}: ${m.text()}`.slice(0, 300)));
-    await menu('open-folder');
-    try { await win.waitForSelector('.side-panel[data-panel="files"]:not([hidden]) .file-item >> visible=true', { timeout: 20000 }); }
-    catch (e) {
-      const d = await win.evaluate(() => ({ ready: document.readyState, hasReader: !!window.reader, folder: document.getElementById('folder-name')?.textContent, items: document.querySelectorAll('.file-item').length,
-        panels: [...document.querySelectorAll('.side-panel')].map((p) => `${p.dataset.panel}:${p.hidden ? 'hidden' : 'shown'}`).join(' '), vw: innerWidth + 'x' + innerHeight,
-        files: document.querySelector('.side-panel[data-panel="files"]')?.innerText.slice(0, 300), gitBox: document.getElementById('git-box')?.hidden, rects: [...document.querySelectorAll('.file-item')].slice(0, 2).map((n) => JSON.stringify(n.getBoundingClientRect())) }));
-      console.log('DIAG', JSON.stringify(d), JSON.stringify(diagLog.slice(-8)), JSON.stringify(errors));
-      throw e;
+    // The welcome screen is on the page before the page's own code has finished starting, and a menu click that arrives in between is lost
+    // (on a slow computer that can be seconds). Click again a few times rather than wait on a fixed delay.
+    for (let tries = 1; ; tries++) {
+      await menu('open-folder');
+      try { await win.waitForSelector('.side-panel[data-panel="files"]:not([hidden]) .file-item >> visible=true', { timeout: 8000 }); break; } catch (e) { if (tries >= 4) throw e; }
     }
     const names = await win.$$eval('.file-item .file-name', (n) => n.map((x) => x.textContent).sort());
     assert.deepEqual(names, ['install-v2.md', 'install.md', 'long-2.md', 'long.md', 'meeting.md']);
