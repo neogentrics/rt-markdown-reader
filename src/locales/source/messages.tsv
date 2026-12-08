@@ -181,3 +181,8 @@ The audio couldn’t be made: {0}	No se pudo crear el audio: {0}	Impossible de c
 The natural voices don’t read this language yet	Las voces naturales aún no leen este idioma	Les voix naturelles ne lisent pas encore cette langue	Die natürlichen Stimmen lesen diese Sprache noch nicht
 The MP3 encoder couldn’t be loaded	No se pudo cargar el codificador MP3	Impossible de charger l’encodeur MP3	Der MP3-Encoder konnte nicht geladen werden
 No results	Sin resultados	Aucun résultat	Keine Ergebnisse
+Open the download page	Abrir la página de descarga	Ouvrir la page de téléchargement	Downloadseite öffnen
+Software update	Actualización de software	Mise à jour du logiciel	Software-Update
+Update ready	Actualización lista	Mise à jour prête	Update bereit
+Finish dictating first, then restart.	Termine primero el dictado y después reinicie.	Terminez d’abord la dictée, puis redémarrez.	Beenden Sie zuerst das Diktat und starten Sie dann neu.
+Audio is being made. You can restart when it’s done.	Se está creando el audio. Podrá reiniciar cuando termine.	L’audio est en cours de création. Vous pourrez redémarrer ensuite.	Das Audio wird erstellt. Danach können Sie neu starten.

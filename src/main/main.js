@@ -36,6 +36,7 @@ const ABOUT_WEBSITE = 'https://recontowers.com/projects/neo-markdown-reader/';
 const i18n = require('./i18n');
 const addons = require('./addons');
 const { Updater, RELEASES_URL } = require('./updater');
+const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
 const { AnnotationStore } = require('./annotations');
@@ -1778,6 +1779,7 @@ function registerIpc() {
       version: app.getVersion(),
       startup: { ...startup, folder, tabs: startup.tabs.map((t) => ({ path: t.path, scroll: t.scroll ?? settings.get().positions[t.path] ?? 0 })) },
       update: updater.status,
+      updateLater: updater.later || '',
     };
   });
 
@@ -1929,6 +1931,13 @@ function registerIpc() {
   });
   ipcMain.handle('recent:clear', () => { settings.update({ recent: [] }); app.clearRecentDocuments(); broadcastSettings(); });
   ipcMain.handle('update:install', () => updater.installNow());
+  // Later on the update notice lasts until the app is next started, in every window: remember it here and tell the others.
+  ipcMain.handle('update:later', (e, version) => {
+    if (typeof version !== 'string' || version.length > 64) return;
+    if (updater.later && compareVersions(version, updater.later) <= 0) return;
+    updater.later = version;
+    for (const { win } of liveStates()) if (win.webContents !== e.sender) win.webContents.send('update:later', version);
+  });
   ipcMain.handle('update:open-page', () => shell.openExternal(updater.status.url || RELEASES_URL));
 
   // ---- editing: the page asks, the main process decides and does the writing

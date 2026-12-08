@@ -120,7 +120,7 @@ async function m4bFile(disk, meta) {
   };
 }
 
-export function createAudioUi({ api, toast, activeTab, settings, reading }) {
+export function createAudioUi({ api, toast, activeTab, settings, reading, busyChanged }) {
   const dlg = $('audio-dlg');
   const job = $('audio-job');
   const voice = $('audio-voice');
@@ -180,6 +180,7 @@ export function createAudioUi({ api, toast, activeTab, settings, reading }) {
 
     const state = { cancelled: false };
     running = state;
+    busyChanged?.();
     job.hidden = false;
     const cancelled = () => state.cancelled;
     const say = (text) => { $('audio-job-text').textContent = text; };
@@ -229,6 +230,7 @@ export function createAudioUi({ api, toast, activeTab, settings, reading }) {
       toast(`The audio couldn’t be made: ${err.message}`);
     } finally {
       running = null;
+      busyChanged?.();
       job.hidden = true;
     }
   }
@@ -251,5 +253,5 @@ export function createAudioUi({ api, toast, activeTab, settings, reading }) {
     $('audio-job-text').textContent = 'Stopping…';
   };
 
-  return { open };
+  return { open, busy: () => !!running };
 }

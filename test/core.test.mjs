@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { INTO, LOCK, sync, verify } from '../scripts/core-sync.mjs';
+import { CORE, INTO, LOCK, sync, verify } from '../scripts/core-sync.mjs';
 
 const root = path.join(import.meta.dirname, '..');
 const lock = JSON.parse(fs.readFileSync(path.join(root, LOCK), 'utf8'));
@@ -16,6 +16,8 @@ test('core: the shared code here is exactly what core.lock says, taken in at a t
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
   assert.deepEqual(Object.keys(lock.pieces['read-aloud'].files), ['supertonic.js', 'voice-text.js', 'voice-tone.js', 'voice-worker.js', 'voices.js']);
+  assert.deepEqual(Object.keys(lock.pieces['update-notice'].files), ['update-notice.css', 'update-notice.js']);
+  assert.deepEqual(lock.pieces['update-notice'].dependencies, {});
 });
 
 test('core: an edited, missing or added file is caught, and so is a package that doesn’t match', () => {
@@ -32,6 +34,11 @@ test('core: an edited, missing or added file is caught, and so is a package that
   fs.rmSync(file);
   assert.ok(verify(copy).some((p) => /voice-tone\.js is missing/.test(p)));
   fs.writeFileSync(file, original);
+
+  const notice = path.join(copy, INTO, 'update-notice', 'update-notice.css');
+  fs.appendFileSync(notice, '\n');
+  assert.ok(verify(copy).some((p) => /update-notice\.css was changed here/.test(p)), 'the update notice is held to its lock too');
+  fs.writeFileSync(notice, fs.readFileSync(path.join(root, INTO, 'update-notice', 'update-notice.css')));
 
   for (const extra of ['read-aloud/mine.js', '.hidden', 'another/piece.js']) {
     const added = path.join(copy, INTO, extra);
@@ -53,6 +60,7 @@ test('core: an edited, missing or added file is caught, and so is a package that
 });
 
 test('core: the script copies a tag and writes the lock, and refuses a branch, a moved tag and a path that climbs out', () => {
+  const FAKE = { ...CORE, pieces: ['read-aloud'] };        // the stand-in repository below only has read-aloud
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'core-script-'));
   const repo = path.join(dir, 'recon-core');
   const app = path.join(dir, 'app');
@@ -71,26 +79,26 @@ test('core: the script copies a tag and writes the lock, and refuses a branch, a
   fs.writeFileSync(path.join(app, INTO, 'read-aloud', 'old.js'), 'from before\n');
   fs.writeFileSync(path.join(app, 'package.json'), JSON.stringify({ dependencies: { thing: '^1.0.0' } }));
 
-  const first = sync({ root: app, tag: 'v1.0.0', source: repo });
+  const first = sync({ module: FAKE, root: app, tag: 'v1.0.0', source: repo });
   assert.deepEqual(first.problems, []);
   assert.deepEqual(fs.readdirSync(path.join(app, INTO, 'read-aloud')), ['a.js'], 'only the listed files, and nothing left from before');
   assert.equal(fs.readFileSync(path.join(app, INTO, 'read-aloud', 'a.js'), 'utf8'), 'one\n');
-  assert.deepEqual(sync({ root: app, tag: 'v1.0.0', source: repo, check: true }).problems, []);
+  assert.deepEqual(sync({ module: FAKE, root: app, tag: 'v1.0.0', source: repo, check: true }).problems, []);
 
   fs.writeFileSync(path.join(app, INTO, 'read-aloud', 'a.js'), 'edited in the app\n');
-  assert.ok(sync({ root: app, tag: 'v1.0.0', source: repo, check: true }).problems.some((p) => /was changed here/.test(p)));
+  assert.ok(sync({ module: FAKE, root: app, tag: 'v1.0.0', source: repo, check: true }).problems.some((p) => /was changed here/.test(p)));
   assert.equal(fs.readFileSync(path.join(app, INTO, 'read-aloud', 'a.js'), 'utf8'), 'edited in the app\n', '--check writes nothing');
 
-  assert.throws(() => sync({ root: app, tag: 'main', source: repo }), /isn’t a tag like/);
+  assert.throws(() => sync({ module: FAKE, root: app, tag: 'main', source: repo }), /isn’t a tag like/);
   put('read-aloud/a.js', 'two\n');
   commit('second');
   git('branch', 'v2.0.0');                                  // a branch that only looks like a tag
-  assert.throws(() => sync({ root: app, tag: 'v2.0.0', source: repo }), /isn’t a tag in/);
+  assert.throws(() => sync({ module: FAKE, root: app, tag: 'v2.0.0', source: repo }), /isn’t a tag in/);
   git('tag', '-f', 'v1.0.0');
-  assert.throws(() => sync({ root: app, tag: 'v1.0.0', source: repo }), /has moved/);
+  assert.throws(() => sync({ module: FAKE, root: app, tag: 'v1.0.0', source: repo }), /has moved/);
 
   put('modules.json', JSON.stringify({ 'read-aloud': { files: ['../modules.json'] } }));
   commit('third');
   git('tag', 'v3.0.0');
-  assert.throws(() => sync({ root: app, tag: 'v3.0.0', source: repo }), /isn’t a plain file name/);
+  assert.throws(() => sync({ module: FAKE, root: app, tag: 'v3.0.0', source: repo }), /isn’t a plain file name/);
 });

@@ -135,7 +135,8 @@ Reader** → tick **Always use this app**.
   ```
 
 **Updates:** from version 1.1 on, the installed app checks for new versions by itself, downloads them in the
-background and offers *Restart to update*. The portable `.exe` and the Mac build tell you when a new
+background and offers *Restart to update* in a small card at the bottom of the window, with a **Later** button
+(a dot stays on the Help button). The portable `.exe` and the Mac build tell you when a new
 version is out and link to the download. *(Coming from 1.0? Install 1.1 once by hand; after that it's automatic.)*
 
 **Which version do I have?** *Help → About RT Markdown Reader* shows the version, what's new in it, the app's

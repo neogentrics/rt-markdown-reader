@@ -16,6 +16,7 @@
 @import './auto.css';
 @import './apps.css';
 @import './writing.css';
+@import '../../main/core/update-notice/update-notice.css';
 @import '../shared/theme/glass.css';
 @import '../shared/theme/metallic.css';
 @import './print.css';

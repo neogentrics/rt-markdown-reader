@@ -4,6 +4,11 @@ All notable changes to RT Markdown Reader (Neo Markdown Reader until 3.4.1) are 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+- **One update notice, with a Later button.** The card that says a new version is ready (or, for a copy that can't update itself, available) is now the notice shared by every Recon Towers app, from `recon-core`. It floats at the bottom centre, has **Restart to update** (or **Open the download page**) and **Later**, and covers nothing. **Later** hides it until Reader is next started or a newer version is ready, in every window, and leaves a small dot on the Help button (on Preferences if Help is hidden); **Help → Restart to Update** stays. Escape on the card means Later. If Reader can't restart yet (dictating, or making audio) the card says why. It is solid in every theme and look, and its text and edges are measured against the themes in a test.
+
 ## [3.15.0] - 2026-12-07
 
 ### Added
