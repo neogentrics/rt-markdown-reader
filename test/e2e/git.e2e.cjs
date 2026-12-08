@@ -77,6 +77,8 @@ const launch = (extra = {}) => electron.launch({
     await app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('open-folder').click());
     await win.waitForFunction((name) => document.getElementById('folder-name').textContent === name, path.basename(folder));
   };
+  // The panel keeps showing the previous folder until this one's answer arrives, so wait until it says it is about this folder.
+  const shown = (folder, w = win) => w.waitForFunction((name) => (document.getElementById('git-box').dataset.root || '').split(/[\\/]/).pop() === name, path.basename(folder));
   const settled = (w = win) => w.waitForFunction(() => !document.getElementById('git-box').hidden || true).then(() => w.evaluate(() => new Promise((r) => setTimeout(r, 400))));
   const gitText = () => win.$eval('#git-box', (b) => b.innerText);
   const summary = () => win.$eval('#git-summary', (e) => e.textContent);
@@ -95,7 +97,7 @@ const launch = (extra = {}) => electron.launch({
 
   await step('a repository: changed and new files are marked, the folder that holds a change has a dot, an unchanged file has nothing', async () => {
     await open(book);
-    await win.waitForSelector('#git-box:not([hidden])');
+    await shown(book);
     assert.equal(await summary(), 'Git · main · 4 changes');
     assert.deepEqual(await markOf('one.md'), { code: 'modified', title: 'Changed since the last commit', text: 'MChanged' });
     assert.equal((await markOf('new.md')).code, 'new');
@@ -160,9 +162,11 @@ const launch = (extra = {}) => electron.launch({
     const lone = makeRepo('lone', { identity: false });
     write(lone, 'a-new-page.md', '# A new page\n');
     await open(lone);
-    await win.waitForSelector('#git-box:not([hidden])');
+    await shown(lone);
     await expand();
     await win.fill('#git-message', 'A page');
+    // The previous folder's panel is still showing until this folder's answer arrives, so wait for the answer rather than look at once.
+    await win.waitForSelector('#git-who:not([hidden])');
     assert.equal(await win.isVisible('#git-who'), true);
     assert.equal(await win.isDisabled('#git-commit'), true, 'needs a name and email first');
     await win.fill('#git-name', 'Ada Writer');
@@ -178,7 +182,7 @@ const launch = (extra = {}) => electron.launch({
     git(signed, 'config', 'commit.gpgsign', 'true');
     write(signed, 'x.md', '# X\n');
     await open(signed);
-    await win.waitForSelector('#git-box:not([hidden])');
+    await shown(signed);
     await expand();
     assert.equal(await win.isDisabled('#git-commit'), true);
     assert.equal(await win.isDisabled('#git-message'), true, 'nothing to type for a commit that won’t be made');
@@ -226,7 +230,7 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
     write(hostile, 'one.md', '# The lighthouse\n\nChanged in a hostile folder.\n');
     write(hostile, 'fresh.md', '# Fresh\n');
     await open(hostile);
-    await win.waitForSelector('#git-box:not([hidden])');
+    await shown(hostile);
     await expand();
     await win.click('#folder-refresh');
     await settled();
@@ -243,7 +247,7 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
 
   await step('the panel can be switched off in Preferences, and comes back', async () => {
     await open(book);
-    await win.waitForSelector('#git-box:not([hidden])');
+    await shown(book);
     await win.evaluate(() => window.reader.setSettings({ gitMarks: false }));
     await win.waitForFunction(() => document.getElementById('git-box').hidden && !document.querySelector('.git-mark'));
     await win.evaluate(() => window.reader.setSettings({ gitMarks: true }));
@@ -313,7 +317,7 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
 
   await step('readable in every theme and every look: marks, names, hints and the message box, 4.5:1', async () => {
     await open(book);
-    await win.waitForSelector('#git-box:not([hidden])');
+    await shown(book);
     write(book, 'one.md', '# The lighthouse\n\nChanged once more.\n');
     write(book, 'notes/new2.md', '# New too\n');
     await win.click('#folder-refresh');

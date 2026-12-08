@@ -63,6 +63,7 @@ export function createGitUi(ctx) {
     const s = status;
     const show = s.state !== 'off' && s.state !== 'none';
     els.box.hidden = !show;
+    els.box.dataset.root = s.state === 'ok' ? s.root : '';        // which folder this panel describes (a test waits on it)
     if (!show) { els.list.replaceChildren(); els.note.textContent = ''; return; }
     els.note.textContent = '';
     els.getGit.hidden = true;
