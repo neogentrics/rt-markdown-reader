@@ -270,3 +270,19 @@ It has two things: buttons that stand apart in every theme and look (`theme/butt
 - Copying the files is not enough: link `buttons.css` **after** the app's own styles and the looks (`docs/adopting.md` in `recon-theme`).
 - It knows `.tb-btn` and Story Tracker's button names. An app with other button classes has to check them.
 - Recon Media Player is not a web app: its colours are in `theme/crystal-colors.json` (`theme/README.md`, section 7), and its buttons need the same contrast in Avalonia.
+
+## Two ideas for after the alphas: link-all, and "Open in" the Recon apps (9 December 2026)
+
+Both are the owner's. They are **plans only**: nothing is built, and no session starts on them until the owner says. They share one piece of work, apps finding each other when they are closed, so that piece goes in `recon-core` once.
+
+**1. Link-all on first launch, in every app.**
+- When an app launches and finds other installed Recon Towers apps it isn't linked to, it asks once: "Link all of them?"
+- On yes, it opens each of those apps one by one and asks the person to click Link there. The click stays in the app being asked: one "yes" never links everything silently, because linking lets an app send documents to another.
+- Once linked, apps stay linked through every update. Someone should check this holds today.
+
+**2. Open files in Recon Media Player and Recon Photos.**
+- Where an app has an audio clip (Audio Studio's recordings and exports) or a picture (Reader, Story Tracker, Author Desk, Press), it shows "Open in Recon Media Player" or "Open in Recon Photos" only when that app is installed. If it isn't, the file opens in whatever the system normally uses.
+- No app needs another: this is only a shortcut, so every app stays standalone.
+- Media Player and Photos wait until both are at 1.0. Known limits today: Media Player starts one window per file when several are opened at once, and Photos' HEIC reading is untested on Windows.
+
+**Needs first:** detection when closed. Each app leaves the small "installed" file the others look for. Recon Browser doesn't yet; its session has that fix.
