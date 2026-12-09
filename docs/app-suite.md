@@ -286,3 +286,21 @@ Both are the owner's. They are **plans only**: nothing is built, and no session 
 - Media Player and Photos wait until both are at 1.0. Known limits today: Media Player starts one window per file when several are opened at once, and Photos' HEIC reading is untested on Windows.
 
 **Needs first:** detection when closed. Each app leaves the small "installed" file the others look for. Recon Browser doesn't yet; its session has that fix.
+
+## Using other people's code, art and tools: the licence rule (9 December 2026)
+
+Our apps are **free to everyone**. That our app is "proprietary", that its repo is public or private, that it is only in our store, or that only the owner approves changes to the code is **never a reason, by itself, to refuse** a library, font, picture or tool. Judge each outside thing by **its own licence**.
+
+**Use it** (ship its licence text and list it in `THIRD_PARTY_NOTICES.md`): MIT, BSD, Apache-2.0, ISC, zlib, MPL-2.0, LGPL (kept as a separate library people can swap), public domain, CC0, and CC BY (with credit).
+
+**Ask the owner first** (don't refuse it, and don't quietly use it): 
+- GPL or AGPL. Shipping it means releasing that whole app's source under the same licence, which our proprietary licence doesn't allow. The owner may choose to relicense an app; that is his call.
+- "Non-commercial" licences. They may be fine for a free app, but he also sells books and promotes beside the apps, so it isn't clear-cut.
+- Code with no licence at all. Being on the internet isn't permission.
+- Formats and codecs with patent terms (HEVC, HEIC and the like), and voices, models, fonts or art with their own terms.
+
+**Permission route:** if a thing needs permission, the owner can email its author and say what we want to do. A "no" is fine.
+
+**Not enough on their own:** "it's free" and "it's online".
+
+If you ruled something out earlier only because of our proprietary, private or store-only status, tell the hub in one line which thing and why. Build nothing for it.
