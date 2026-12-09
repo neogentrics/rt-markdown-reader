@@ -141,7 +141,7 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
   });
 
   await step('on a screen 1024 wide, where the window opens about 820 wide, every button is still on the bar, in every look', async () => {
-    for (const surface of ['solid', 'metallic', 'glass']) {
+    for (const surface of ['solid', 'metallic', 'glass', 'crystal']) {
       await win.evaluate((s) => window.reader.setSettings({ surface: s, toolbar: {} }), surface);
       await win.waitForFunction((s) => document.documentElement.dataset.surface === s, surface);
       await width(819);

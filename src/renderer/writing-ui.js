@@ -146,14 +146,14 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     if (instead) item.append(make('p', { cls: 'wp-instead' }, make('span', { text: 'Use instead:' }), ' ', make('strong', { own: true, text: instead })));
     if (finding.spots.length > 1) {
       item.append(make('div', { cls: 'wp-places' },
-        make('button', { type: 'button', cls: 'wp-step', text: '‹', title: 'Previous place', 'aria-label': 'Previous place', 'data-do': 'prev' }),
+        make('button', { type: 'button', cls: 'tb-btn wp-step', text: '‹', title: 'Previous place', 'aria-label': 'Previous place', 'data-do': 'prev' }),
         make('span', { text: `Place ${here + 1} of ${finding.spots.length}` }),
-        make('button', { type: 'button', cls: 'wp-step', text: '›', title: 'Next place', 'aria-label': 'Next place', 'data-do': 'next' })));
+        make('button', { type: 'button', cls: 'tb-btn wp-step', text: '›', title: 'Next place', 'aria-label': 'Next place', 'data-do': 'next' })));
     }
     item.append(make('div', { cls: 'wp-actions' },
-      make('button', { type: 'button', cls: 'wp-do', text: 'Accept', title: instead ? 'Put your replacement in' : 'Fix it: go to these words in the editor', 'data-do': 'accept' }),
-      make('button', { type: 'button', cls: 'wp-do', text: 'Reject', title: 'It’s fine here: hide this mark in this spot', 'data-do': 'reject' }),
-      make('button', { type: 'button', cls: 'wp-do', text: 'Ignore', title: 'It’s fine in this folder: stop marking this here and in the folders inside', 'data-do': 'ignore' })));
+      make('button', { type: 'button', cls: 'tb-btn wp-do', text: 'Accept', title: instead ? 'Put your replacement in' : 'Fix it: go to these words in the editor', 'data-do': 'accept' }),
+      make('button', { type: 'button', cls: 'tb-btn wp-do', text: 'Reject', title: 'It’s fine here: hide this mark in this spot', 'data-do': 'reject' }),
+      make('button', { type: 'button', cls: 'tb-btn wp-do', text: 'Ignore', title: 'It’s fine in this folder: stop marking this here and in the folders inside', 'data-do': 'ignore' })));
     return item;
   }
 
