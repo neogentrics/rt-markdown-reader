@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.16.0] - 2026-12-09
+
 ### Added
 - **A fourth look, Crystal:** cut and bright, with hard-edged facets of light on the toolbar, tabs, sidebar and dialogs, and round faceted buttons on the read-aloud bar. With *Colour-safe* on, Crystal is blue with orange buttons. The page and the editor stay flat, as in the other looks.
 - **Git built in.** If the folder you open is a Git repository, the **Files** panel marks each changed file (**M**) and new file (**N**), and each folder that holds a change. **Git · main · 3 changes** opens the list, with **Compare** beside a changed file (it opens the file as it was at the last commit beside what it says now) and a **Commit** form: tick the files, write a message, press Commit. Your Markdown files start ticked and other files don't. It runs the Git on your computer, on the folder you opened, and sends nothing anywhere.
