@@ -304,3 +304,13 @@ Our apps are **free to everyone**. That our app is "proprietary", that its repo 
 **Not enough on their own:** "it's free" and "it's online".
 
 If you ruled something out earlier only because of our proprietary, private or store-only status, tell the hub in one line which thing and why. Build nothing for it.
+
+### The owner's decision on GPL (9 December 2026)
+
+**Stay proprietary for as long as possible.** Where a GPL tool blocks a feature, the plan is to **write our own version**, not to adopt GPL.
+
+- Write it **clean-room**: from public file-format specs, standards and papers. Never read, port or paste from a GPL implementation.
+- Use permissively licensed libraries (and LGPL as a separate, replaceable file) for the hard parts that are not worth rebuilding: audio and video codecs, voice models.
+- Our own code does not remove patent terms (HEVC/HEIC, AAC and the like) or the legal problems of copy-protected discs.
+- **GPL only on the owner's say**, and only from that version forward, when nothing else can supply a feature. Old versions keep their old terms. Anything GPL we ship is kept to a separate library or program, so the app's own code stays ours.
+- Decisions that say "no GPL" (Audio Studio's decision 6) stand until the owner changes them. Where they name a feature that needs a GPL tool, put "write our own" on the roadmap as a plan.
