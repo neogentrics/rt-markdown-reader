@@ -13,7 +13,7 @@ const { PhraseError, neverWriteBlock, STOCK_PHRASES, buildAiPrompt, readAiAnswer
 const { countFolder } = require('./writing-folder');
 const { DictationStore } = require('./dictation');
 const { SmartStore } = require('./smart-search');
-const { isMarkdownPath, isLockedPath, isOpenablePath, isViewablePath, isDataPath, fileFromArgv, readMarkdown, readDocument, isWritable, encodeForSave } = require('./files');
+const { isMarkdownPath, isLockedPath, isOpenablePath, isViewablePath, isDataPath, fileFromArgv, readMarkdown, readDocument, isWritable, encodeForSave, isInside } = require('./files');
 const { HistoryStore } = require('./history');
 const { runJob: runReplaceJob } = require('./folder-replace');
 const { saveImage, safeName, freeName } = require('./images');
@@ -730,6 +730,7 @@ function rebuildMenu() {
             cmd('export-pdf', 'PDF…', 'CmdOrCtrl+Shift+E'),
             cmd('export-docx', 'Word Document (.docx)…'),
             cmd('export-html', 'Web Page (.html)…'),
+            cmd('export-site', 'Website from Folder…'),
             cmd('export-txt', 'Plain Text (.txt)…'),
             { type: 'separator' },
             cmd('export-epub', 'E-book (.epub)…'),
@@ -1848,6 +1849,12 @@ function registerIpc() {
   });
 
   // ---- folders: only the folder the user opened in this window can be listed or searched
+  require('./site-run').registerSite({ ipcMain, stateFor, dlg, shell, app, settings, root: ROOT });
+  ipcMain.handle('folder:context-menu', (e, info) => {
+    const st = stateFor(e);
+    if (!st || !st.folder || typeof info?.path !== 'string' || !isInside(st.folder.root, info.path)) return;
+    Menu.buildFromTemplate(i18n.translateMenu([{ label: 'Publish as a Website…', click: () => st.win.webContents.send('menu:command', { cmd: 'export-site', arg: info.path }) }], t)).popup({ window: st.win });
+  });
   ipcMain.handle('folder:open', (e) => { const st = stateFor(e); return st ? openFolderDialog(st) : null; });
   ipcMain.handle('folder:close', (e) => { const st = stateFor(e); if (st) setFolder(st, null); });
   ipcMain.handle('folder:refresh', async (e) => {

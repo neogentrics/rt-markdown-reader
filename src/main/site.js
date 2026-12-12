@@ -268,7 +268,8 @@ async function buildSite(o) {
     const site = { name: String(name || path.basename(root) || 'Website').slice(0, 200), theme: theme.id, tone: theme.tone, footer: !!footer };
     const sourceOf = new Map(prep.docs.map((d) => [d.rel, d]));
     const pictureSource = new Map(prep.pictures.map((p) => [p.rel, p]));
-    const report = { problems: [], removed: 0, external: 0, renamed: plan.renamed.slice(), diagrams: 0, diagramsFailed: 0 };
+    const report = { problems: [], more: 0, removed: 0, external: 0, renamed: plan.renamed.slice(), diagrams: 0, diagramsFailed: 0 };
+    const problem = (p) => { if (report.problems.length < 5000) report.problems.push(p); else report.more += 1; };      // a folder full of broken links must not fill memory
     const usedPictures = new Set();
     const refs = new Set();            // places in the site that pages point to; read back at the end
     let needMath = false;
@@ -280,10 +281,10 @@ async function buildSite(o) {
       if (!/\.svg$/i.test(p.rel)) { carried.push(p); continue; }
       try {
         const clean = await host.svg((await fs.promises.readFile(pictureSource.get(p.rel).abs)).toString('utf8'));
-        if (clean == null) { report.problems.push({ type: 'picture', page: '', target: p.rel, note: 'is a drawing that could not be made safe, so it was left out' }); continue; }
+        if (clean == null) { problem({ type: 'picture', page: '', target: p.rel, note: 'is a drawing that could not be made safe, so it was left out' }); continue; }
         cleanSvg.set(p.rel, clean);
         carried.push(p);
-      } catch { report.problems.push({ type: 'picture', page: '', target: p.rel, note: 'could not be read' }); }
+      } catch { problem({ type: 'picture', page: '', target: p.rel, note: 'could not be read' }); }
     }
     await host.begin({ pages: plan.pages, pictures: carried, theme });
 
@@ -293,10 +294,10 @@ async function buildSite(o) {
       onProgress({ done, total, page: page.title });
       const src = sourceOf.get(page.rel);
       let text;
-      try { text = await fs.promises.readFile(src.abs, 'utf8'); } catch { report.problems.push({ type: 'page', page: page.rel, note: 'could not be read' }); done += 1; continue; }
-      if (text.length > limits.maxDocBytes) { report.problems.push({ type: 'page', page: page.rel, note: 'is too big' }); done += 1; continue; }
+      try { text = await fs.promises.readFile(src.abs, 'utf8'); } catch { problem({ type: 'page', page: page.rel, note: 'could not be read' }); done += 1; continue; }
+      if (text.length > limits.maxDocBytes) { problem({ type: 'page', page: page.rel, note: 'is too big' }); done += 1; continue; }
       const res = await host.page({ rel: page.rel, out: page.out, text });
-      for (const p of res.report || []) report.problems.push({ ...p, page: page.rel });
+      for (const p of res.report || []) problem({ ...p, page: page.rel });
       report.removed += res.removed || 0;
       report.external += res.external || 0;
       report.diagrams += res.diagrams || 0;
@@ -324,7 +325,7 @@ async function buildSite(o) {
         const data = cleanSvg.has(p.rel) ? Buffer.from(cleanSvg.get(p.rel), 'utf8') : await fs.promises.readFile(src.abs);
         await write(p.out, data);
         copied += 1;
-      } catch { report.problems.push({ type: 'picture', page: '', target: p.rel, note: 'could not be read' }); }
+      } catch { problem({ type: 'picture', page: '', target: p.rel, note: 'could not be read' }); }
     }
 
     // The pages that are not documents.
@@ -351,7 +352,7 @@ async function buildSite(o) {
     for (const r of refs) {
       if (written.has(r)) continue;
       const exists = await fs.promises.stat(path.join(out, ...r.split('/'))).then(() => true, () => false);
-      if (!exists) report.problems.push({ type: 'check', page: '', target: r, note: 'is pointed to but was not written' });
+      if (!exists) problem({ type: 'check', page: '', target: r, note: 'is pointed to but was not written' });
     }
     await host.end?.();
 
