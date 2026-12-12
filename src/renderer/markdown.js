@@ -305,6 +305,7 @@ export function createRenderer(window) {
     currentBase = baseUrl;
     currentPictures = pictures;
     const html = purify.sanitize(body, purifyConfig);
+    const removed = purify.removed ? purify.removed.length : 0;     // what the clean-up took out (a published site counts these)
     currentBase = '';
     currentPictures = null;
 
@@ -316,7 +317,7 @@ export function createRenderer(window) {
     const fmDir = fm && String(fm.dir ?? '').toLowerCase();
     const fmLang = fm && String(fm.lang ?? fm.language ?? '');
     const dir = fmDir === 'rtl' || fmDir === 'ltr' ? fmDir : RTL_LANGS.test(fmLang) ? 'rtl' : '';
-    return { html, toc, title, frontMatter: fm, dir, lang: /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(fmLang) ? fmLang : '', stats: { words, minutes: Math.max(1, Math.round(words / 230)) } };
+    return { html, removed, toc, title, frontMatter: fm, dir, lang: /^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(fmLang) ? fmLang : '', stats: { words, minutes: Math.max(1, Math.round(words / 230)) } };
   };
   render.sanitizeAddon = sanitizeAddon;
   return render;

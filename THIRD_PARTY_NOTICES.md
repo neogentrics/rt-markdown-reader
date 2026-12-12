@@ -30,6 +30,7 @@ application (`resources/app.asar/dist/app.js.LEGAL.txt` and the Electron `LICENS
 | pdf-lib (with `@pdf-lib/standard-fonts`, `@pdf-lib/upng`, `pako`) | 1.17.1 | MIT (pako: MIT AND Zlib) | https://pdf-lib.js.org |
 | docx | 9.15.1 | MIT | https://docx.js.org |
 | fflate | 0.8.3 | MIT | https://github.com/101arrowz/fflate |
+| ignore | 7.0.17 | MIT | https://github.com/kaelzhang/node-ignore |
 | tslib | 2.9.1 | 0BSD | https://www.typescriptlang.org/ |
 | nanoid | 6.0.2 | MIT | https://github.com/ai/nanoid |
 | Pyodide (CPython for WebAssembly, with the Python standard library) | 314.0.7 | MPL-2.0 (Python: PSF License) | https://pyodide.org |
