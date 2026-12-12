@@ -405,14 +405,14 @@ test('the hostile folder: nothing runs, nothing private gets out, nothing goes o
   for (const [p, data] of files) {
     if (!p.endsWith('.html')) continue;
     const text = data.toString();
-    const withoutCsp = text.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '');
+    const withoutCsp = text.replace(/<meta http-equiv="Content-Security-Policy"[^>]*>/, '').replace(/<script src="(?:\.\.\/)*assets\/search\.js" defer><\/script>/, '');      // the one script a page has is the site's own search
     assert.doesNotMatch(withoutCsp, /<script[\s>]/i, `${p} has no script`);
     assert.doesNotMatch(withoutCsp, /\son[a-z]+\s*=/i, `${p} has no event handler`);
     assert.doesNotMatch(withoutCsp, /<(iframe|object|embed|form|base|link rel="(?!stylesheet)|meta http-equiv="refresh")/i, `${p} has no embedded content`);
     if (p !== '404.html') assert.doesNotMatch(withoutCsp, /<style[\s>]/i, `${p} has no style block`);   // the not-found page has its own, written by us
     assert.doesNotMatch(withoutCsp, /evil\.example/, `${p} has nothing from the hostile address (except a plain link)`.replace('except a plain link', 'at all'));
     const dom = new JSDOM(text).window.document;
-    assert.equal(dom.querySelectorAll('script, iframe, object, embed, form').length, 0, `${p} parses with nothing that runs`);
+    assert.equal([...dom.querySelectorAll('script, iframe, object, embed, form')].filter((el) => !(el.localName === 'script' && /(^|\/)assets\/search\.js$/.test(el.getAttribute('src') || '') && !el.textContent)).length, 0, `${p} parses with nothing that runs`);
     for (const el of dom.querySelectorAll('*')) for (const at of el.attributes) assert.doesNotMatch(at.value, /^\s*(javascript|vbscript|data:text\/html)/i, `${p} has no script address in ${at.name}`);
     for (const r of fx.localRefs(p, text)) assert.ok(files.has(r), `${p} points to ${r}, which is there`);
   }
@@ -492,4 +492,81 @@ test('a huge folder: 5,000 documents and 500 pictures build in time and keep to 
   const all = fs.readFileSync(path.join(res.out, 'all-pages.html'), 'utf8');
   assert.ok(all.includes('doc-04990.html'), 'the full list has every page');
   console.log(`5,000 pages: ${seconds.toFixed(1)} s, ${(res.bytes / 1048576).toFixed(1)} MB`);
+});
+
+// ---------------------------------------------------------------- search
+
+const searchLib = require('../src/main/site-search.js');
+
+test('search index: split into parts, with nothing that could end a script early', () => {
+  const pages = [
+    { out: 'a.html', title: 'A </script><script>alert(1)</script>', text: 'x'.repeat(5000) + String.fromCharCode(0x2028, 0x2029) + ' <!-- end', headings: ['One', 'Two'] },
+    { out: 'b.html', title: 'B', text: 'y'.repeat(5000), headings: [] },
+    { out: 'c.html', title: 'C', text: 'z'.repeat(5000), headings: [] },
+  ];
+  const parts = searchLib.buildIndex(pages, 6000);
+  assert.equal(parts.length, 3);
+  assert.deepEqual(parts.map((p) => p.path), ['assets/search-index-0.js', 'assets/search-index-1.js', 'assets/search-index-2.js']);
+  for (const p of parts) {
+    assert.doesNotMatch(p.data, /<\/script|<script|<!--/i);
+    assert.equal(new RegExp('\\u2028|\\u2029').test(p.data), false);
+  }
+  // each part runs and hands over its pages
+  const got = [];
+  const sandbox = { window: { __rtSearch: (i, n, items) => got.push([i, n, items.length]) } };
+  for (const p of parts) new Function('window', p.data)(sandbox.window);
+  assert.deepEqual(got, [[0, 3, 1], [1, 3, 1], [2, 3, 1]]);
+  assert.equal(searchLib.buildIndex([], 1000).length, 1, 'an empty site still has one (empty) part');
+});
+
+test('search index: each page gets a share of the words so a big site stays a searchable size', () => {
+  assert.equal(searchLib.textShare(10), 20000);
+  assert.equal(searchLib.textShare(5000), 5033);
+  assert.ok(searchLib.textShare(1e6) >= 2000);
+  const big = Array.from({ length: 5000 }, (_, i) => ({ out: `p${i}.html`, title: `Page ${i}`, text: 'w'.repeat(20000), headings: [] }));
+  const total = searchLib.buildIndex(big).reduce((n, p) => n + p.data.length, 0);
+  assert.ok(total < 30 * 1024 * 1024, `index is ${total} bytes`);
+});
+
+test('search: a built site finds a word, shows where, links to the page, and runs nothing from the pages', async () => {
+  const root = folder('search-src');
+  fx.put(root, 'README.md', '# Home\n\nWelcome to the garden.\n');
+  fx.put(root, 'plants/roses.md', '---\ntitle: Roses\n---\n# Roses\n\nThe quince blossoms early. <script>alert(1)</script>\n\n## Pruning\n\nCut in spring.\n');
+  fx.put(root, 'plants/Ünïcode page.md', '# Zürich notes\n\nCafé au lait.\n');
+  const res = await build(root);
+  assert.ok(fs.existsSync(path.join(res.out, 'assets', 'search.js')));
+  assert.ok(fs.existsSync(path.join(res.out, 'assets', 'search-index-0.js')));
+  const dom = await JSDOM.fromFile(path.join(res.out, 'plants', 'roses.html'), { runScripts: 'dangerously', resources: 'usable', pretendToBeVisual: true });
+  await new Promise((r) => { if (dom.window.document.readyState === 'complete') r(); else dom.window.addEventListener('load', r); });
+  const doc = dom.window.document;
+  const input = doc.querySelector('#site-search input');
+  assert.ok(input, 'the search box is on the page');
+  const ask = async (q) => {
+    input.value = q;
+    input.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    await new Promise((r) => setTimeout(r, 250));      // the search waits a moment while you type
+    for (let i = 0; i < 100; i++) {
+      await new Promise((r) => setTimeout(r, 40));
+      if (doc.querySelector('.site-search-status').textContent && !/Searching/.test(doc.querySelector('.site-search-status').textContent)) break;
+    }
+    return [...doc.querySelectorAll('.site-search-list li')].map((li) => ({ title: li.querySelector('a').textContent, href: li.querySelector('a').getAttribute('href'), snippet: li.querySelector('.site-search-snippet').textContent }));
+  };
+  let found = await ask('quince');
+  assert.equal(found.length, 1);
+  assert.equal(found[0].title, 'Roses');
+  assert.match(found[0].snippet, /quince blossoms/);
+  assert.match(found[0].href, /\.\.\/plants\/roses\.html$/);
+  assert.equal(doc.querySelector('.site-search-snippet mark').textContent, 'quince');
+  found = await ask('pruning');
+  assert.equal(found[0].title, 'Roses', 'a heading counts');
+  found = await ask('zürich');
+  assert.equal(found.length, 1, 'accented letters are letters');
+  found = await ask('garden quince');
+  assert.equal(found.length, 0, 'every word must be found on the same page');
+  found = await ask('nothing-like-this');
+  assert.equal(found.length, 0);
+  assert.match(doc.querySelector('.site-search-status').textContent, /No pages found/);
+  assert.deepEqual([...doc.scripts].map((x) => x.getAttribute('src')).filter((x) => x && !/search/.test(x)), [], 'the only scripts are the site’s own search');
+  assert.equal([...doc.scripts].filter((x) => x.textContent.trim()).length, 0, 'no script written into a page');
+  dom.window.close();
 });

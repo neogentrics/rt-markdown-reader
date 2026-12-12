@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Publish a folder as a website** (*File → Website from Folder…*, or right-click a folder in the Files panel). It turns a folder of Markdown documents into a small website of plain files: one page per document, a menu to move between them, search, and your theme, ready for any web host. Your folder is never changed; locked documents, and files your `.gitignore` or `.publishignore` name, are left out. Guide: `docs/publish-website.md`.
+
 ### Fixed
 - **Choosing a heading in the Outline while editing now moves both sides.** Before, only the reading side jumped, and you had to scroll the typing side to find the same place. ([#74](https://github.com/neogentrics/rt-markdown-reader/issues/74))
 - **`==highlighted==` words are marked on the typing side too**, not only on the reading side.
