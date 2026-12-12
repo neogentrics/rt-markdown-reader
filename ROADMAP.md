@@ -49,7 +49,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | ✅ Released 2026-11-30 |
 | [v3.15](#v315--writing-patterns) | Writing patterns | ✅ Released 2026-12-07 |
 | [v3.16](#v316--git-built-in) | Git built in | ✅ Released 2026-12-09 ([3.16.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.16.0)) |
-| [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | Planned |
+| [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | 🛠 Built, in review (not released) |
 | [v3.18](#v318--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
