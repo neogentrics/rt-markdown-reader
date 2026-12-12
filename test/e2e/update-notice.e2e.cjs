@@ -41,7 +41,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     ipcMain.handle('update:install', () => { global.__asked.restart++; return true; });
     shell.openExternal = async (url) => { global.__asked.opened.push(url); };
   });
-  const say = (status) => app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows().forEach((w) => w.webContents.send('update:status', s)), status);
+  const say = (status) => app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed()).forEach((w) => w.webContents.send('update:status', s)), status);
   const asked = () => app.evaluate(() => global.__asked);
   const card = (w = win) => w.locator('.rt-update-notice');
   const shown = (w, on) => w.waitForFunction((v) => { const c = document.querySelector('.rt-update-notice'); return !!c && c.hidden === !v; }, on);
