@@ -11,6 +11,7 @@ import { createHighlights } from './highlights.js';
 import { createFind } from './find.js';
 import { compareDocs } from './compare.js';
 import { createPublish } from './publish-ui.js';
+import { createSiteUi } from './site-ui.js';
 import { createPresenter } from './present.js';
 import { createThemeUi } from './theme-ui.js';
 import { createLockUi } from './lock-ui.js';
@@ -83,6 +84,7 @@ let autoUi = null;
 let notionUi = null;
 let serversUi = null;
 let sendUi = null;
+let siteUi = null;
 let themeUi = null;
 let lockUi = null;
 let aiUi = null;
@@ -1007,6 +1009,7 @@ api.onCommand(({ cmd, arg }) => {
     case 'never-write': phrasesUi.open(); break;
     case 'bookmark': toggleBookmark(); break;
     case 'export-pdf': publish.openDesigner(); break;
+    case 'export-site': siteUi.open(typeof arg === 'string' ? arg : ''); break;
     case 'export-docx': publish.exportAs('docx'); break;
     case 'export-html': publish.exportAs('html'); break;
     case 'export-txt': publish.exportAs('txt'); break;
@@ -1481,6 +1484,7 @@ readUi = createReadUi({
   presenter: () => presenter,
 });
 publish = createPublish({ api, activeTab, settings: () => settings, toast, themeCss: () => themeUi.exportCss() });
+siteUi = createSiteUi({ api, toast, render, loadMermaid, currentTheme: () => settings.resolvedTheme || settings.theme || 'light' });
 presenter = createPresenter({ api, activeTab, toast, reading: () => readUi });
 sayUi = createSayUi({ api, activeTab, reading: () => readUi });
 audioUi = createAudioUi({ api, toast, activeTab, settings: () => settings, reading: () => readUi, busyChanged: () => updateNotice?.refresh() });
