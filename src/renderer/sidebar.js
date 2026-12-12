@@ -69,6 +69,7 @@ export function createSidebar(ctx) {
     det.open = depth < 2;                    // the folder and its first level of subfolders start expanded
     const dot = gitDirs.has(node.path.toLowerCase()) ? `<span class="git-dot" title="${esc(ctx.translate ? ctx.translate('Has changes') : 'Has changes')}"><span aria-hidden="true">●</span><span class="vh">${esc(ctx.translate ? ctx.translate('Has changes') : 'Has changes')}</span></span>` : '';
     det.innerHTML = `<summary><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>${esc(node.name)}${dot}</summary>`;
+    det.firstElementChild.addEventListener('contextmenu', (e) => { e.preventDefault(); api.folderContextMenu({ path: node.path }); });
     for (const d of node.dirs) det.appendChild(dirNode(d, depth + 1));
     for (const f of node.files) { const b = fileButton(f.path, f.name); if (f.locked) b.classList.add('locked'); det.appendChild(b); }
     return det;

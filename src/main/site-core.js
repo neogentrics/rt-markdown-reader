@@ -320,6 +320,7 @@ const LAYOUT_CSS = `
 .site-main .markdown-body { max-width: 860px; font-size: 16.5px; }
 .site-meta { font: 13px var(--font-sans); color: var(--muted); margin: 0 0 18px; display: flex; flex-wrap: wrap; gap: 6px 14px; }
 .site-meta a { color: var(--accent); }
+.site-main a { text-decoration: underline; }
 .site-foot { max-width: 1240px; margin: 0 auto; padding: 0 24px 32px; font: 12px var(--font-sans); color: var(--muted); }
 .site-foot a { color: inherit; }
 .markdown-body figure.diagram { margin: 1.2em 0; text-align: center; overflow-x: auto; }
