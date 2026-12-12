@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **A closed output pipe no longer freezes the app.** If the program that started the app went away, the update check (and any other message the app writes) could throw "write EPIPE" and leave a frozen window that would not restart. A closed output is now ignored, the update library gets a logger that cannot throw, and any other unexpected error is saved to `crash.log` in the app's data folder and shown once in plain words while the app keeps running. ([#69](https://github.com/neogentrics/rt-markdown-reader/issues/69))
+
 ## [3.16.0] - 2026-12-09
 
 ### Added
