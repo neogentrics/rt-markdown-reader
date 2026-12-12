@@ -6,6 +6,7 @@
 //    exists and given the download page.
 const { app, net } = require('electron');
 const { compareVersions } = require('./version');
+const { safeLogger } = require('./crash-guard');
 
 const OWNER = 'neogentrics';
 const REPO = 'rt-markdown-reader';
@@ -30,6 +31,7 @@ class Updater {
     if (canSelfUpdate()) {
       try {
         ({ autoUpdater: this.autoUpdater } = require('electron-updater'));
+        this.autoUpdater.logger = safeLogger();       // the library's own logger writes to the console, which may be a closed pipe
         this.autoUpdater.autoDownload = true;
         this.autoUpdater.autoInstallOnAppQuit = true;
         this.autoUpdater.on('update-available', (i) => this.emit({ state: 'downloading', version: i.version }));

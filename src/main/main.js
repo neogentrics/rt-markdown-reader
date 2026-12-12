@@ -36,6 +36,7 @@ const ABOUT_WEBSITE = 'https://recontowers.com/projects/neo-markdown-reader/';
 const i18n = require('./i18n');
 const addons = require('./addons');
 const { Updater, RELEASES_URL } = require('./updater');
+const crashGuard = require('./crash-guard');
 const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
@@ -101,6 +102,9 @@ const sessionById = new Map();
 /** Files requested before the app was ready (macOS Finder). */
 const pendingOpen = [];
 let lastFocusedId = null;
+
+// A closed output pipe, or any other uncaught error, must not freeze the app (see crash-guard.js).
+crashGuard.installCrashGuard({ dir: () => app.getPath('userData'), show: (title, message) => dialog.showErrorBox(title, message) });
 
 // ---------------------------------------------------------------- single instance
 // Double-clicking another .md file while the app runs adds a tab to the open window.
