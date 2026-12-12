@@ -41,11 +41,21 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     ipcMain.handle('update:install', () => { global.__asked.restart++; return true; });
     shell.openExternal = async (url) => { global.__asked.opened.push(url); };
   });
-  const say = (status) => app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows().filter((w) => !w.isDestroyed()).forEach((w) => w.webContents.send('update:status', s)), status);
+  const say = (status) => app.evaluate(({ BrowserWindow }, s) => BrowserWindow.getAllWindows().forEach((w) => { try { if (!w.isDestroyed() && !w.webContents.isDestroyed()) w.webContents.send('update:status', s); } catch { /* a window that is closing has nobody to tell */ } }), status);
   const asked = () => app.evaluate(() => global.__asked);
   const card = (w = win) => w.locator('.rt-update-notice');
   const shown = (w, on) => w.waitForFunction((v) => { const c = document.querySelector('.rt-update-notice'); return !!c && c.hidden === !v; }, on);
   const rect = (w, sel) => w.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; });
+  /** Wait until a box stops moving (a window still settling on a slow computer would otherwise look like a push). */
+  const settled = async (w, sel) => {
+    let prev = JSON.stringify(await rect(w, sel));
+    for (let stable = 0, i = 0; stable < 3 && i < 60; i++) {
+      await w.waitForTimeout(150);
+      const now = JSON.stringify(await rect(w, sel));
+      stable = now === prev ? stable + 1 : 0;
+      prev = now;
+    }
+  };
   const look = (theme, surface) => win.evaluate(async ([t, s]) => { await window.reader.setSettings({ theme: t, surface: s }); }, [theme, surface])
     .then(() => win.waitForFunction(([t, s]) => document.documentElement.dataset.theme === t && document.documentElement.dataset.surface === s, [theme, surface]));
 
@@ -57,6 +67,8 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('ready: a card at the bottom centre with Restart to update and Later, that covers nothing and takes nothing', async () => {
     await win.locator('.page').first().click();                                    // focus is in the page, as it is when reading
+    await settled(win, '.page:not([hidden])');
+    await settled(win, '.toolbar');
     const before = { focus: await win.evaluate(() => document.activeElement?.tagName + '#' + document.activeElement?.id), page: await rect(win, '.page:not([hidden])'), tool: await rect(win, '.toolbar') };
     await say({ state: 'ready', version: '9.9.9' });
     await shown(win, true);

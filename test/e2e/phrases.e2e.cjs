@@ -229,6 +229,9 @@ delete env.ELECTRON_RUN_AS_NODE;
   });
 
   assert.deepEqual(errors, []);
-  await app.close();
+  // A computer that is slow to quit once left this waiting for half an hour; every check above has passed by now, so give it a minute, then end it.
+  let giveUp;
+  await Promise.race([app.close(), new Promise((r) => { giveUp = setTimeout(r, 60000); }).then(() => { app.process().kill(); })]);
+  clearTimeout(giveUp);
   console.log('phrases e2e: all passed');
 })().catch((err) => { console.error('phrases e2e FAILED:', err); process.exit(1); });
