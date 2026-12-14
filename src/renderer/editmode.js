@@ -5,6 +5,7 @@ import { TEMPLATES } from './templates.js';
 import { parseTable, formatTable, blankTable } from './tables.js';
 import { swapSentPictures, pictureBytes } from './sent-pictures.js';
 import { createTableUi } from './table-ui.js';
+import { blocksOf, lastIndex, referenceY, toReading, toTyping, markCursorBlock } from './scroll-sync.js';
 
 /**
  * @param {object} ctx  hooks into the tab system in app.js
@@ -45,26 +46,84 @@ export function createEditMode(ctx) {
     return kitLoading;
   }
 
+  // ---------------------------------------------------------------- the two sides in step
+  let lead = 'editor';                              // the side last touched: its scrolling moves the other one
+  const live = (tab) => !!tab?.editing && !!tab.editor && tab === ctx.activeTab();
+  const held = (tab) => performance.now() < (tab.holdSync || 0);
+
+  /** Bring the reading side into line with the typing side. */
+  function fromEditor(tab, { ends = false } = {}) {
+    if (!live(tab) || !ctx.scrollTogether()) return;
+    const { view } = tab.editor;
+    const box = view.scrollDOM;
+    if (ends && box.scrollTop <= 1) ctx.desk.scrollTop = 0;
+    else if (ends && box.scrollTop >= box.scrollHeight - box.clientHeight - 1) ctx.desk.scrollTop = ctx.desk.scrollHeight;
+    else toReading(view, tab.el, ctx.desk, referenceY(view, tab.el, ctx.desk));
+  }
+
+  /** And the other way, when it is the reading side that is being scrolled. */
+  function fromReading(tab) {
+    if (!live(tab) || !ctx.scrollTogether() || lead !== 'reading' || held(tab)) return;
+    const { view } = tab.editor;
+    const desk = ctx.desk.getBoundingClientRect();
+    if (ctx.desk.scrollTop <= 1) view.scrollDOM.scrollTop = 0;
+    else toTyping(view, tab.el, ctx.desk, desk.top + desk.height * 0.25);
+  }
+
+  function onEditorScroll(tab) {
+    if (lead === 'editor' && !held(tab)) fromEditor(tab, { ends: true });
+  }
+
+  let cursorFrame = 0;
+  function onCursor(tab) {
+    cancelAnimationFrame(cursorFrame);
+    cursorFrame = requestAnimationFrame(() => {
+      if (!live(tab)) return;
+      markCursorBlock(tab.editor.view, tab.el);
+      if (!held(tab)) fromEditor(tab);
+    });
+  }
+
+  let readingFrame = 0;
+  ctx.desk.addEventListener('scroll', () => {
+    if (readingFrame) return;
+    readingFrame = requestAnimationFrame(() => { readingFrame = 0; fromReading(ctx.activeTab()); });
+  }, { passive: true });
+  for (const type of ['wheel', 'pointerdown', 'keydown', 'touchstart']) {
+    ctx.desk.addEventListener(type, () => { lead = 'reading'; }, { passive: true, capture: true });
+    els.editors.addEventListener(type, () => { lead = 'editor'; }, { passive: true, capture: true });
+  }
+
   // ---------------------------------------------------------------- live preview
   function schedulePreview(tab) {
     clearTimeout(tab.previewTimer);
     tab.previewTimer = setTimeout(async () => {
+      const at = ctx.desk.scrollTop;
       await ctx.renderInto(tab, { ...tab.doc, content: tab.editor.getText() }, { preview: true });
-      if (tab === ctx.activeTab()) { ctx.showActiveDoc(); syncPreviewTo(tab, tab.topLine || 0); }
+      if (tab !== ctx.activeTab()) return;
+      ctx.showActiveDoc();
+      markCursorBlock(tab.editor?.view, tab.el);
+      if (ctx.scrollTogether()) { lead = 'editor'; fromEditor(tab); } else ctx.desk.scrollTop = at;
     }, 220);
   }
 
-  /** Scroll the preview so the block the editor shows at its top is at the top of the preview. */
-  function syncPreviewTo(tab, line) {
-    tab.topLine = line;
-    if (tab !== ctx.activeTab()) return;
-    let best = null;
-    for (const el of tab.el.querySelectorAll('[data-line]')) {
-      if (Number(el.dataset.line) <= line) best = el; else break;
-    }
-    if (!best) { ctx.desk.scrollTop = 0; return; }
-    const top = best.getBoundingClientRect().top - ctx.desk.getBoundingClientRect().top + ctx.desk.scrollTop - 16;
-    ctx.desk.scrollTop = Math.max(0, top);
+  /**
+   * The reading side was sent to a target (a heading in the Outline, or a link): bring the typing side there too, then
+   * set the two level with each other.
+   */
+  function follow(tab, target) {
+    if (!tab?.editing || !tab.editor) return;
+    const block = target.closest('[data-line]');
+    if (!block) return;
+    goToLine(tab, Number(block.dataset.line), block === target ? '' : target.textContent.trim().slice(0, 30));
+  }
+
+  /** Put a source line at the top of the typing side, the cursor on it, and the reading side level with it. */
+  function goToLine(tab, line, heading = '') {
+    tab.holdSync = performance.now() + 600;
+    lead = 'editor';
+    tab.editor.scrollToLine(line, heading);
+    requestAnimationFrame(() => requestAnimationFrame(() => { fromEditor(tab); if (live(tab)) markCursorBlock(tab.editor.view, tab.el); }));
   }
 
   // ---------------------------------------------------------------- entering / leaving edit mode
@@ -82,6 +141,13 @@ export function createEditMode(ctx) {
         return;
       }
       if (res.scope === 'file' || res.scope === 'folder') ctx.toast(`Editing allowed — remembered for this ${res.scope}`);
+    }
+    // Where the reader had got to, so the typing side can open at the same place.
+    let readingAt = null;
+    if (ctx.desk.scrollTop > 40 && tab === ctx.activeTab()) {
+      const blocks = blocksOf(tab.el);
+      const top = ctx.desk.getBoundingClientRect().top + 60;
+      readingAt = blocks[lastIndex(blocks.length, (i) => blocks[i].node.getBoundingClientRect().top <= top)]?.line ?? null;
     }
     let kit;
     try { kit = await loadKit(); } catch (err) { ctx.toast(err.message); return; }
@@ -101,7 +167,8 @@ export function createEditMode(ctx) {
         schedulePreview(tab);
         ctx.onTyping?.(tab);
       },
-      onTopLine: (line) => syncPreviewTo(tab, line),
+      onScroll: () => onEditorScroll(tab),
+      onCursor: () => onCursor(tab),
       onImages: (files, pos) => addImages(tab, files, pos),
       onPasted: (kind) => ctx.toast(kind === 'table' ? 'Pasted as a table' : 'Pasted as Markdown — Ctrl+Shift+V pastes plain text'),
       linkTargets: () => ctx.linkTargets(tab),
@@ -109,6 +176,7 @@ export function createEditMode(ctx) {
     });
     show(tab);
     tab.editor.focus();
+    if (readingAt != null && ctx.scrollTogether()) goToLine(tab, readingAt);
   }
 
   /** Leave edit mode ("Done"). Asks about unsaved changes first. Resolves to false if cancelled. */
@@ -126,6 +194,7 @@ export function createEditMode(ctx) {
     tab.host = null;
     tab.editing = false;
     tab.dirty = false;
+    markCursorBlock(null, tab.el);
     ctx.updateTabButton(tab);
     if (force) return true;                    // the tab is closing anyway
     await ctx.renderInto(tab, tab.doc);        // show the saved version (drops edits that were discarded)
@@ -381,7 +450,7 @@ export function createEditMode(ctx) {
   $('grants-backups').onclick = () => api.openBackups();
 
   return {
-    enter, exit, toggle, save, saveAs, newDocument, onDiskChange, show, refresh, showGrants, editTable,
+    enter, exit, follow, realign: () => fromEditor(ctx.activeTab()), toggle, save, saveAs, newDocument, onDiskChange, show, refresh, showGrants, editTable,
     /** Pictures dropped on the window while editing go into the active document. */
     dropImages: (files) => addImages(ctx.activeTab(), files),
     /** Does this tab hold work that would be lost if it closed now? */

@@ -18,6 +18,7 @@ const DEFAULTS = Object.freeze({
   fontScale: 1,           // 0.7 – 1.8
   pageWidth: 'normal',    // narrow | normal | wide | full
   showToc: true,
+  scrollTogether: true,   // Edit view: the typing side and the reading side scroll level with each other (3.16.2)
   showMenuBar: true,      // Windows/Linux: always-visible menu bar (false = press Alt)
   restoreSession: true,   // reopen last windows/tabs on launch
   gitMarks: true,         // mark changed files in a folder that is a Git repository (3.16)
@@ -171,7 +172,7 @@ function sanitize(input) {
   if (['solid', 'metallic', 'glass', 'crystal'].includes(input.surface)) s.surface = input.surface;
   s.toolbar = cleanToolbar(input.toolbar);
   if (WIDTHS.includes(input.pageWidth)) s.pageWidth = input.pageWidth;
-  for (const k of ['showToc', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks']) if (typeof input[k] === 'boolean') s[k] = input[k];
+  for (const k of ['showToc', 'scrollTogether', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks']) if (typeof input[k] === 'boolean') s[k] = input[k];
   const scale = Number(input.fontScale);
   if (Number.isFinite(scale)) s.fontScale = Math.min(1.8, Math.max(0.7, Math.round(scale * 100) / 100));
   if (Array.isArray(input.recent)) s.recent = input.recent.filter(isPath).slice(0, MAX_RECENT);

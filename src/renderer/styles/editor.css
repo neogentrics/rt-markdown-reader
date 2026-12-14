@@ -23,7 +23,7 @@
   border-right: 1px solid var(--chrome-border); background: var(--page);
 }
 body.editing .desk { flex: 1 1 50%; padding: 24px 20px 80px; }
-body.editing .page { padding: 48px 52px 64px; }
+body.editing .page { padding: 48px clamp(14px, 7%, 52px) 64px; }   /* side margins give way first in a narrow pane */
 .editors { flex: 1; min-height: 0; position: relative; }
 .editors > .editor-host { position: absolute; inset: 0; }
 .editors > .editor-host[hidden] { display: none; }
@@ -65,3 +65,9 @@ body.editing .page { padding: 48px 52px 64px; }
   body.editing .desk { padding: 0; }
   body.editing .page { padding: 0; }
 }
+
+/* ==highlighted== words on the typing side. Part see-through, so a selection behind them still shows. */
+.cm-highlight { background: color-mix(in srgb, var(--mark) 80%, transparent); border-radius: 2px; }
+
+/* The block of the reading side that the cursor is in: a light tint and a line at its side. Nothing moves. */
+body.editing .markdown-body .cursor-block { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: -10px 0 0 -7px var(--accent), 0 0 0 4px color-mix(in srgb, var(--accent) 8%, transparent); }
