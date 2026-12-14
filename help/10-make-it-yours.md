@@ -11,7 +11,7 @@ All of this is in [Preferences](#do=preferences).
   right-clicking the buttons). Hide buttons on the right, move them up and down, make them small, or show a name beside each
   icon. Anything you hide stays in the menus and in `Ctrl+K` (type `>` and its name). Save always shows when there's
   something to save. When the window is too narrow, the buttons that don't fit move into **More** (»). The tutorial shows a
-  hidden button while it needs it. **Reset Toolbar** puts everything back.
+  hidden button while it needs it. **Reset Toolbar** puts everything back. The **Recon Towers Apps** button always stays, at the far right.
 - **Add-ons:** under Appearance. They add code-block types, export formats and themes.
 - **Keyboard shortcuts:** under Shortcuts, where you can change any of them.
 - **Menu bar:** under General, choose whether it always shows.

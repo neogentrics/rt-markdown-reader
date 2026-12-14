@@ -14,7 +14,7 @@ test('toolbar: the saved settings are made safe, whatever the file says', () => 
   assert.deepEqual(sanitize({}).toolbar, DEFAULT_TOOLBAR);
   assert.deepEqual(sanitize({ toolbar: 'small' }).toolbar, DEFAULT_TOOLBAR);
   assert.deepEqual(cleanToolbar({ order: ['print', 'print', 'apps', 'edit', 'nonsense', 'find'], hidden: ['apps', 'edit', 'save', 7], small: 'yes', labels: true, extra: 1 }),
-    { order: ['print', 'find'], hidden: ['apps', 'edit'], small: false, labels: true }, 'Edit and the apps button keep their places but can be hidden; Save can’t be hidden');
+    { order: ['print', 'find'], hidden: ['edit'], small: false, labels: true }, 'Edit can be hidden; Save and the apps button can’t');
 });
 
 test('toolbar: your order is kept, and a button you’ve never placed arrives where it would by default', () => {

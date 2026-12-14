@@ -12,7 +12,7 @@ For colour blindness, turn on **Colour-safe colours** in [Preferences → Appear
 - **Go to a file or heading:** `Ctrl+K`.
 - **Find:** `Ctrl+F`, type what you're looking for, then press `Enter`. `Enter` goes to the next match and `Shift+Enter` to the one before. `Esc` closes it.
 - **Tabs:** every file opens in a tab. Right-click a tab for more choices.
-- **Split view:** `Ctrl+\` shows two documents side by side.
+- **Split view:** `Ctrl+\` shows two documents side by side. Its toolbar button appears once two documents are open.
 
 ## Highlights and notes
 

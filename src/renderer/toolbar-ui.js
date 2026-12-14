@@ -184,6 +184,7 @@ export function createToolbarUi({ api, settings, openPreferences }) {
       box.type = 'checkbox';
       box.checked = !current.hidden.includes(tool.id);
       box.dataset.key = `${tool.id}:show`;
+      box.disabled = !!tool.kept;                       // the apps button is always there
       box.onchange = () => save({ hidden: box.checked ? current.hidden.filter((h) => h !== tool.id) : [...current.hidden, tool.id] });
       const name = document.createElement('span');
       name.textContent = tool.name;

@@ -12,6 +12,8 @@ const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-toolbar-'));
 const doc = path.join(tmp, 'story.md');
 fs.writeFileSync(doc, '# The lighthouse\n\nThe lamp still turned every night.\n');
+const other = path.join(tmp, 'keeper.md');
+fs.writeFileSync(other, '# The keeper\n\nSomeone had to trim the wick.\n');
 
 let passed = 0;
 const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${name}`); };
@@ -40,6 +42,23 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
   const allInside = () => win.evaluate(() => [...document.querySelectorAll('.tb-right .tb-btn')].filter((b) => b.getClientRects().length).every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }));
   const box = (id) => `#toolbar-list li[data-tool="${id}"] input`;
   const shut = async () => { await win.click('#toolbar-done'); await win.waitForSelector('#toolbar-dlg', { state: 'hidden' }); await settle(); };
+
+  await step('Split view shows only with two documents open', async () => {
+    const open = async () => { await app.evaluate(({ app: a }, f) => a.emit('second-instance', {}, ['x', f], '/'), other); await win.waitForSelector('#btn-split:not([hidden])'); };
+    await settle();
+    assert.ok(!(await seen()).includes('btn-split'), 'one document: no Split view button');
+    await open();
+    await menu('close-tab');
+    await win.waitForSelector('#btn-split', { state: 'hidden' });
+    await open();                                             // the rest of this test has both, the fullest bar
+  });
+
+  await step('the apps button can’t be taken off', async () => {
+    await menu('customize-toolbar');
+    assert.equal(await win.isDisabled(box('apps')), true);
+    assert.equal(await win.isChecked(box('apps')), true);
+    await shut();
+  });
 
   await step('Read Aloud is on the toolbar, in its default place, and reads', async () => {
     await settle();

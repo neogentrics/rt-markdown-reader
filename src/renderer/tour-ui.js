@@ -19,7 +19,7 @@ const STEPS = [
   { title: 'Back to reading', target: '#btn-edit', done: (t) => !t?.editing, text: 'Click this button again to go back to reading.' },
   { title: 'Go anywhere', target: '#btn-quick', text: 'This button, or Ctrl+K (Cmd+K on a Mac), jumps to any file or heading. Type > there to run any menu command by name.' },
   { title: 'Folders', text: 'File → Open Folder shows a whole folder in the Files panel, where you can search every document and use links, tags and tasks between them.' },
-  { title: 'Side by side', target: '#btn-split', text: 'Split view shows two documents at once. To compare versions of one document, use Edit → Compare and History.' },
+  { title: 'Side by side', target: '#btn-split', text: 'With two documents open, a Split view button shows them side by side. To compare versions of one document, use Edit → Compare and History.' },
   { title: 'Listen', text: 'View → Read Aloud reads the document to you. Choose the voice and speed in Preferences → Reading Aloud, where natural voices that work offline are a free download.' },
   { title: 'Export and share', target: '#btn-pdf', text: 'This button makes a PDF, a Word document or a web page, with choices for paper, cover and contents.' },
   { title: 'Your settings', target: '#btn-prefs', text: 'Every setting is here in Preferences: themes, voices, AI, sync and more. Press Ctrl+, (Cmd+, on a Mac) to open it from anywhere.' },

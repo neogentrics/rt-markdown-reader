@@ -49,7 +49,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.14](#v314--your-apps-at-a-glance) | Your apps at a glance | ✅ Released 2026-11-30 |
 | [v3.15](#v315--writing-patterns) | Writing patterns | ✅ Released 2026-12-07 |
 | [v3.16](#v316--git-built-in) | Git built in | ✅ Released 2026-12-09 ([3.16.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.16.0)) |
-| [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | 🛠 Built, in review (not released) |
+| [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | ✅ Released 2026-12-14 |
 | [v3.18](#v318--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
@@ -407,6 +407,8 @@ Raised by the owner on 2026-11-30: the Writing studio is split into smaller rele
 | Feature | Size | Details |
 |---|:-:|---|
 | Publish a folder as a website | M | Turns a folder of Markdown documents into a small website you can upload: one page per document, a menu to move between them, search, and your theme. It is plain files, ready for GitHub Pages or any web host, with nothing to run on a server. Good for a notes wiki, documentation, or a story's lore pages. |
+
+Also in 3.17: a gear for Settings, the Recon Towers apps button fixed at the far right in its own colour, and the Split view button only when two documents are open.
 
 ## v3.18 — Add-on gallery
 
