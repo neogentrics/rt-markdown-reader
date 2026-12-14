@@ -171,7 +171,7 @@ function renderInto(tab, doc, { preview = false } = {}) {
     return Promise.resolve();
   }
   tab.el.classList.remove('locked-page');
-  const result = render(doc.content, { baseUrl: doc.baseUrl, wiki: wikiResolver(doc), citeFor: citeUi?.forDoc(doc), pictures: doc.pictures });
+  const result = render(doc.content, { baseUrl: doc.baseUrl, wiki: wikiResolver(doc), citeFor: citeUi?.forDoc(doc), pictures: doc.pictures, lineMarks: true });
   if (!preview) tab.doc = doc;
   tab.result = result;
   tab.el.innerHTML = result.html;
@@ -1178,7 +1178,9 @@ const importedNote = (res) => `Imported from Word${res.images ? ` with ${res.ima
 
 // ================================================================ settings, updates, misc
 function applySettings(s) {
+  const linedUpNow = s.scrollTogether && settings && settings.scrollTogether === false;
   settings = s;
+  if (linedUpNow) editMode?.realign();
   if (gitMarksOn !== (s.gitMarks !== false)) { gitMarksOn = s.gitMarks !== false; gitUi?.refresh(gitFolder); }
   citeUi?.settingsChanged(s);
   uiText.setLanguage(s.lang || 'en');
@@ -1267,6 +1269,7 @@ editMode = createEditMode({
   beforeEdit: () => split?.close(),
   onShow: () => writingUi?.schedule(),         // entering edit mode doesn't redraw the page
   onTyping: (tab) => writingUi?.typing(tab),
+  scrollTogether: () => settings?.scrollTogether !== false,
   citeTargets: () => citeUi.targets(),
   linkTargets: (tab) => ({ files: sidebar?.allFiles() || [], style: settings.wikiLinks === 'markdown' ? 'markdown' : 'wiki', from: tab.doc.path || '' }),
 });

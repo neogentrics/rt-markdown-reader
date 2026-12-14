@@ -251,11 +251,11 @@ function citeCompletions(citeTargets) {
 /**
  * Create an editor in `parent`.
  * @param {HTMLElement} parent
- * @param {{ doc: string, onChange: (text: string) => void, onTopLine: (line: number) => void,
+ * @param {{ doc: string, onChange: (text: string) => void, onScroll: () => void, onCursor: () => void,
  *           onImages?: (files: File[], pos: number) => void, onPasted?: (kind: string) => void,
  *           linkTargets?: () => { files: { path: string, rel: string, name: string }[], style: 'wiki'|'markdown', from: string } }} opts
  */
-function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTargets, citeTargets }) {
+function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted, linkTargets, citeTargets }) {
   let plainNext = 0;                 // Ctrl+Shift+V: paste as plain text
   const view = new EditorView({
     parent,
@@ -292,7 +292,7 @@ function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTarg
           ...searchKeymap,
           indentWithTab,
         ]),
-        EditorView.updateListener.of((u) => { if (u.docChanged) onChange?.(u.state.doc.toString()); }),
+        EditorView.updateListener.of((u) => { if (u.docChanged) onChange?.(u.state.doc.toString()); if (u.selectionSet || u.docChanged) onCursor?.(); }),
         EditorView.domEventHandlers({
           keydown(e) { if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'v') plainNext = Date.now(); return false; },
           paste(e, view) {
@@ -330,11 +330,7 @@ function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTarg
   let raf = 0;
   view.scrollDOM.addEventListener('scroll', () => {
     if (raf) return;
-    raf = requestAnimationFrame(() => {
-      raf = 0;
-      const block = view.lineBlockAtHeight(view.scrollDOM.scrollTop - view.documentTop + view.scrollDOM.getBoundingClientRect().top);
-      onTopLine?.(view.state.doc.lineAt(block.from).number - 1);
-    });
+    raf = requestAnimationFrame(() => { raf = 0; onScroll?.(); });
   }, { passive: true });
 
   return {

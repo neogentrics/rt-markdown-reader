@@ -1,5 +1,6 @@
 // Edit mode on a long document (issue #74): choosing a heading in the Outline moves both the typing side and the reading side
-// to it, and ==highlighted== words are marked on the typing side too. All the text is made up.
+// to it, the same paragraph sits at the same height on both sides while clicking and scrolling, and ==highlighted== words
+// are marked on the typing side too. All the text is made up.
 const { _electron: electron } = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -10,12 +11,16 @@ require('../helpers/clean-temp.cjs'); // removes the temporary folders this test
 const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-follow-'));
 const book = path.join(tmp, 'book.md');
-const filler = (n) => Array.from({ length: n }, (_, i) => `Paragraph ${i + 1}. The lamp-keeper climbed the stairs, one at a time, and the sea went on as it always had, whether or not anyone was listening to it that night.`).join('\n\n');
+const filler = (c, n) => Array.from({ length: n }, (_, i) => `Paragraph ${i + 1} of chapter ${c}. The lamp-keeper climbed the stairs, one at a time, and the sea went on as it always had, whether or not anyone was listening to it that night.`).join('\n\n');
 const chapters = ['One', 'Two', 'Three', 'Four', 'Five', 'Six'];
+const extras = {
+  Two: ['- the first thing', '- the second thing', '- the third thing', '', '```js', 'const lamp = 1;', 'const sea = 2;', '```', '', '| a | b |', '|---|---|', '| 1 | 2 |', ''],
+  Four: ['==The part to rewrite, on one line.== And words that are not marked.', '', '==A mark that runs', 'over two lines.==', '', 'A `==not a mark==` in code.', ''],
+};
 fs.writeFileSync(book, [
   '---', 'title: A long book', '---', '',
   '# A long book', '',
-  ...chapters.flatMap((c) => [`## Chapter ${c}`, '', ...(c === 'Four' ? ['==The part to rewrite, on one line.== And words that are not marked.', '', '==A mark that runs', 'over two lines.==', '', 'A `==not a mark==` in code.', ''] : []), filler(14), '']),
+  ...chapters.flatMap((c) => [`## Chapter ${c}`, '', ...(c === 'Four' ? extras.Four : []), filler(c, 14), '', ...(c === 'Two' ? extras.Two : [])]),
   '> ## A heading inside a quote', '', 'End.', '',
 ].join('\n'));
 
@@ -39,55 +44,124 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   await win.waitForSelector('.cm-editor', { timeout: 10000 });
   await win.waitForSelector('.page:not([hidden]) #chapter-six');
 
-  /** The text of the line at the top of the typing side, and how far the named heading is from the top of the reading side. */
-  const look = (id) => win.evaluate((headingId) => {
+  /** What the typing side shows, and how far apart on screen the named heading is on the two sides. */
+  const look = (id, source) => win.evaluate(([headingId, line]) => {
     const scroller = document.querySelector('.cm-scroller');
     const view = window.__editorKit.findView(document.querySelector('.cm-editor'));
-    const block = view.lineBlockAtHeight(scroller.scrollTop - view.documentTop + scroller.getBoundingClientRect().top + 4);
-    const desk = document.getElementById('desk');
+    const box = scroller.getBoundingClientRect();
     const heading = document.querySelector(`.page:not([hidden]) [id="${headingId}"]`);
-    const lines = [...document.querySelectorAll('.cm-line')].filter((l) => l.getBoundingClientRect().bottom > scroller.getBoundingClientRect().top && l.getBoundingClientRect().top < scroller.getBoundingClientRect().bottom).map((l) => l.textContent);
-    return { top: view.state.doc.lineAt(block.from).text, shown: lines, headingFromTop: Math.round(heading.getBoundingClientRect().top - desk.getBoundingClientRect().top), cursor: view.state.doc.lineAt(view.state.selection.main.head).text };
-  }, id);
-  /** Wait until neither side is still moving (a long smooth scroll can take seconds in a test window). */
+    const shown = [...document.querySelectorAll('.cm-line')].filter((l) => l.getBoundingClientRect().bottom > box.top && l.getBoundingClientRect().top < box.bottom).map((l) => l.textContent);
+    const from = view.state.doc.toString().indexOf(line);
+    const typing = view.coordsAtPos(from)?.top ?? view.documentTop + view.lineBlockAt(from).top;
+    return { shown, apart: Math.round(heading.getBoundingClientRect().top - typing), cursor: view.state.doc.lineAt(view.state.selection.main.head).text };
+  }, [id, source]);
+  /** Wait until neither side is still moving. */
   const settled = async () => {
     let prev = '';
     for (let same = 0, i = 0; same < 4 && i < 80; i++) {
       await win.waitForTimeout(200);
-      const now = await win.evaluate(() => `${document.getElementById('desk').scrollTop},${document.querySelector('.cm-scroller').scrollTop}`);
+      const now = await win.evaluate(() => `${document.getElementById('desk').scrollTop},${document.querySelector('.cm-scroller')?.scrollTop}`);
       same = now === prev ? same + 1 : 0;
       prev = now;
     }
   };
   const choose = async (text) => { await win.click(`.toc-item:has-text("${text}")`); await settled(); };
 
-  await step('choosing a chapter in the Outline moves the typing side and the reading side to it', async () => {
-    await choose('Chapter Five');
-    let at = await look('chapter-five');
-    assert.ok(at.shown.includes('## Chapter Five'), `the typing side shows ${JSON.stringify(at.shown.slice(0, 3))}`);
-    assert.equal(at.cursor, '## Chapter Five');
-    assert.ok(at.headingFromTop >= -5 && at.headingFromTop < 80, `the reading side has the heading ${at.headingFromTop}px from its top`);
-    await choose('Chapter Two');
-    at = await look('chapter-two');
-    assert.ok(at.shown.includes('## Chapter Two'), `the typing side shows ${JSON.stringify(at.shown.slice(0, 3))}`);
-    assert.ok(at.headingFromTop >= -5 && at.headingFromTop < 80, `the reading side: ${at.headingFromTop}px`);
+  await step('choosing a chapter in the Outline moves the typing side and the reading side to it, level with each other', async () => {
+    for (const [name, id] of [['Five', 'chapter-five'], ['Two', 'chapter-two'], ['Six', 'chapter-six']]) {
+      await choose(`Chapter ${name}`);
+      const at = await look(id, `## Chapter ${name}`);
+      assert.ok(at.shown.includes(`## Chapter ${name}`), `the typing side shows ${JSON.stringify(at.shown.slice(0, 3))}`);
+      assert.equal(at.cursor, `## Chapter ${name}`);
+      assert.ok(Math.abs(at.apart) <= 30, `Chapter ${name} is ${at.apart}px apart`);
+    }
   });
 
-  await step('the last chapter, with little below it, and a heading inside a quote, are found too', async () => {
-    await choose('Chapter Six');
-    let at = await look('chapter-six');
-    assert.ok(at.shown.includes('## Chapter Six'));
-    assert.ok(at.headingFromTop >= -5 && at.headingFromTop < 80, `the reading side: ${at.headingFromTop}px`);
+  await step('a heading inside a quote is found too', async () => {
     await choose('A heading inside a quote');
-    at = await look('a-heading-inside-a-quote');
+    const at = await look('a-heading-inside-a-quote', '> ## A heading inside a quote');
     assert.ok(at.shown.includes('> ## A heading inside a quote'), `the typing side shows ${JSON.stringify(at.shown.slice(-3))}`);
   });
 
-  await step('the typing side still leads the reading side when you scroll it', async () => {
-    await win.$eval('.cm-scroller', (e) => { e.scrollTop = 0; });
+  /** How far apart, on screen, the start of the line with `text` is on the typing side and its block on the reading side. */
+  const apart = (text) => win.evaluate((wanted) => {
+    const view = window.__editorKit.findView(document.querySelector('.cm-editor'));
+    const line = view.state.doc.lineAt(view.state.doc.toString().indexOf(wanted));
+    const typing = view.coordsAtPos(line.from)?.top ?? view.documentTop + view.lineBlockAt(line.from).top;
+    const node = [...document.querySelectorAll('.page:not([hidden]) [data-line]')].filter((n) => Number(n.dataset.line) === line.number - 1).pop();
+    return { apart: Math.round(node.getBoundingClientRect().top - typing), marked: node.classList.contains('cursor-block'), marks: document.querySelectorAll('.cursor-block').length };
+  }, text);
+  /** The paragraph nearest a third of the way down the typing side. */
+  const middle = () => win.evaluate(() => {
+    const view = window.__editorKit.findView(document.querySelector('.cm-editor'));
+    const box = view.scrollDOM.getBoundingClientRect();
+    let line = view.state.doc.lineAt(view.lineBlockAtHeight(box.top + box.height * 0.3 - view.documentTop).from);
+    while (!line.text.startsWith('Paragraph') && line.number > 1) line = view.state.doc.line(line.number - 1);
+    return line.text.slice(0, 40);
+  });
+  const clickLine = async (text) => { await win.locator('.cm-line', { hasText: text }).first().click(); await settled(); };
+  const wheel = async (side, by) => {
+    const box = await win.locator(side).boundingBox();
+    await win.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await win.mouse.wheel(0, by);
     await settled();
-    const at = await look('a-long-book');
-    assert.ok(at.headingFromTop > -5 && at.headingFromTop < 200, `back at the top: ${at.headingFromTop}px`);
+  };
+
+  await step('clicking a paragraph puts it level on both sides and marks it on the reading side', async () => {
+    await choose('Chapter Two');
+    for (const text of ['Paragraph 3 of chapter Two.', 'Paragraph 5 of chapter Two.', 'Paragraph 2 of chapter Two.']) {
+      await clickLine(text);
+      const got = await apart(text);
+      assert.ok(Math.abs(got.apart) <= 30, `${text} is ${got.apart}px apart`);
+      assert.ok(got.marked && got.marks === 1, 'it is the one marked');
+    }
+  });
+
+  await step('list items, code and tables are matched too', async () => {
+    await choose('Chapter Three');
+    await wheel('.cm-scroller', -500);
+    for (const [click, text] of [['the second thing', '- the second thing'], ['const lamp', '```js'], ['| a | b |', '| a | b |']]) {
+      await clickLine(click);
+      const got = await apart(text);
+      assert.ok(Math.abs(got.apart) <= 60, `${text} is ${got.apart}px apart`);
+      assert.ok(got.marked, `${text} is marked`);
+    }
+  });
+
+  await step('scrolling the typing side keeps the paragraphs level', async () => {
+    await choose('Chapter Three');
+    for (const by of [600, 900, -350]) {
+      await wheel('.cm-scroller', by);
+      const text = await middle();
+      const got = await apart(text);
+      assert.ok(Math.abs(got.apart) <= 90, `after scrolling ${by}: ${text} is ${got.apart}px apart`);
+    }
+  });
+
+  await step('scrolling the reading side moves the typing side with it', async () => {
+    const before = await win.$eval('.cm-scroller', (e) => e.scrollTop);
+    await wheel('#desk', 900);
+    assert.ok(await win.$eval('.cm-scroller', (e) => e.scrollTop) > before + 300, 'the typing side moved on');
+    const got = await apart(await middle());
+    assert.ok(Math.abs(got.apart) <= 120, `they are ${got.apart}px apart`);
+  });
+
+  await step('the View menu switch stops the two sides moving each other', async () => {
+    const toggle = () => app.evaluate(({ Menu }) => Menu.getApplicationMenu().getMenuItemById('scroll-together').click());
+    await toggle();
+    await settled();
+    const read = await win.$eval('#desk', (e) => e.scrollTop);
+    await wheel('.cm-scroller', 700);
+    assert.equal(await win.$eval('#desk', (e) => e.scrollTop), read, 'the reading side stayed');
+    const typed = await win.$eval('.cm-scroller', (e) => e.scrollTop);
+    await wheel('#desk', 500);
+    assert.equal(await win.$eval('.cm-scroller', (e) => e.scrollTop), typed, 'the typing side stayed');
+    await toggle();
+    await settled();
+    const text = await middle();
+    await clickLine(text);
+    const got = await apart(text);
+    assert.ok(Math.abs(got.apart) <= 90, `switched on again they are level: ${got.apart}px`);
   });
 
   await step('==highlighted== words are marked on the typing side, over two lines too, and not inside code', async () => {
@@ -101,6 +175,19 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     assert.doesNotMatch(marked, /words that are not marked/);
     const colour = await win.$eval('.cm-highlight', (e) => getComputedStyle(e).backgroundColor);
     assert.notEqual(colour, 'rgba(0, 0, 0, 0)', 'it has a colour behind it');
+  });
+
+  await step('Edit opens the typing side where you were reading', async () => {
+    await win.click('#btn-edit');                                   // Done
+    await win.waitForSelector('.cm-editor', { state: 'detached' });
+    assert.equal((await win.$$('.cursor-block')).length, 0, 'no mark left behind');
+    await win.$eval('.page:not([hidden]) #chapter-four', (h) => h.scrollIntoView());
+    await win.waitForTimeout(600);
+    await win.click('#btn-edit');
+    await win.waitForSelector('.cm-editor');
+    await settled();
+    const at = await look('chapter-four', '## Chapter Four');
+    assert.ok(at.shown.some((l) => l.includes('Chapter Four')), `the typing side shows ${JSON.stringify(at.shown.slice(0, 3))}`);
   });
 
   assert.deepEqual(errors, []);

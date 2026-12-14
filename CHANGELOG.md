@@ -9,6 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Fixed
 - **Choosing a heading in the Outline while editing now moves both sides.** Before, only the reading side jumped, and you had to scroll the typing side to find the same place. ([#74](https://github.com/neogentrics/rt-markdown-reader/issues/74))
 - **`==highlighted==` words are marked on the typing side too**, not only on the reading side.
+- **The typing side and the reading side now line up.** The same paragraph sits at the same height on both, scrolling either side moves the other, and the paragraph your cursor is in is lightly marked on the reading side. Clicking **Edit** opens the typing side where you were reading. **View → Scroll Both Sides Together While Editing** turns the lining-up off.
 
 ## [3.16.1] - 2026-12-12
 
