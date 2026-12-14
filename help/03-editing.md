@@ -9,6 +9,8 @@ Documents open read-only, so nothing changes by accident.
 
 The original is backed up before the first save. Change what you've allowed in [Preferences → Editing](#do=preferences:editing).
 
+While you edit, the **left side is what you type**, with its Markdown marks, and the **right side is how it will look**. The paragraph you're on sits level on both sides and is lightly marked on the right. Scrolling one side moves the other. To scroll them separately, untick **View → Scroll Both Sides Together While Editing**.
+
 ## Going back
 
 - **Version History** (`Ctrl+Shift+Y`) keeps earlier saves, so you can compare and restore them. It's under **Edit → Compare and History**.

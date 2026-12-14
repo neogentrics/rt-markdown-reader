@@ -180,16 +180,28 @@ function buildMarkdownIt(state) {
     .use(directions)
     .use(texmath, { engine: katex, delimiters: ['dollars', 'beg_end'], katexOptions: { throwOnError: false, output: 'htmlAndMathml' } });
 
-  // Tag block elements with their source line so the editor and preview can scroll together.
+  // Tag block elements with their source line so the editor and preview can be lined up. The window asks for list
+  // items, code, tables and the rest too (env.lineMarks); everything else gets paragraphs, headings, lists and quotes.
   md.core.ruler.push('source_lines', (state) => {
     for (const token of state.tokens) {
-      if (token.map && token.nesting === 1 && token.level === 0) token.attrSet('data-line', String(token.map[0]));
+      if (!token.map) continue;
+      if ((token.nesting === 1 && token.level === 0) || (state.env.lineMarks && token.type === 'list_item_open')) token.attrSet('data-line', String(token.map[0]));
     }
   });
 
   // Tables get a wrapper so wide tables scroll instead of breaking the page layout.
   md.renderer.rules.table_open = (tokens, idx) => `<div class="table-wrap"${tokens[idx].attrGet('dir') === 'rtl' ? ' dir="rtl"' : ''}><table>\n`;
   md.renderer.rules.table_close = () => '</table></div>\n';
+  // These write their own tags, so the source line is put on the first one afterwards.
+  for (const name of ['fence', 'code_block', 'hr', 'html_block', 'math_block', 'math_block_eqno', 'table_open']) {
+    const rule = md.renderer.rules[name];
+    md.renderer.rules[name] = (tokens, idx, options, env, self) => {
+      const out = rule ? rule(tokens, idx, options, env, self) : self.renderToken(tokens, idx, options);
+      const token = tokens[idx];
+      if (!env?.lineMarks || !token.map || token.level !== 0) return out;
+      return out.replace(/^(\s*<[a-z][\w-]*)(?![^>]*\sdata-line=)/i, `$1 data-line="${token.map[0]}"`);
+    };
+  }
   return md;
 }
 
@@ -291,11 +303,11 @@ export function createRenderer(window) {
     return box.innerHTML;
   }
 
-  const render = function render(markdown, { baseUrl = '', wiki = null, citeFor = null, pictures = null } = {}) {
+  const render = function render(markdown, { baseUrl = '', wiki = null, citeFor = null, pictures = null, lineMarks = false } = {}) {
     const state = { frontMatterRaw: null };
     const md = buildMarkdownIt(state);
     const src = String(markdown ?? '').replace(/^﻿/, '');
-    const env = { ...(wiki ? { wiki } : {}), ...(citeFor ? { citeFor } : {}) };
+    const env = { ...(wiki ? { wiki } : {}), ...(citeFor ? { citeFor } : {}), ...(lineMarks ? { lineMarks } : {}) };
     const tokens = md.parse(src, env);
     let body = md.renderer.render(tokens, md.options, env);
 
