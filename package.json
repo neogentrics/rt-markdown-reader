@@ -38,7 +38,8 @@
       "samples/**",
       "help/**",
       "package.json",
-      "LICENSE"
+      "LICENSE",
+      "THIRD_PARTY_NOTICES.md"
     ],
     "fileAssociations": [
       {

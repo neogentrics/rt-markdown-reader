@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Changed
+- **Settings is a gear.** The Preferences button shows a gear instead of a sun-like star, so it's no longer mistaken for a brightness or theme button.
+- **The Recon Towers apps button has its own icon and colour**, stays at the far right of the toolbar and can't be removed. If you had hidden it, it comes back. High Contrast and forced colours keep their own colours.
+- **The Split view button shows only when two documents are open.** `Ctrl+\` and the menu work as before.
+
 ## [3.16.1] - 2026-12-12
 
 ### Fixed
