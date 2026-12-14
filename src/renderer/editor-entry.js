@@ -1,11 +1,12 @@
 // The Markdown editor (CodeMirror 6). Built as its own script (dist/editor.js) and only loaded the
 // first time a document is edited, so reading stays fast.
-import { EditorView, Decoration, keymap, drawSelection, highlightActiveLine, dropCursor, rectangularSelection, placeholder } from '@codemirror/view';
+import { EditorView, Decoration, ViewPlugin, keymap, drawSelection, highlightActiveLine, dropCursor, rectangularSelection, placeholder } from '@codemirror/view';
 import { EditorState, EditorSelection, StateEffect, StateField } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { yamlFrontmatter } from '@codemirror/lang-yaml';
-import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching } from '@codemirror/language';
+import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching, syntaxTree } from '@codemirror/language';
+import { highlightSpans } from './editor-highlight.js';
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
 import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
 import { tags as t } from '@lezer/highlight';
@@ -30,6 +31,38 @@ const highlight = HighlightStyle.define([
   { tag: [t.string, t.special(t.string)], color: 'var(--accent-2)' },
   { tag: [t.number, t.bool, t.null, t.keyword], color: 'var(--accent-2)' },
 ]);
+
+// ---------------------------------------------------------------- ==highlighted== words
+const LOOK = 100;                       // lines looked at beyond what is on screen, to find where a paragraph began
+const inCode = (state, pos) => {
+  for (let node = syntaxTree(state).resolveInner(pos, 1); node; node = node.parent) if (/Code|Frontmatter|Comment/.test(node.name)) return true;
+  return false;
+};
+function highlightDecorations(view) {
+  const { doc } = view.state;
+  const ranges = [];
+  let done = 0;
+  for (const range of view.visibleRanges) {
+    let first = doc.lineAt(range.from).number;
+    let last = doc.lineAt(range.to).number;
+    for (let i = 0; i < LOOK && first > 1 && doc.line(first - 1).text.trim(); i++) first--;
+    for (let i = 0; i < LOOK && last < doc.lines && doc.line(last + 1).text.trim(); i++) last++;
+    const from = Math.max(done, doc.line(first).from);
+    const to = doc.line(last).to;
+    if (to <= from) continue;
+    done = to + 1;
+    for (const [a, b] of highlightSpans(doc.sliceString(from, to))) {
+      if (!inCode(view.state, from + a)) ranges.push(Decoration.mark({ class: 'cm-highlight' }).range(from + a, from + b));
+    }
+  }
+  return Decoration.set(ranges, true);
+}
+const highlightedWords = ViewPlugin.fromClass(class {
+  constructor(view) { this.decorations = highlightDecorations(view); }
+  update(u) {
+    if (u.docChanged || u.viewportChanged || syntaxTree(u.startState) !== syntaxTree(u.state)) this.decorations = highlightDecorations(u.view);
+  }
+}, { decorations: (v) => v.decorations });
 
 const theme = EditorView.theme({
   '&': { height: '100%', fontSize: 'calc(14.5px * var(--font-scale))', background: 'var(--page)', color: 'var(--text)' },
@@ -238,6 +271,7 @@ function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTarg
         highlightActiveLine(),
         highlightSelectionMatches(),
         writingMarks,
+        highlightedWords,
         EditorView.lineWrapping,
         // The --- YAML block at the top (title, author, tags…) is highlighted as YAML, not as a heading.
         yamlFrontmatter({ content: markdown({ base: markdownLanguage }) }),
@@ -341,6 +375,17 @@ function create(parent, { doc, onChange, onTopLine, onImages, onPasted, linkTarg
     },
     /** Bring a place into view without moving the cursor. */
     reveal(from) { view.dispatch({ effects: EditorView.scrollIntoView(Math.min(from, view.state.doc.length), { y: 'center' }) }); },
+    /**
+     * Put a source line (counted from 0) at the top, with the cursor on it, without taking the keyboard. With a heading given,
+     * the line of that heading is looked for from there on (a heading inside a quote or a list starts later than its block).
+     */
+    scrollToLine(line, heading = '') {
+      const { doc: text } = view.state;
+      let n = Math.max(1, Math.min(line + 1, text.lines));
+      if (heading) for (let i = n; i <= Math.min(text.lines, n + 500); i++) { const t = text.line(i).text; if (t.includes('#') && t.includes(heading)) { n = i; break; } }
+      const at = text.line(n).from;
+      view.dispatch({ selection: { anchor: at }, effects: EditorView.scrollIntoView(at, { y: 'start', yMargin: 4 }) });
+    },
     select(from, to) {
       view.dispatch({ selection: EditorSelection.range(from, to), effects: EditorView.scrollIntoView(from, { y: 'center' }) });
       view.focus();

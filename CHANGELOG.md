@@ -6,6 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Fixed
+- **Choosing a heading in the Outline while editing now moves both sides.** Before, only the reading side jumped, and you had to scroll the typing side to find the same place. ([#74](https://github.com/neogentrics/rt-markdown-reader/issues/74))
+- **`==highlighted==` words are marked on the typing side too**, not only on the reading side.
+
 ## [3.16.1] - 2026-12-12
 
 ### Fixed

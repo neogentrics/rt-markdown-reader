@@ -634,6 +634,7 @@ function scrollToId(id, tab = activeTab()) {
   if (!target) return;
   readUi?.reveal(target, tab);
   scrollToElement(target, { desk: deskFor(tab) });
+  editMode?.follow(tab, target);
   target.classList.add('flash');
   setTimeout(() => target.classList.remove('flash'), 1200);
 }

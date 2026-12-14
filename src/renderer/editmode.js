@@ -67,6 +67,18 @@ export function createEditMode(ctx) {
     ctx.desk.scrollTop = Math.max(0, top);
   }
 
+  /**
+   * The reading side was sent to target (a heading in the Outline, or a link): bring the typing side there too. For a
+   * moment the typing side’s own scrolling does not move the reading side, which is already on its way to the exact spot.
+   */
+  function follow(tab, target) {
+    if (!tab?.editing || !tab.editor) return;
+    const block = target.closest('[data-line]');
+    if (!block) return;
+    tab.holdSync = performance.now() + 600;
+    tab.editor.scrollToLine(Number(block.dataset.line), block === target ? '' : target.textContent.trim().slice(0, 30));
+  }
+
   // ---------------------------------------------------------------- entering / leaving edit mode
   async function enter(tab) {
     if (!tab || tab.editing) { tab?.editor?.focus(); return; }
@@ -101,7 +113,7 @@ export function createEditMode(ctx) {
         schedulePreview(tab);
         ctx.onTyping?.(tab);
       },
-      onTopLine: (line) => syncPreviewTo(tab, line),
+      onTopLine: (line) => { if (performance.now() < (tab.holdSync || 0)) tab.topLine = line; else syncPreviewTo(tab, line); },
       onImages: (files, pos) => addImages(tab, files, pos),
       onPasted: (kind) => ctx.toast(kind === 'table' ? 'Pasted as a table' : 'Pasted as Markdown — Ctrl+Shift+V pastes plain text'),
       linkTargets: () => ctx.linkTargets(tab),
@@ -381,7 +393,7 @@ export function createEditMode(ctx) {
   $('grants-backups').onclick = () => api.openBackups();
 
   return {
-    enter, exit, toggle, save, saveAs, newDocument, onDiskChange, show, refresh, showGrants, editTable,
+    enter, exit, follow, toggle, save, saveAs, newDocument, onDiskChange, show, refresh, showGrants, editTable,
     /** Pictures dropped on the window while editing go into the active document. */
     dropImages: (files) => addImages(ctx.activeTab(), files),
     /** Does this tab hold work that would be lost if it closed now? */

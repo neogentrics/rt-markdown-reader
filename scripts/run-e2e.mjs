@@ -12,6 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ORDER = [
   "app.e2e.cjs",
   "editing.e2e.cjs",
+  "edit-follow.e2e.cjs",
   "organize.e2e.cjs",
   "publish.e2e.cjs",
   "site.e2e.cjs",

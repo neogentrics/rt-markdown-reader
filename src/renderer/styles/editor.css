@@ -65,3 +65,6 @@ body.editing .page { padding: 48px 52px 64px; }
   body.editing .desk { padding: 0; }
   body.editing .page { padding: 0; }
 }
+
+/* ==highlighted== words on the typing side. Part see-through, so a selection behind them still shows. */
+.cm-highlight { background: color-mix(in srgb, var(--mark) 80%, transparent); border-radius: 2px; }
