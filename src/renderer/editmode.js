@@ -58,7 +58,7 @@ export function createEditMode(ctx) {
     const box = view.scrollDOM;
     if (ends && box.scrollTop <= 1) ctx.desk.scrollTop = 0;
     else if (ends && box.scrollTop >= box.scrollHeight - box.clientHeight - 1) ctx.desk.scrollTop = ctx.desk.scrollHeight;
-    else toReading(view, tab.el, ctx.desk, referenceY(view, ctx.desk));
+    else toReading(view, tab.el, ctx.desk, referenceY(view, tab.el, ctx.desk));
   }
 
   /** And the other way, when it is the reading side that is being scrolled. */

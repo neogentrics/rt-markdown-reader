@@ -34,20 +34,28 @@ const lineStart = (view, line) => view.state.doc.line(Math.min(line + 1, view.st
 const lineTop = (view, line) => view.lineBlockAt(lineStart(view, line)).top;
 const share = (at, from, to) => Math.min(1, Math.max(0, (at - from) / (to - from || 1)));
 
+/** The block the cursor is in, or -1 above the first one. */
+const cursorIndex = (view, blocks) => {
+  const line = view.state.doc.lineAt(view.state.selection.main.head).number - 1;
+  return lastIndex(blocks.length, (i) => blocks[i].line <= line);
+};
+
 /**
- * The height on the screen at which the two sides are made to agree: the cursor's line while it is in view; once it has
- * scrolled away, a place that moves smoothly from that edge to a quarter of the way down.
+ * The height on the screen at which the two sides are made to agree: where the cursor’s paragraph starts, while that is
+ * in view, so the two paragraphs begin level however differently they wrap. Once it has scrolled away, a place that moves
+ * smoothly from that edge to a quarter of the way down.
  */
-export function referenceY(view, desk) {
+export function referenceY(view, el, desk) {
   const a = view.scrollDOM.getBoundingClientRect();
   const b = desk.getBoundingClientRect();
   const top = Math.max(a.top, b.top);
-  const bottom = Math.min(a.bottom, b.bottom);
-  const head = view.state.selection.main.head;
-  const cursor = view.coordsAtPos(head)?.top ?? view.documentTop + view.lineBlockAt(head).top;
-  if (cursor >= top && cursor <= bottom - 16) return cursor;
-  const edge = cursor < top ? top : bottom - 16;
-  const gone = Math.min(1, Math.abs(cursor - edge) / Math.max(1, bottom - top));
+  const bottom = Math.min(a.bottom, b.bottom) - 16;
+  const blocks = blocksOf(el);
+  const i = cursorIndex(view, blocks);
+  const start = view.documentTop + (i < 0 ? 0 : lineTop(view, blocks[i].line));
+  if (start >= top - 1 && start <= bottom) return Math.max(start, top);
+  const edge = start < top ? top : bottom;
+  const gone = Math.min(1, Math.abs(start - edge) / Math.max(1, bottom - top));
   return edge + (top + (bottom - top) * HOME - edge) * gone;
 }
 
@@ -64,14 +72,28 @@ function stretch(view, el, blocks, i) {
   };
 }
 
-/** Scroll the reading side so that what the typing side has at screen height `y` is at `y` there too. */
+/**
+ * Scroll the reading side so that what the typing side has at screen height `y` is at `y` there too. If that would leave
+ * the words at the cursor out of sight on the reading side (a paragraph much taller there), it goes on far enough to show them.
+ */
 export function toReading(view, el, desk, y) {
   const blocks = blocksOf(el);
   if (!blocks.length) return;
-  const at = y - view.documentTop;
-  const line = view.state.doc.lineAt(view.lineBlockAtHeight(at).from).number - 1;
-  const s = stretch(view, el, blocks, lastIndex(blocks.length, (i) => blocks[i].line <= line));
-  desk.scrollTop += s.fromRead + share(at, s.fromEdit, s.toEdit) * (s.toRead - s.fromRead) - y;
+  const match = (i, screenY) => {
+    const s = stretch(view, el, blocks, i);
+    return s.fromRead + share(screenY - view.documentTop, s.fromEdit, s.toEdit) * (s.toRead - s.fromRead);
+  };
+  const line = view.state.doc.lineAt(view.lineBlockAtHeight(y - view.documentTop).from).number - 1;
+  let by = match(lastIndex(blocks.length, (i) => blocks[i].line <= line), y) - y;
+  const typed = view.coordsAtPos(view.state.selection.main.head)?.top;
+  const typing = view.scrollDOM.getBoundingClientRect();
+  if (typed >= typing.top && typed <= typing.bottom) {
+    const page = desk.getBoundingClientRect();
+    const shown = match(cursorIndex(view, blocks), typed) - by;
+    if (shown > page.bottom - 40) by += shown - (page.bottom - 40);
+    else if (shown < page.top) by -= page.top - shown;
+  }
+  desk.scrollTop += by;
 }
 
 /** The other way round: scroll the typing side to match what the reading side has at screen height `y`. */

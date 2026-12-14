@@ -40,6 +40,10 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     dialog.showMessageBoxSync = () => 1;
   });
   await win.waitForSelector('.page:not([hidden]) #a-long-book', { timeout: 20000 });
+  // A set size, so every computer tests the same thing. E2E_SIZE=1500x900 tries another.
+  const size = (process.env.E2E_SIZE || '900x650').split('x').map(Number);
+  await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0].setContentSize(w, h), size);
+  await win.waitForTimeout(400);
   await win.click('#btn-edit');
   await win.waitForSelector('.cm-editor', { timeout: 10000 });
   await win.waitForSelector('.page:not([hidden]) #chapter-six');
