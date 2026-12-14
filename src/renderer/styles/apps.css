@@ -1,10 +1,9 @@
 /* Your apps at a glance (3.14): the toolbar button's dot, and the Apps panel. */
-/* It stands where the icon's fourth square would, so it covers nothing: that square's middle is 70% of the way across
-   and down the icon, whatever the icon's size. */
+/* It stands in the icon's empty top corner, above the lower building, so it covers nothing, whatever the icon's size. */
 .apps-icon { position: relative; display: inline-flex; }
 .apps-dot {
-  position: absolute; left: calc(69.8% - 4.5px); top: calc(69.8% - 4.5px); width: 9px; height: 9px; border-radius: 50%;
-  border: 1.5px solid var(--heading); background: transparent;      /* off: an empty ring */
+  position: absolute; left: calc(85% - 4.5px); top: calc(18% - 4.5px); width: 9px; height: 9px; border-radius: 50%;
+  border: 1.5px solid currentColor; background: transparent;      /* off: an empty ring */
 }
 /* The panel has the words: colour is never the only signal. */
 .apps-dot[data-dot="green"] { background: #37b24d; }
@@ -13,6 +12,16 @@
 :root[data-colors="safe"] .apps-dot[data-dot="green"] { background: #0072b2; }
 :root[data-colors="safe"] .apps-dot[data-dot="amber"] { background: #e69f00; }
 @media (forced-colors: active) { .apps-dot { border-color: ButtonText; } .apps-dot:not([data-dot="off"]) { background: ButtonText; forced-color-adjust: none; } }
+
+/* A colour of its own: the other buttons are across the colour wheel from the theme (recon-theme's buttons.css) and the
+   main ones are the accent, so this one takes a third hue. Same lightness, so it stands off the bar as they do.
+   High Contrast and forced colours keep their own. */
+@media screen and (forced-colors: none) {
+  :root:root[data-theme]:not([data-theme="contrast"]) #btn-apps {
+    --btn-fill: light-dark(oklch(from var(--btn-base, var(--desk)) var(--btn-deep, 0.51) 0.17 calc(h + 260)), oklch(from var(--btn-base, var(--desk)) 0.87 0.11 calc(h + 300)));
+    --btn-ink: light-dark(#ffffff, oklch(from var(--btn-base, var(--desk)) 0.2 0.05 calc(h + 300)));
+  }
+}
 
 .apps-dlg { width: min(640px, calc(100vw - 32px)); }
 .apps-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
@@ -36,7 +45,7 @@
 .tb-right.compact { gap: 1px; }
 .tb-right.compact .tb-btn { height: 28px; min-width: 28px; padding: 0 5px; gap: 4px; }
 .tb-right.compact .tb-btn svg { width: 16px; height: 16px; }
-.tb-right.compact .apps-dot { width: 8px; height: 8px; left: calc(69.8% - 4px); top: calc(69.8% - 4px); }
+.tb-right.compact .apps-dot { width: 8px; height: 8px; left: calc(85% - 4px); top: calc(18% - 4px); }
 .tb-right.named .tb-name { font-size: 12.5px; white-space: nowrap; }
 .tb-right.compact.named .tb-name { font-size: 11.5px; }
 .tb-more { position: relative; }

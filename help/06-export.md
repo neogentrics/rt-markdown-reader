@@ -13,6 +13,14 @@ Click the export button in the toolbar, or open **File → Export**:
 
 **Print** is `Ctrl+P`.
 
+## A folder as a website
+
+**File → Export → Website from Folder…** turns the open folder into a small website: one page for each document, a menu, search, and your theme. It is plain files you can put on any web host. Your folder is never changed. You can also right-click a folder in the Files panel and choose **Publish as a Website…**.
+
+[Make a website from a folder](#do=export-site)
+
+What is left out (locked, hidden and ignored files, drafts), what is cleaned, and how to put it online are in the [guide to publishing a website](https://github.com/neogentrics/rt-markdown-reader/blob/main/docs/publish-website.md).
+
 ## Your own look
 
 [Customize the theme](#do=customize-theme) to set your colours and fonts. Exports use them too.

@@ -327,6 +327,15 @@ const LAYOUT_CSS = `
 .markdown-body figure.diagram svg { max-width: 100%; height: auto; }
 .markdown-body .wikilink-missing { text-decoration: underline dotted; }
 .site-list { max-width: 860px; font-family: var(--font-sans); }
+#site-search { position: relative; flex: 0 1 320px; font: 14px var(--font-sans); }
+.site-search-input { box-sizing: border-box; width: 100%; font: inherit; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--rule-strong); background: var(--page); color: var(--text); }
+.site-search-box { position: absolute; right: 0; top: calc(100% + 6px); width: min(560px, 92vw); max-height: 70vh; overflow: auto; z-index: 20; box-sizing: border-box; padding: 8px 10px; background: var(--page); border: 1px solid var(--rule-strong); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 22%); }
+.site-search-status { margin: 2px 0 6px; font-size: 12.5px; color: var(--muted); }
+.site-search-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.site-search-list a { font-weight: 600; text-decoration: underline; }
+.site-search-snippet { display: block; font-size: 12.5px; color: var(--text); overflow-wrap: anywhere; }
+.site-search-snippet mark { background: var(--selection, rgb(255 213 79 / 55%)); color: inherit; border-radius: 2px; }
+@media print { #site-search { display: none; } }
 @media (max-width: 800px) { .site-layout { display: block; } .site-menu { position: static; max-height: none; border-bottom: 1px solid var(--rule); padding: 12px 18px; } .site-main { padding: 20px 18px 48px; } }
 @media print { .site-menu, .site-header, .site-skip, .site-foot { display: none; } .site-main { padding: 0; } }
 `;

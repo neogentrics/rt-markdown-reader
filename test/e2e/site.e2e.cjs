@@ -124,7 +124,7 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
   await step('a diagram is really drawn in the page, as a clean picture with its words', async () => {
     const page = fs.readFileSync(path.join(out1, 'diagrams.html'), 'utf8');
     assert.match(page, /<svg[\s\S]*<\/svg>/);
-    assert.doesNotMatch(page, /<script|onload=|onclick=|<foreignObject/i);
+    assert.doesNotMatch(page.replace(/<script src="assets\/search\.js" defer><\/script>/, ''), /<script|onload=|onclick=|<foreignObject/i);
     assert.match(page, /graph LR\s+bad diagram here/, 'a diagram that cannot be drawn stays as its code');
   });
 
@@ -150,7 +150,7 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
       return { info, requests, logs };
     }, { file: path.join(out1, 'index.html') });
     assert.notEqual(res.info.bg, 'rgba(0, 0, 0, 0)', 'the stylesheet applied');
-    assert.equal(res.info.scripts, 0, 'no scripts in a page (search comes later)');
+    assert.equal(res.info.scripts, 1, 'the only script is the site’s own search');
     assert.equal(res.info.handlers, 0, 'no event handlers');
     assert.equal(res.info.main, true);
     assert.ok(res.info.menu > 3, 'the menu is there');
@@ -183,6 +183,39 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
       return found;
     }, { files: [path.join(out2, 'index.html'), path.join(out2, 'guide', 'start.html')], axe: axeSource });
     assert.deepEqual(bad, [], `accessibility problems on the published pages: ${bad.join(' | ')}`);
+  });
+
+  await step('search works in a browser opened from disk: it finds a word, links to the page, and nothing is fetched from the web', async () => {
+    const res = await app.evaluate(async ({ BrowserWindow, session }, { file }) => {
+      const ses = session.fromPartition(`searchcheck-${Math.random()}`);
+      const requests = [];
+      ses.webRequest.onBeforeRequest((d, cb) => { requests.push(d.url); cb({ cancel: !d.url.startsWith('file:') }); });
+      const w = new BrowserWindow({ show: false, webPreferences: { session: ses, sandbox: true, contextIsolation: true, nodeIntegration: false } });
+      const logs = [];
+      w.webContents.on('console-message', (...a) => logs.push(typeof a[0]?.message === 'string' ? a[0].message : String(a[2])));
+      await w.loadFile(file);
+      const found = await w.webContents.executeJavaScript(`new Promise((resolve) => {
+        const input = document.querySelector('#site-search input');
+        if (!input) { resolve({ none: true }); return; }
+        input.focus();
+        input.value = 'second heading';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        const t0 = Date.now();
+        const look = () => {
+          const items = [...document.querySelectorAll('.site-search-list li a')];
+          if (items.length || Date.now() - t0 > 5000) resolve({ links: items.map((a) => a.href), titles: items.map((a) => a.textContent), status: document.querySelector('.site-search-status').textContent });
+          else setTimeout(look, 100);
+        };
+        look();
+      })`);
+      w.destroy();
+      return { found, requests, logs };
+    }, { file: path.join(out2, 'index.html') });
+    assert.ok(!res.found.none, 'the search box is there');
+    assert.deepEqual(res.found.titles, ['Getting started']);
+    assert.match(res.found.links[0], /^file:\/\/.*guide\/start\.html$/);
+    assert.deepEqual(res.requests.filter((u) => !u.startsWith('file:') && !u.startsWith('devtools:')), [], 'search asks nobody on the web');
+    assert.deepEqual(res.logs.filter((l) => /Content Security Policy|Refused to/i.test(l)), [], 'the safety rules allow the search script and its index');
   });
 
   await step('Open in Browser, Show Folder and Save Report do what they say, and the report never goes inside the site', async () => {

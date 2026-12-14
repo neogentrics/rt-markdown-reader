@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.17.0] - 2026-12-14
+
+### Added
+- **Publish a folder as a website** (*File → Website from Folder…*, or right-click a folder in the Files panel). It turns a folder of Markdown documents into a small website of plain files: one page per document, a menu to move between them, search, and your theme, ready for any web host. Your folder is never changed; locked documents, and files your `.gitignore` or `.publishignore` name, are left out. Guide: `docs/publish-website.md`.
+
+### Changed
+- **Settings is a gear.** The Preferences button shows a gear instead of a sun-like star, so it's no longer mistaken for a brightness or theme button.
+- **The Recon Towers apps button has its own icon and colour**, stays at the far right of the toolbar and can't be removed. If you had hidden it, it comes back. High Contrast and forced colours keep their own colours.
+- **The Split view button shows only when two documents are open.** `Ctrl+\` and the menu work as before.
+
+## [3.16.2] - 2026-12-13
+
 ### Fixed
 - **Choosing a heading in the Outline while editing now moves both sides.** Before, only the reading side jumped, and you had to scroll the typing side to find the same place. ([#74](https://github.com/neogentrics/rt-markdown-reader/issues/74))
 - **`==highlighted==` words are marked on the typing side too**, not only on the reading side.

@@ -389,6 +389,7 @@ function updateChrome() {
   const has = tabs.length > 0;
   document.body.classList.toggle('has-doc', has);
   $('btn-read').hidden = !has;
+  $('btn-split').hidden = tabs.length < 2;           // two documents to show side by side
   els.welcome.hidden = has;
   editMode?.refresh();
   if (!has) {

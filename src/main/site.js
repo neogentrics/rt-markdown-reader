@@ -10,6 +10,7 @@ const { LIMITS: FOLDER_LIMITS, SKIP_DIRS } = require('./folders');
 const { isInside } = require('./files');
 const { readRules, ignoredBy } = require('./site-ignore');
 const core = require('./site-core');
+const search = require('./site-search');
 
 const LIMITS = Object.freeze({
   ...FOLDER_LIMITS,                         // 5,000 documents, 10 folders deep: the same as the Files panel
@@ -271,6 +272,7 @@ async function buildSite(o) {
     const report = { problems: [], more: 0, removed: 0, external: 0, renamed: plan.renamed.slice(), diagrams: 0, diagramsFailed: 0 };
     const problem = (p) => { if (report.problems.length < 5000) report.problems.push(p); else report.more += 1; };      // a folder full of broken links must not fill memory
     const usedPictures = new Set();
+    const searchDocs = [];             // what the search index holds: each page's title, headings and words
     const refs = new Set();            // places in the site that pages point to; read back at the end
     let needMath = false;
 
@@ -303,6 +305,7 @@ async function buildSite(o) {
       report.diagrams += res.diagrams || 0;
       report.diagramsFailed += res.diagramsFailed || 0;
       if (res.math) needMath = true;
+      searchDocs.push({ out: page.out, title: page.title, text: res.text || '', headings: (res.headings || []).map((h) => h.text) });
       for (const r of res.pictures || []) usedPictures.add(r);
       for (const r of res.refs || []) refs.add(r);
       const html = core.pageHtml({
@@ -310,6 +313,7 @@ async function buildSite(o) {
         page: { out: page.out, title: page.title, description: page.description, date: page.date, tags: page.tags.map((t) => tagOut.get(t.toLowerCase())).filter(Boolean), lang: res.lang, dir: res.dir, h1: !!res.startsWithHeading },
         body: res.html,
         menu: core.menuHtml(tree, page.out, { total }),
+        searchBox: true,
       });
       await write(page.out, html);
       done += 1;
@@ -330,7 +334,7 @@ async function buildSite(o) {
 
     // The pages that are not documents.
     const hasFront = !!plan.front;
-    const base = { site };
+    const base = { site, searchBox: true };
     if (!hasFront) {
       await write('index.html', core.plainPage({ ...base, out: 'index.html', title: site.name, bodyHtml: core.allPagesBody(tree, 'index.html'), menu: core.menuHtml(tree, 'index.html', { total }) }).replace('<h1>', '<h1 class="site-title">'));
     }
@@ -340,6 +344,8 @@ async function buildSite(o) {
       await write(t.out, core.plainPage({ ...base, out: t.out, title: `Tag: ${t.tag}`, bodyHtml: `<ul class="site-list">${list.map((p) => `<li><a href="${core.escapeHtml(core.relHref(t.out, p.out))}">${core.escapeHtml(p.title)}</a></li>`).join('')}</ul>`, menu: core.menuHtml(tree, t.out, { total }) }));
     }
     await write('404.html', NOT_FOUND(site));
+    await write('assets/search.js', search.CLIENT_JS);
+    for (const part of search.buildIndex(searchDocs)) await write(part.path, part.data);
     await write('.nojekyll', '');
     await write('assets/site.css', `${siteCss(css, needMath)}\n${core.LAYOUT_CSS}`);
     if (needMath && fontsDir) {
