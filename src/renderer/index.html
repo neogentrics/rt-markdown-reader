@@ -482,6 +482,49 @@
     </section>
   </dialog>
 
+  <dialog class="shortcuts auto-dlg site-dlg" id="site-dlg" aria-labelledby="site-h">
+    <section id="site-ask">
+      <h3 id="site-h">Publish as a Website</h3>
+      <p class="hint-text">Turns a folder of documents into a website you can put on any web host. Your folder is never changed.</p>
+      <div class="field"><span id="site-folder-l">Folder</span><div class="site-pick"><input id="site-folder" type="text" readonly aria-labelledby="site-folder-l"><button type="button" class="link-btn" id="site-folder-pick">Choose…</button></div></div>
+      <label class="field">Site name<input id="site-name" type="text" autocomplete="off" maxlength="200"></label>
+      <div class="field"><span id="site-theme-l">Look</span><div class="site-pick"><span class="theme-sw" id="site-swatch" aria-hidden="true"></span><select id="site-theme" aria-labelledby="site-theme-l"></select></div></div>
+      <div class="field"><span id="site-out-l">Save the site in</span><div class="site-pick"><input id="site-out" type="text" readonly aria-labelledby="site-out-l"><button type="button" class="link-btn" id="site-out-pick">Choose…</button></div></div>
+      <p class="hint-text">Pick a new or empty folder. Nothing already there is ever changed.</p>
+      <label class="check"><input type="checkbox" id="site-footer"> Add “Made with RT Markdown Reader” at the bottom of each page</label>
+      <label class="check"><input type="checkbox" id="site-zip"> Also make a .zip file of the site</label>
+      <p class="auto-what" id="site-counts" role="status"></p>
+      <p class="hint-text" id="site-left"></p>
+      <details id="site-list-wrap" hidden><summary>Show the list</summary><ul class="auto-rows site-list" id="site-list"></ul></details>
+      <p class="hint-text" id="site-big" hidden>This is over 500 MB. Many web hosts will not take that much.</p>
+      <p class="hint-text site-why" id="site-why" role="status"></p>
+      <div class="auto-actions"><span class="spacer"></span><button type="button" class="link-btn" id="site-cancel">Cancel</button><button type="button" class="big-btn sm" id="site-go" disabled>Make the Website</button></div>
+    </section>
+    <section id="site-busy" hidden>
+      <h3>Making Your Website</h3>
+      <progress id="site-bar" max="1" value="0" aria-label="Progress"></progress>
+      <p class="auto-what" id="site-busy-what" role="status"></p>
+      <div class="auto-actions"><span class="spacer"></span><button type="button" class="link-btn" id="site-stop">Stop</button></div>
+    </section>
+    <section id="site-done" hidden>
+      <h3>Your Website Is Ready</h3>
+      <p class="auto-what" id="site-done-counts"></p>
+      <p class="auto-to" id="site-done-out" translate="no"></p>
+      <p class="hint-text" id="site-zip-note"></p>
+      <p class="hint-text" id="site-done-big"></p>
+      <div class="auto-actions"><button type="button" class="big-btn sm" id="site-open">Open in Browser</button><button type="button" class="link-btn" id="site-show">Show Folder</button><button type="button" class="link-btn" id="site-zip-btn">Make a .zip</button><button type="button" class="link-btn" id="site-report">Save Report…</button></div>
+      <details id="site-look" hidden><summary id="site-look-sum"></summary><ul class="auto-rows site-list" id="site-look-list"></ul></details>
+      <details id="site-gone" hidden><summary id="site-gone-sum"></summary><ul class="auto-rows site-list" id="site-gone-list"></ul></details>
+      <h4>How to put it online</h4>
+      <ol class="notion-steps">
+        <li>Open the folder above. Everything in it is your website.</li>
+        <li>Upload the whole folder to a web host, such as GitHub Pages, Netlify or your own server.</li>
+        <li>Open the address the host gives you and start with the front page.</li>
+      </ol>
+      <div class="auto-actions"><span class="spacer"></span><button type="button" class="link-btn" id="site-close">Close</button></div>
+    </section>
+  </dialog>
+
   <dialog class="shortcuts auto-dlg" id="send-dlg" aria-labelledby="send-blog-h">
     <section id="send-blog-page">
       <h3 id="send-blog-h">Send as a Draft</h3>

@@ -27,6 +27,7 @@ const DEFAULTS = Object.freeze({
   editGrants: { files: [], folders: [] },   // "Always allow editing" choices; "Just this time" is never saved
   bookmarks: [],          // starred files (shown in the Files panel and Quick Open)
   recentFolders: [],      // most-recent-first folders opened with File > Open Folder
+  siteChoices: {},        // last choices when publishing a folder as a website (3.17), by folder; never synced
   exportOptions: null,    // last choices in the PDF designer (see EXPORT_DEFAULTS)
   claudeConnector: false, // the Claude connector (3.4): off until you turn it on
   appLink: false,         // App Link (3.6): off until you turn it on
@@ -122,6 +123,23 @@ function cleanFont(v) {
   return v.replace(/[^\p{L}\p{N} ._-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 }
 
+/** What the "publish a folder as a website" dialog remembers for each folder: its name, theme, place, and two switches. */
+function cleanSiteChoices(input) {
+  const out = {};
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return out;
+  for (const [root, c] of Object.entries(input).slice(0, 50)) {
+    if (!isPath(root) || !c || typeof c !== 'object') continue;
+    out[root] = {
+      name: typeof c.name === 'string' ? c.name.slice(0, 200) : '',
+      theme: typeof c.theme === 'string' && /^[a-z0-9:-]{1,80}$/.test(c.theme) ? c.theme : '',
+      out: isPath(c.out) ? c.out : '',
+      zip: c.zip === true,
+      footer: c.footer !== false,
+    };
+  }
+  return out;
+}
+
 function cleanBrand(b) {
   const out = { ...BRAND_DEFAULTS };
   if (!b || typeof b !== 'object') return out;
@@ -211,6 +229,7 @@ function sanitize(input) {
   if (typeof input.audioInput === 'string') s.audioInput = input.audioInput.slice(0, 200);
   s.ai = cleanAiSettings(input.ai);
   s.exportOptions = cleanExportOptions(input.exportOptions);
+  s.siteChoices = cleanSiteChoices(input.siteChoices);
   s.brand = cleanBrand(input.brand);
   s.shortcuts = cleanShortcuts(input.shortcuts);
   s.windowBounds = cleanBounds(input.windowBounds);

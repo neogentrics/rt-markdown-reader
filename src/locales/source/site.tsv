@@ -1,0 +1,76 @@
+en	es	fr	de
+Publish as a Website…	Publicar como sitio web…	Publier comme site web…	Als Website veröffentlichen…
+Website from Folder…	Sitio web desde una carpeta…	Site web à partir d’un dossier…	Website aus Ordner…
+Publish as a Website	Publicar como sitio web	Publier comme site web	Als Website veröffentlichen
+Turns a folder of documents into a website you can put on any web host. Your folder is never changed.	Convierte una carpeta de documentos en un sitio web que puede subir a cualquier alojamiento. Su carpeta nunca se modifica.	Transforme un dossier de documents en un site web que vous pouvez mettre sur n’importe quel hébergeur. Votre dossier n’est jamais modifié.	Macht aus einem Ordner mit Dokumenten eine Website, die Sie bei jedem Webhoster ablegen können. Ihr Ordner wird nie verändert.
+Choose…	Elegir…	Choisir…	Auswählen…
+Site name	Nombre del sitio	Nom du site	Name der Website
+Save the site in	Guardar el sitio en	Enregistrer le site dans	Website speichern in
+Pick a new or empty folder. Nothing already there is ever changed.	Elija una carpeta nueva o vacía. Nada de lo que ya haya allí se modifica.	Choisissez un dossier neuf ou vide. Rien de ce qui s’y trouve déjà n’est modifié.	Wählen Sie einen neuen oder leeren Ordner. Was schon darin liegt, wird nie verändert.
+Add “Made with RT Markdown Reader” at the bottom of each page	Añadir «Hecho con RT Markdown Reader» al final de cada página	Ajouter « Fait avec RT Markdown Reader » en bas de chaque page	„Erstellt mit RT Markdown Reader“ am Ende jeder Seite einfügen
+Also make a .zip file of the site	Crear también un archivo .zip del sitio	Créer aussi un fichier .zip du site	Zusätzlich eine .zip-Datei der Website erstellen
+Show the list	Mostrar la lista	Afficher la liste	Liste anzeigen
+This is over 500 MB. Many web hosts will not take that much.	Supera los 500 MB. Muchos alojamientos no admiten tanto.	Cela dépasse 500 Mo. Beaucoup d’hébergeurs n’en acceptent pas autant.	Das sind über 500 MB. Viele Webhoster nehmen nicht so viel an.
+This site is over 500 MB. Many web hosts will not take that much.	Este sitio supera los 500 MB. Muchos alojamientos no admiten tanto.	Ce site dépasse 500 Mo. Beaucoup d’hébergeurs n’en acceptent pas autant.	Diese Website ist über 500 MB groß. Viele Webhoster nehmen nicht so viel an.
+Make the Website	Crear el sitio web	Créer le site web	Website erstellen
+Making Your Website	Creando su sitio web	Création de votre site web	Ihre Website wird erstellt
+Your Website Is Ready	Su sitio web está listo	Votre site web est prêt	Ihre Website ist fertig
+Open in Browser	Abrir en el navegador	Ouvrir dans le navigateur	Im Browser öffnen
+Show Folder	Mostrar carpeta	Afficher le dossier	Ordner anzeigen
+Make a .zip	Crear un .zip	Créer un .zip	.zip erstellen
+Save Report…	Guardar informe…	Enregistrer le rapport…	Bericht speichern…
+How to put it online	Cómo publicarlo en internet	Comment le mettre en ligne	So stellen Sie sie online
+Open the folder above. Everything in it is your website.	Abra la carpeta de arriba. Todo lo que contiene es su sitio web.	Ouvrez le dossier ci-dessus. Tout ce qu’il contient est votre site web.	Öffnen Sie den Ordner oben. Alles darin ist Ihre Website.
+Upload the whole folder to a web host, such as GitHub Pages, Netlify or your own server.	Suba la carpeta completa a un alojamiento web, como GitHub Pages, Netlify o su propio servidor.	Envoyez tout le dossier chez un hébergeur, par exemple GitHub Pages, Netlify ou votre propre serveur.	Laden Sie den ganzen Ordner bei einem Webhoster hoch, etwa GitHub Pages, Netlify oder Ihrem eigenen Server.
+Open the address the host gives you and start with the front page.	Abra la dirección que le da el alojamiento y empiece por la página principal.	Ouvrez l’adresse que l’hébergeur vous donne et commencez par la page d’accueil.	Öffnen Sie die Adresse, die der Webhoster Ihnen gibt, und beginnen Sie mit der Startseite.
+Progress	Progreso	Progression	Fortschritt
+Stopped. Nothing was left behind.	Detenido. No quedó nada.	Arrêté. Rien n’a été laissé.	Gestoppt. Es blieb nichts zurück.
+Report saved.	Informe guardado.	Rapport enregistré.	Bericht gespeichert.
+Looking at the folder…	Examinando la carpeta…	Examen du dossier…	Ordner wird angesehen…
+Starting…	Iniciando…	Démarrage…	Wird gestartet…
+Working…	Trabajando…	Travail en cours…	Wird bearbeitet…
+Page {0} of {1}	Página {0} de {1}	Page {0} sur {1}	Seite {0} von {1}
+Zip file:	Archivo zip:	Fichier zip :	Zip-Datei:
+Left out:	Excluido:	Exclu :	Ausgelassen:
+Needs a look ({0})	Requiere revisión ({0})	À vérifier ({0})	Bitte ansehen ({0})
+Left out ({0})	Excluido ({0})	Exclus ({0})	Ausgelassen ({0})
+and {0} more (see the saved report)	y {0} más (vea el informe guardado)	et {0} de plus (voir le rapport enregistré)	und {0} weitere (siehe gespeicherter Bericht)
+{0} page	{0} página	{0} page	{0} Seite
+{0} pages	{0} páginas	{0} pages	{0} Seiten
+{0} picture	{0} imagen	{0} image	{0} Bild
+{0} pictures	{0} imágenes	{0} images	{0} Bilder
+about {0} MB	unos {0} MB	environ {0} Mo	etwa {0} MB
+{0} (as shown now)	{0} (como se ve ahora)	{0} (comme affiché maintenant)	{0} (wie jetzt angezeigt)
+{0} locked with a password	{0} bloqueados con contraseña	{0} verrouillés par mot de passe	{0} mit Passwort gesperrt
+{0} hidden	{0} ocultos	{0} masqués	{0} versteckt
+{0} ignored by an ignore file	{0} ignorados por un archivo de exclusión	{0} ignorés par un fichier d’exclusion	{0} durch eine Ignorier-Datei ausgelassen
+{0} marked as a draft	{0} marcados como borrador	{0} marqués comme brouillon	{0} als Entwurf markiert
+{0} too big	{0} demasiado grandes	{0} trop volumineux	{0} zu groß
+{0} that could not be used	{0} que no se pudieron usar	{0} inutilisables	{0} nicht verwendbar
+{0} unsafe parts were taken out of pages	Se quitaron {0} partes no seguras de las páginas	{0} éléments risqués ont été retirés des pages	{0} unsichere Teile wurden aus Seiten entfernt
+{0} pictures come from other websites, so a reader’s browser will contact them	{0} imágenes proceden de otros sitios web, así que el navegador del lector se conectará a ellos	{0} images viennent d’autres sites web : le navigateur du lecteur ira donc les chercher	{0} Bilder stammen von anderen Websites, der Browser der Leser ruft sie also dort ab
+was renamed to {0} so two pages do not share one	se renombró a {0} para que dos páginas no compartan nombre	a été renommé en {0} pour que deux pages ne portent pas le même nom	wurde in {0} umbenannt, damit zwei Seiten nicht denselben Namen haben
+locked with a password	bloqueado con contraseña	verrouillé par mot de passe	mit Passwort gesperrt
+hidden	oculto	masqué	versteckt
+a shortcut to somewhere else	un acceso directo a otro lugar	un raccourci vers un autre endroit	eine Verknüpfung zu einem anderen Ort
+ignored by an ignore file	ignorado por un archivo de exclusión	ignoré par un fichier d’exclusion	durch eine Ignorier-Datei ausgelassen
+marked as a draft	marcado como borrador	marqué comme brouillon	als Entwurf markiert
+too big	demasiado grande	trop volumineux	zu groß
+too many folders down	demasiados niveles de carpetas	trop de dossiers imbriqués	zu viele Ordner tief
+over the limit of 5,000 documents	supera el límite de 5000 documentos	au-delà de la limite de 5 000 documents	über dem Limit von 5.000 Dokumenten
+an ignore file could not be read	no se pudo leer un archivo de exclusión	un fichier d’exclusion n’a pas pu être lu	eine Ignorier-Datei konnte nicht gelesen werden
+could not be read	no se pudo leer	n’a pas pu être lu	konnte nicht gelesen werden
+left out	excluido	exclu	ausgelassen
+is too big	es demasiado grande	est trop volumineux	ist zu groß
+goes nowhere	no lleva a ninguna parte	ne mène nulle part	führt ins Leere
+is pointed to but was not written	se enlaza pero no se escribió	est ciblé mais n’a pas été écrit	wird verlinkt, wurde aber nicht geschrieben
+is a drawing that could not be made safe, so it was left out	es un dibujo que no se pudo hacer seguro, así que se excluyó	est un dessin qui n’a pas pu être sécurisé et a donc été exclu	ist eine Zeichnung, die nicht sicher gemacht werden konnte, und wurde deshalb ausgelassen
+was not safe to keep, so only its words are kept	no era seguro conservarlo, así que solo se conserva su texto	n’était pas sûr à conserver : seul son texte est gardé	war nicht sicher genug, deshalb bleibt nur sein Text erhalten
+Choose a folder first.	Elija primero una carpeta.	Choisissez d’abord un dossier.	Wählen Sie zuerst einen Ordner.
+Choose a folder for the site.	Elija una carpeta para el sitio.	Choisissez un dossier pour le site.	Wählen Sie einen Ordner für die Website.
+Choose where to save the site.	Elija dónde guardar el sitio.	Choisissez où enregistrer le site.	Wählen Sie, wo die Website gespeichert werden soll.
+There are no documents in that folder to publish.	No hay documentos para publicar en esa carpeta.	Il n’y a aucun document à publier dans ce dossier.	In diesem Ordner gibt es keine Dokumente zum Veröffentlichen.
+The site can’t go inside the folder you’re publishing. Pick a different place.	El sitio no puede ir dentro de la carpeta que publica. Elija otro lugar.	Le site ne peut pas se trouver dans le dossier que vous publiez. Choisissez un autre endroit.	Die Website darf nicht in dem Ordner liegen, den Sie veröffentlichen. Wählen Sie einen anderen Ort.
+The site’s folder can’t hold the folder you’re publishing. Pick a different place.	La carpeta del sitio no puede contener la carpeta que publica. Elija otro lugar.	Le dossier du site ne peut pas contenir le dossier que vous publiez. Choisissez un autre endroit.	Der Ordner der Website darf den Ordner, den Sie veröffentlichen, nicht enthalten. Wählen Sie einen anderen Ort.
+That is a file, not a folder.	Eso es un archivo, no una carpeta.	C’est un fichier, pas un dossier.	Das ist eine Datei, kein Ordner.
+That folder already has files in it. Pick a new or empty folder.	Esa carpeta ya tiene archivos. Elija una carpeta nueva o vacía.	Ce dossier contient déjà des fichiers. Choisissez un dossier neuf ou vide.	Dieser Ordner enthält bereits Dateien. Wählen Sie einen neuen oder leeren Ordner.
