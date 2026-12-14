@@ -181,6 +181,22 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     assert.notEqual(colour, 'rgba(0, 0, 0, 0)', 'it has a colour behind it');
   });
 
+  await step('clicking a paragraph on the reading side puts the cursor on it', async () => {
+    const para = win.locator('.page:not([hidden]) p', { hasText: 'Paragraph 9 of chapter Five.' });
+    await para.evaluate((p) => p.scrollIntoView({ block: 'center' }));
+    await win.waitForTimeout(600);
+    const before = (await para.boundingBox()).y;
+    await para.click({ position: { x: 5, y: 5 } });
+    await win.waitForFunction(() => {
+      const view = window.__editorKit.findView(document.querySelector('.cm-editor'));
+      return view.hasFocus && view.state.doc.lineAt(view.state.selection.main.head).text.startsWith('Paragraph 9 of chapter Five.');
+    });
+    await win.waitForTimeout(600);
+    assert.ok(Math.abs((await para.boundingBox()).y - before) < 2, 'the reading side stays put');
+    const cursor = await win.evaluate(() => { const view = window.__editorKit.findView(document.querySelector('.cm-editor')); return view.coordsAtPos(view.state.selection.main.head).top; });
+    assert.ok(Math.abs(cursor - before) < 30, `the cursor is level with the paragraph (${cursor} and ${before})`);
+  });
+
   await step('Edit opens the typing side where you were reading', async () => {
     await win.click('#btn-edit');                                   // Done
     await win.waitForSelector('.cm-editor', { state: 'detached' });
