@@ -6,6 +6,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **Click a paragraph on the reading side while editing** and the cursor goes to it on the typing side, level with it. ([#74](https://github.com/neogentrics/rt-markdown-reader/issues/74))
+
 ## [3.17.0] - 2026-12-14
 
 ### Added

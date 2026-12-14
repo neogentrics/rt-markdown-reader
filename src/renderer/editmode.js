@@ -94,6 +94,18 @@ export function createEditMode(ctx) {
     els.editors.addEventListener(type, () => { lead = 'editor'; }, { passive: true, capture: true });
   }
 
+  // A click on a paragraph of the reading side puts the cursor on it, level with it (#74). The reading side stays where it
+  // is; links, controls, pictures and selecting words keep their own job.
+  ctx.desk.addEventListener('click', (e) => {
+    const tab = ctx.activeTab();
+    if (!live(tab) || e.defaultPrevented || !window.getSelection().isCollapsed) return;
+    if (e.target.closest('a, button, input, select, textarea, summary, label, img, video, audio, svg')) return;
+    const block = e.target.closest('[data-line]');
+    if (!block || !tab.el.contains(block)) return;
+    tab.holdSync = performance.now() + 600;
+    tab.editor.placeCursor(Number(block.dataset.line), block.getBoundingClientRect().top);
+  });
+
   // ---------------------------------------------------------------- live preview
   function schedulePreview(tab) {
     clearTimeout(tab.previewTimer);

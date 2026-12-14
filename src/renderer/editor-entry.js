@@ -382,6 +382,14 @@ function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted,
       const at = text.line(n).from;
       view.dispatch({ selection: { anchor: at }, effects: EditorView.scrollIntoView(at, { y: 'start', yMargin: 4 }) });
     },
+    /** The cursor at the start of a source line (counted from 0), that line at screen height `y`, and the keyboard here. */
+    placeCursor(line, y) {
+      const { doc: text } = view.state;
+      const at = text.line(Math.max(1, Math.min(line + 1, text.lines))).from;
+      const yMargin = Math.max(4, y - view.scrollDOM.getBoundingClientRect().top);
+      view.dispatch({ selection: { anchor: at }, effects: EditorView.scrollIntoView(at, { y: 'start', yMargin }) });
+      view.focus();
+    },
     select(from, to) {
       view.dispatch({ selection: EditorSelection.range(from, to), effects: EditorView.scrollIntoView(from, { y: 'center' }) });
       view.focus();
