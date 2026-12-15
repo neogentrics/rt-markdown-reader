@@ -213,7 +213,7 @@ class AppLink {
     const { name, text, path: file, attachments, kind } = params;
     if (typeof file === 'string' && file) await this.open({ from: from.name, path: file, attachments, kind });
     else if (typeof text === 'string') {
-      // A trip (3.18) is one chapter to edit and send back. It never becomes a document here: nothing of it is written to disk.
+      // A trip (3.17.2) is one chapter to edit and send back. It never becomes a document here: nothing of it is written to disk.
       const trip = params.trip === undefined ? null : cleanTrip(params.trip);
       if (params.trip !== undefined && !trip) throw new LinkError('bad_request', 'That trip isn’t valid.');
       const done = await this.open({ from: from.name, name: documentName(name), text, attachments, kind, ...(trip ? { trip, fromId: from.id } : {}) });

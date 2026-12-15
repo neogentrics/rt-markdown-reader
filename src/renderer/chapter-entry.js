@@ -1,4 +1,4 @@
-// The chapter window (3.18): one chapter from another app, edited here and sent back. Nothing is saved from this window.
+// The chapter window (3.17.2): one chapter from another app, edited here and sent back. Nothing is saved from this window.
 import { createRenderer } from './markdown.js';
 import { toneOf } from './theme-picker.js';
 

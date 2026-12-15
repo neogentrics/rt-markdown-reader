@@ -1,4 +1,4 @@
-// A chapter from another app (3.18): it opens in a window of its own, goes back to the app that sent it, and nothing of it
+// A chapter from another app (3.17.2): it opens in a window of its own, goes back to the app that sent it, and nothing of it
 // is written to disk, because it may come from a password-protected book.
 const { _electron: electron } = require('playwright-core');
 const assert = require('node:assert/strict');

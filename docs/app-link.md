@@ -174,7 +174,7 @@ RT Markdown Reader doesn't use `kind`: it accepts it and ignores it.
 
 ### A trip: a chapter that goes back
 
-From 3.18, an app can send one chapter to be edited and sent back. An app that can do this lists `trip` in the `features`
+From 3.17.2, an app can send one chapter to be edited and sent back. An app that can do this lists `trip` in the `features`
 that `hello` returns. Check for it before sending: an older app ignores the field and would open the text as an ordinary
 document, which the person could save.
 

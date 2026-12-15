@@ -1,4 +1,4 @@
-/* A chapter from another app (3.18): a bar, the editor and a preview. Colours come from the app's theme. */
+/* A chapter from another app (3.17.2): a bar, the editor and a preview. Colours come from the app's theme. */
 body.chapter-window { display: flex; flex-direction: column; height: 100vh; margin: 0; overflow: hidden; }
 .chapter-bar { display: flex; align-items: center; gap: 10px; padding: 8px 14px; border-bottom: 1px solid var(--chrome-border); flex: none; }
 .chapter-name { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }

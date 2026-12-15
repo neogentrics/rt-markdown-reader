@@ -1,5 +1,5 @@
 'use strict';
-// A chapter from another app, to edit and send back (3.18, docs/app-link.md "A trip"). It has a window of its own with an
+// A chapter from another app, to edit and send back (3.17.2, docs/app-link.md "A trip"). It has a window of its own with an
 // editor, a preview and Send Back, and nothing else: no save, export, print, history or session. That's on purpose. The
 // chapter may come from a password-protected book, so it's held in memory and this window has no way to put it on disk.
 const path = require('node:path');
