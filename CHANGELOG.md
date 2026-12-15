@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.17.1] - 2026-12-14
+
+### Fixed
+- **3.17.0 did not start.** It showed an error box and no window, on every system. A part it needs was left out of the installed app. ([#84](https://github.com/neogentrics/rt-markdown-reader/issues/84)) 3.17.0 cannot update itself: download the 3.17.1 installer and run it. Your settings and documents are not touched.
+
 ### Added
 - **Click a paragraph on the reading side while editing** and the cursor goes to it on the typing side, level with it. ([#74](https://github.com/neogentrics/rt-markdown-reader/issues/74))
 

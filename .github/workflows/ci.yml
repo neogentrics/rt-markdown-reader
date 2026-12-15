@@ -68,6 +68,8 @@ jobs:
       - run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: The packaged app starts
+        run: node scripts/check-packaged.cjs "release/win-unpacked/RT Markdown Reader.exe"
       - name: Install silently and check the File Explorer preview registration
         shell: powershell
         run: |
