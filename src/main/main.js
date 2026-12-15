@@ -37,6 +37,7 @@ const i18n = require('./i18n');
 const addons = require('./addons');
 const { Updater, RELEASES_URL } = require('./updater');
 const crashGuard = require('./crash-guard');
+const { createChapterWindows } = require('./chapter-window');
 const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
@@ -1403,7 +1404,8 @@ async function askToLink({ name }) {
 }
 
 /** A document from a linked app. Text opens unsaved, with its pictures; a path opens like any Markdown file, with the pictures beside it. */
-async function openFromLink({ from, name, text, path: file, attachments }) {
+async function openFromLink({ from, fromId, name, text, path: file, attachments, trip }) {
+  if (trip) return chapterWindows.open({ fromId, from, name, text, trip });
   if (file) {
     const full = path.resolve(file);
     if (isLockedPath(full)) throw new appLink.LinkError('not_allowed', 'Password-locked documents can’t be opened this way.');
@@ -1420,6 +1422,17 @@ async function openFromLink({ from, name, text, path: file, attachments }) {
 }
 
 const storyHandover = new storyTracker.Handover();
+
+// A chapter to edit and send back has a window of its own, with no way to save it (see chapter-window.js).
+const chapterWindows = createChapterWindows({
+  BrowserWindow, Menu, ipcMain, dialog: dlg, session, root: ROOT,
+  look: () => {
+    const { font, surface, colorSafe, fontScale } = settings.get();
+    return { theme: resolvedTheme(), background: themes.deskOf(resolvedTheme()), font, surface, colorSafe, fontScale };
+  },
+  send: (id, doc) => { if (!linkServer) throw new appLink.LinkError('failed', 'App Link is off. Turn it on in Preferences, then send again.'); return linkServer.returnDocument(id, doc); },
+  linkMessage: (err) => linkMessage(err),
+});
 
 /** Send to StoryTracker: through the link if there is one and it's running, and the same way as Open With if not. */
 async function sendToStory(doc) {

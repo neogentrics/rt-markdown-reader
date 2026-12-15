@@ -43,6 +43,13 @@ When the list is open, Reader may also ask the Recon Towers website for the late
 sends nothing about you or your computer. If an app has a newer version, you see **Update available**. This never stops two apps
 linking: only a change to App Link itself can.
 
+### A chapter from RT Story Tracker
+
+*Open in RT Markdown Reader* on a chapter, with the two apps linked, gives the chapter a window of its own with a preview.
+Make your changes and choose **Send Back** (or press `Ctrl+S`). RT Story Tracker shows you each change and you decide which to
+keep. The chapter is held in memory only and can't be saved from that window, so a password-protected book leaves no readable
+copy behind. Closing the window with changes you haven't sent asks first.
+
 ### Send to RT Story Tracker
 
 *File → This Document → Send to StoryTracker* sends what's on screen to RT Story Tracker, which asks you where it goes. It

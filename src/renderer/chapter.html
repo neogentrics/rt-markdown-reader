@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chapter</title>
+  <link rel="stylesheet" href="app.css">
+  <link rel="stylesheet" href="chapter.css">
+</head>
+<body class="chapter-window">
+  <header class="chapter-bar">
+    <div class="chapter-name"><strong id="chapter-title"></strong><span id="chapter-note"></span></div>
+    <span id="chapter-status" role="status" aria-live="polite"></span>
+    <button type="button" id="chapter-preview-toggle" aria-pressed="true">Preview</button>
+    <button type="button" id="chapter-send" class="primary" disabled>Send Back</button>
+  </header>
+  <main class="chapter-panes">
+    <section id="chapter-editor" aria-label="Chapter text"></section>
+    <section class="chapter-preview" aria-label="Preview"><article class="markdown-body" id="chapter-preview"></article></section>
+  </main>
+  <script src="editor.js"></script>
+  <script src="chapter.js"></script>
+</body>
+</html>

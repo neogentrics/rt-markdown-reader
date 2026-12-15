@@ -13,6 +13,7 @@ const STATES = ['idle', 'open', 'busy'];
 const APP_ID = 'rt-markdown-reader';
 const APP_NAME = 'RT Markdown Reader';
 const ACCEPTS = ['markdown', 'text'];
+const FEATURES = ['trip'];      // optional abilities an app can ask about in `hello`; an app without one just leaves it out
 const MAX_LINE = 8 * 1024 * 1024;
 const ASK_MS = 120_000;
 const CALL_MS = 5_000;
@@ -59,6 +60,9 @@ function documentName(name) {
   const base = cleanName(typeof name === 'string' ? name.split(/[\\/]/).pop() : '', 'Sent document');
   return /\.[a-z0-9]{1,8}$/i.test(base) ? base : `${base}.md`;
 }
+
+// A trip's name is the sender's own: it comes back with the text, and nothing here reads meaning into it.
+const cleanTrip = (trip) => (typeof trip === 'string' && /^[A-Za-z0-9._:-]{1,200}$/.test(trip) ? trip : null);
 
 const sameKey = (a, b) => {
   const x = crypto.createHash('sha256').update(String(a)).digest();
@@ -162,7 +166,7 @@ class AppLink {
   }
 
   handle(method, params) {
-    if (method === 'hello') return { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, app: APP_ID, name: APP_NAME, version: this.version, accepts: ACCEPTS };
+    if (method === 'hello') return { protocol: PROTOCOL, minProtocol: MIN_PROTOCOL, app: APP_ID, name: APP_NAME, version: this.version, accepts: ACCEPTS, features: FEATURES };
     if (method === 'pair') return this.pairRequest(params);
     if (method === 'status') return this.statusRequest(params);
     if (method === 'open_document') return this.openRequest(params);
@@ -208,8 +212,13 @@ class AppLink {
     const from = this.caller(params);
     const { name, text, path: file, attachments, kind } = params;
     if (typeof file === 'string' && file) await this.open({ from: from.name, path: file, attachments, kind });
-    else if (typeof text === 'string') await this.open({ from: from.name, name: documentName(name), text, attachments, kind });
-    else throw new LinkError('bad_request', 'Give the document’s text or its path.');
+    else if (typeof text === 'string') {
+      // A trip (3.17.2) is one chapter to edit and send back. It never becomes a document here: nothing of it is written to disk.
+      const trip = params.trip === undefined ? null : cleanTrip(params.trip);
+      if (params.trip !== undefined && !trip) throw new LinkError('bad_request', 'That trip isn’t valid.');
+      const done = await this.open({ from: from.name, name: documentName(name), text, attachments, kind, ...(trip ? { trip, fromId: from.id } : {}) });
+      if (trip && done?.already) return { opened: true, already: true };
+    } else throw new LinkError('bad_request', 'Give the document’s text or its path.');
     return { opened: true };
   }
 
@@ -286,6 +295,15 @@ class AppLink {
     const app = await this.reach(id);
     const pictures = attachments.length ? { attachments } : {};
     await call(app.endpoint, 'open_document', { app: APP_ID, key: link.key, name: documentName(name), text, ...pictures }, 15_000);
+    return { name: link.name };
+  }
+
+  /** Give a linked app back the text of a chapter it sent with a trip. */
+  async returnDocument(id, { trip, text }) {
+    const link = this.load()[id];
+    if (!link) throw new LinkError('not_linked', 'That app isn’t linked.');
+    const app = await this.reach(id);
+    await call(app.endpoint, 'return_document', { app: APP_ID, key: link.key, trip, text }, 15_000);
     return { name: link.name };
   }
 

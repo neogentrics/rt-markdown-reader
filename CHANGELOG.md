@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.17.2] - 2026-12-14
+
+### Added
+- **Edit a chapter from RT Story Tracker and send it back.** It opens in a window of its own with a preview and **Send Back**, held in memory only: nothing of it is written to disk, so password-protected books are safe. Needs RT Story Tracker 3.16.2 or later, and the two apps linked. ([#79](https://github.com/neogentrics/rt-markdown-reader/issues/79))
+
 ## [3.17.1] - 2026-12-14
 
 ### Fixed
