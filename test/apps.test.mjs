@@ -254,7 +254,7 @@ test('App Link: status is only for a linked app, says nothing when idle, and nev
   assert.deepEqual(ask(me), { state: 'idle' }, 'a locked document answers idle, and nothing more');
   answer = { state: 'something else', line: 'x' };
   assert.deepEqual(ask(me), { state: 'idle' });
-  assert.deepEqual(server.handle('hello', {}), { protocol: 1, minProtocol: 1, app: 'rt-markdown-reader', name: 'RT Markdown Reader', version: '3.14.0', accepts: ['markdown', 'text'] });
+  assert.deepEqual(server.handle('hello', {}), { protocol: 1, minProtocol: 1, app: 'rt-markdown-reader', name: 'RT Markdown Reader', version: '3.14.0', accepts: ['markdown', 'text'], features: ['trip'] });
 });
 
 test('App Link: two apps ask each other what they’re doing; an app on a newer protocol is still seen', async () => {

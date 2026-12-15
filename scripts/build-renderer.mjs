@@ -16,6 +16,7 @@ const options = {
     app: join(root, 'src/renderer/app.js'),
     mermaid: join(root, 'src/renderer/mermaid-entry.js'),   // loaded only for documents with diagrams
     editor: join(root, 'src/renderer/editor-entry.js'),     // loaded only when editing
+    chapter: join(root, 'src/renderer/chapter-entry.js'),   // a chapter from another app, to edit and send back
     export: join(root, 'src/renderer/styles/export.css'),   // stylesheet for exported PDFs and web pages
   },
   outdir: out,
@@ -33,6 +34,8 @@ const options = {
 };
 
 cpSync(join(root, 'src/renderer/index.html'), join(out, 'index.html'));
+cpSync(join(root, 'src/renderer/chapter.html'), join(out, 'chapter.html'));
+cpSync(join(root, 'src/renderer/chapter.css'), join(out, 'chapter.css'));
 cpSync(join(root, 'build/icon.png'), join(out, 'icon.png'));
 cpSync(join(root, 'docs/screenshots/ai-services.png'), join(out, 'guide/ai-services.png'));
 // The code sandbox's pages, plus Python (Pyodide) for running Python code blocks.

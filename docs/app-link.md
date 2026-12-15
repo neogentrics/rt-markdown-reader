@@ -172,6 +172,26 @@ What RT Markdown Reader does with them:
 
 RT Markdown Reader doesn't use `kind`: it accepts it and ignores it.
 
+### A trip: a chapter that goes back
+
+From 3.18, an app can send one chapter to be edited and sent back. An app that can do this lists `trip` in the `features`
+that `hello` returns. Check for it before sending: an older app ignores the field and would open the text as an ordinary
+document, which the person could save.
+
+`open_document` then also carries `trip`, the sender's own name for what was sent: up to 200 letters, numbers, `.`, `_`,
+`:` and `-`. RT Markdown Reader opens it in a window that has an editor, a preview and *Send Back*, with no way to save,
+export or print it, so a chapter from a password-protected book is only ever held in memory. A chapter that's already open is
+brought forward and left as it is, and the answer is `{ "opened": true, "already": true }`.
+
+*Send Back* calls the sender:
+
+```json
+{ "id": 9, "method": "return_document", "params": { "app": "rt-markdown-reader", "key": "…", "trip": "…", "text": "The new chapter.\n" } }
+```
+
+The sender answers `{ "received": true }`, or an error whose `message` is shown to the person. It never replaces anything
+without showing them what changed.
+
 ### `status`
 
 For a linked app only (it needs the key). Says what the app is doing:
