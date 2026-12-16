@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const MAX_TEXT = 6 * 1024 * 1024;   // it has to fit one App Link line going back
 
-function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, root, look, send, linkMessage }) {
+function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, root, look, send, linkMessage, onKeep = () => {} }) {
   const trips = new Map();          // webContents id -> what the window holds
   let partition = null;
 
@@ -57,7 +57,7 @@ function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, r
         type: 'warning', noLink: true, buttons: ['Keep Editing', 'Discard Changes'], defaultId: 0, cancelId: 0,
         message: `Close without sending your changes to ${from}?`, detail: 'This chapter isn’t saved anywhere else, so the changes would be gone.',
       });
-      if (choice !== 1) e.preventDefault();
+      if (choice !== 1) { e.preventDefault(); onKeep(); }
     });
     win.on('closed', () => trips.delete(id));
     win.loadFile(path.join(root, 'dist', 'chapter.html'));

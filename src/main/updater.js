@@ -24,6 +24,7 @@ class Updater {
     this.onStatus = onStatus;          // ({ state, version, url, message }) => void
     this.status = { state: 'idle' };
     this.autoUpdater = null;
+    this.restart = false;              // Restart to update was chosen, and the app is on its way out
   }
 
   start() {
@@ -37,6 +38,7 @@ class Updater {
         this.autoUpdater.on('update-available', (i) => this.emit({ state: 'downloading', version: i.version }));
         this.autoUpdater.on('update-downloaded', (i) => this.emit({ state: 'ready', version: i.version }));
         this.autoUpdater.on('error', (e) => { this.lastError = e; });
+        app.on('will-quit', () => this.installAfterQuit());
       } catch { this.autoUpdater = null; }
     }
     setTimeout(() => this.check({ silent: true }), 8000);
@@ -73,12 +75,29 @@ class Updater {
     }
   }
 
+  /**
+   * Restart to update: quit first, which asks about unsaved edits, and start the installer only once every window has
+   * closed. quitAndInstall() on its own starts the installer before those questions, and the installer closes the app.
+   */
   installNow() {
     if (this.autoUpdater && this.status.state === 'ready') {
-      setImmediate(() => this.autoUpdater.quitAndInstall(true, true));   // silent: no installer screens, then reopen
+      this.restart = true;
+      setImmediate(() => app.quit());
       return true;
     }
     return false;
+  }
+
+  /** Someone chose to keep a window open: a later quit is an ordinary quit, which doesn't reopen the app. */
+  cancelRestart() {
+    this.restart = false;
+  }
+
+  installAfterQuit() {
+    if (!this.restart) return;
+    this.restart = false;
+    app.releaseSingleInstanceLock();                    // the new version is about to start
+    this.autoUpdater.quitAndInstall(true, true);        // silent: no installer screens, then reopen
   }
 }
 
