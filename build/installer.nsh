@@ -84,9 +84,10 @@ FunctionEnd
 ; can ask about unsaved edits; it is never ended while it still has a window. Processes of the app with no window at all
 ; (a helper left behind, the connector Claude Desktop starts) hold its files too and have nothing to save: those are ended.
 !macro NmrApp _SCRIPT
-  nsExec::Exec `"$PowerShellPath" -NoProfile -NonInteractive -C "$$all = @(Get-Process -ErrorAction SilentlyContinue | ? { $$_.Path -eq $$env:NMR_APP_EXE }); $$open = @($$all | ? { $$_.MainWindowHandle -ne 0 }); ${_SCRIPT}"`
+  nsExec::Exec `"$PowerShellPath" -NoProfile -NonInteractive -C "$$all = @(Get-CimInstance -ClassName Win32_Process | ? { $$_.ExecutablePath -eq $$env:NMR_APP_EXE } | % { Get-Process -Id $$_.ProcessId -ErrorAction SilentlyContinue }); $$open = @($$all | ? { $$_.MainWindowHandle -ne 0 }); ${_SCRIPT}"`
   Pop $R0
 !macroend
+; The path comes from CIM: the installer is 32-bit, and 32-bit PowerShell can't read a 64-bit program's Get-Process path.
 ; $R0: 0 = not running, 10 = running with a window, 11 = running without one
 !macro NmrLook
   ${If} $IsPowerShellAvailable == 0
