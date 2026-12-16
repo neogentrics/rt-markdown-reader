@@ -265,7 +265,7 @@ function createWindow(opts = {}) {
       buttons: ['Cancel', 'Close Without Saving'], defaultId: 0, cancelId: 0,
     });
     if (choice === 1) e.preventDefault();      // preventDefault here means "ignore the page and close"
-    else quitting = false;                      // closing (or quitting) was cancelled
+    else { quitting = false; updater?.cancelRestart(); }   // closing (or quitting, or Restart to update) was cancelled
   });
 
   const saveBounds = () => {
@@ -1432,6 +1432,7 @@ const chapterWindows = createChapterWindows({
   },
   send: (id, doc) => { if (!linkServer) throw new appLink.LinkError('failed', 'App Link is off. Turn it on in Preferences, then send again.'); return linkServer.returnDocument(id, doc); },
   linkMessage: (err) => linkMessage(err),
+  onKeep: () => { quitting = false; updater?.cancelRestart(); },
 });
 
 /** Send to StoryTracker: through the link if there is one and it's running, and the same way as Open With if not. */

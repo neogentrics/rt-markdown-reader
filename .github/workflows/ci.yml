@@ -102,6 +102,16 @@ jobs:
           $new = Get-ChildItem release/RTMarkdownReader-*-Setup.exe | Select-Object -First 1
           powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci-update-check.ps1 -OldSetup (Resolve-Path old-release/NeoMarkdownReader-3.3.0-Setup.exe).Path -NewSetup $new.FullName
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Run the installer while the app is open, and while an old file is held
+        shell: powershell
+        timeout-minutes: 25
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v3.17.3 -R neogentrics/rt-markdown-reader -p 'RTMarkdownReader-3.17.3-Setup.exe' -D previous-release
+          $new = Get-ChildItem release/RTMarkdownReader-*-Setup.exe | Select-Object -First 1
+          powershell -NoProfile -ExecutionPolicy Bypass -File scripts/ci-installer-open-check.ps1 -OldSetup (Resolve-Path previous-release/RTMarkdownReader-3.17.3-Setup.exe).Path -NewSetup $new.FullName -OldVersion 3.17.3
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Upload installer + portable exe
         uses: actions/upload-artifact@v7
         with:

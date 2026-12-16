@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.17.4] - 2026-12-15
+
+### Fixed
+- **Running the Windows installer while the app is open.** It says the app is open and lets you choose Retry, which closes it (it still asks about unsaved edits), or Cancel. If the old version can't be removed, it offers to install over it, in place of “Failed to uninstall old application files”.
+- **Restart to update asks about unsaved edits before the installer starts.** Before, the installer could close the app while that question was still on screen.
+
 ## [3.17.3] - 2026-12-15
 
 ### Added

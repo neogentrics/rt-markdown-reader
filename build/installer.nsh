@@ -80,6 +80,117 @@ FunctionEnd
   ${EndIf}
 !macroend
 
+; The app is open while its installer or uninstaller runs. It is asked to close, the way its own close button does, so it
+; can ask about unsaved edits; it is never ended while it still has a window. Processes of the app with no window at all
+; (a helper left behind, the connector Claude Desktop starts) hold its files too and have nothing to save: those are ended.
+!macro NmrApp _SCRIPT
+  nsExec::Exec `"$PowerShellPath" -NoProfile -NonInteractive -C "$$all = @(Get-Process -ErrorAction SilentlyContinue | ? { $$_.Path -eq $$env:NMR_APP_EXE }); $$open = @($$all | ? { $$_.MainWindowHandle -ne 0 }); ${_SCRIPT}"`
+  Pop $R0
+!macroend
+; $R0: 0 = not running, 10 = running with a window, 11 = running without one
+!macro NmrLook
+  ${If} $IsPowerShellAvailable == 0
+    !insertmacro NmrApp "if ($$open.Count) { exit 10 } elseif ($$all.Count) { exit 11 } else { exit 0 }"
+  ${Else}
+    nsExec::Exec `"$CmdPath" /C tasklist /FI "USERNAME eq %USERNAME%" /FI "IMAGENAME eq ${APP_EXECUTABLE_FILENAME}" /FO CSV /NH | "$SYSDIR\findstr.exe" /B /I /C:"\"${APP_EXECUTABLE_FILENAME}\""`
+    Pop $R0
+    ${If} $R0 == 0
+      StrCpy $R0 10
+    ${Else}
+      StrCpy $R0 0
+    ${EndIf}
+  ${EndIf}
+!macroend
+!macro NmrAskToClose
+  ${If} $IsPowerShellAvailable == 0
+    !insertmacro NmrApp "$$open | % { taskkill /PID $$_.Id }; exit 0"
+  ${Else}
+    nsExec::Exec `"$CmdPath" /C taskkill /FI "USERNAME eq %USERNAME%" /IM "${APP_EXECUTABLE_FILENAME}"`
+    Pop $R0
+  ${EndIf}
+!macroend
+
+!macro customCheckAppRunning
+  !insertmacro IS_POWERSHELL_AVAILABLE
+  System::Call 'kernel32::SetEnvironmentVariable(t "NMR_APP_EXE", t "$INSTDIR\${APP_EXECUTABLE_FILENAME}")'
+  !insertmacro NmrStopPreviewHost
+  ; After Restart to update the app is already quitting: give it a moment.
+  ${If} ${isUpdated}
+    StrCpy $R1 0
+    nmrWaitForUpdate:
+      !insertmacro NmrLook
+      ${If} $R0 == 10
+      ${AndIf} $R1 < 10
+        IntOp $R1 $R1 + 1
+        Sleep 1000
+        Goto nmrWaitForUpdate
+      ${EndIf}
+  ${EndIf}
+
+  nmrCheck:
+    !insertmacro NmrLook
+    ${If} $R0 == 0
+      Goto nmrClosed
+    ${EndIf}
+    ${If} $R0 == 11
+      !insertmacro NmrApp "$$all | ? { $$_.MainWindowHandle -eq 0 } | Stop-Process -Force; exit 0"
+      Sleep 800
+      Goto nmrCheck
+    ${EndIf}
+    ${If} ${Silent}
+      ; Nobody to ask: try once, and leave the app alone if it has a question of its own on screen.
+      !insertmacro NmrAskToClose
+      StrCpy $R1 0
+      nmrWaitSilent:
+        Sleep 1000
+        IntOp $R1 $R1 + 1
+        !insertmacro NmrLook
+        ${If} $R0 != 10
+          Goto nmrCheck
+        ${EndIf}
+        IntCmp $R1 15 0 nmrWaitSilent
+      SetErrorLevel 2
+      Quit
+    ${EndIf}
+    MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "${PRODUCT_NAME} is open. Save your work, then choose Retry to close it, or Cancel." IDRETRY nmrRetry
+    SetErrorLevel 2
+    Quit
+  nmrRetry:
+    !insertmacro NmrAskToClose
+    StrCpy $R1 0
+    nmrWait:
+      Sleep 1000
+      IntOp $R1 $R1 + 1
+      !insertmacro NmrLook
+      ${If} $R0 == 10
+      ${AndIf} $R1 < 8
+        Goto nmrWait
+      ${EndIf}
+    Goto nmrCheck
+  nmrClosed:
+!macroend
+
+; The old version's uninstaller failed: offer to install over it, in place of an error code.
+!macro NmrUninstallFailed _ID
+  IfErrors 0 +3
+  DetailPrint "The old uninstaller could not be started."
+  Return
+  ${If} $R0 != 0
+    DetailPrint "The old uninstaller ended with $R0."
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "The old version of ${PRODUCT_NAME} couldn't be removed.$\r$\n$\r$\nChoose OK to install the new version over it. Your documents and settings are kept. Or choose Cancel to stop." /SD IDOK IDOK nmrOverwrite${_ID}
+    SetErrorLevel 2
+    Quit
+    nmrOverwrite${_ID}:
+    ClearErrors
+  ${EndIf}
+!macroend
+!macro customUnInstallCheck
+  !insertmacro NmrUninstallFailed A
+!macroend
+!macro customUnInstallCheckCurrentUser
+  !insertmacro NmrUninstallFailed B
+!macroend
+
 !macro customInit
   !insertmacro NmrStopPreviewHost
 !macroend
