@@ -13,6 +13,7 @@ One place that says how themes are supposed to look, so a new app is built to it
 | `glass.css` | Glass |
 | `metallic.css` | Metallic |
 | `crystal.css` | Crystal (`crystal.json` and `crystal-colors.json` hold the same numbers for apps that can't read CSS) |
+| `neon.css`, `matte.css`, `retro.css`, `holographic.css`, `carbon.css` | Neon Glow, Matte, Retro CRT, Holographic and Carbon (v0.6.0) |
 | `buttons.css` | The buttons' own colour. Loaded last of all |
 | `brand.js` | *Customize Theme*: the person's own colours and fonts, and how each look treats them |
 
@@ -30,7 +31,7 @@ In Reader:
 ## Three layers
 
 1. **Theme**: the colours. Chosen by the person, or *Auto* (follows the system).
-2. **Look**: a finish on top of any theme: *Solid*, *Metallic*, *Glass* or *Crystal*. It never changes the colours' meaning, only how the app's own chrome is drawn.
+2. **Look**: a finish on top of any theme: *Solid*, *Metallic*, *Glass*, *Crystal*, *Neon Glow*, *Matte*, *Retro CRT*, *Holographic* or *Carbon*. It never changes the colours' meaning, only how the app's own chrome is drawn.
 3. **Options**: *Colour-safe*, *Page width*, *Typeface*, and *Customize Theme* (the person's own colours and fonts, which work with every look).
 
 One theme button on the main screen has Theme, Look, Typeface and Page width, then *Customize colours & fonts…*. The same choices are in *Preferences → Appearance* and the *View* menu (*Theme*, *Look*, *Typeface*, *Page Width*). **Colour-safe isn't on the theme button:** it's in *Preferences → Appearance* and the *View* menu.

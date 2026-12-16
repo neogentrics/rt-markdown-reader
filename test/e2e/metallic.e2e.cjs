@@ -48,7 +48,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await window.reader.setSettings({ theme: t, surface: s, ...x });
   }, [theme, surface, extra]).then(() => win.waitForFunction(([t, s]) => document.documentElement.dataset.theme === t && document.documentElement.dataset.surface === s, [theme, surface]))
     // And the finish really is on, so nothing below can pass by measuring the flat look.
-    .then(() => (surface === 'solid' || theme === 'contrast') || win.waitForFunction((v) => getComputedStyle(document.querySelector('.toolbar')).getPropertyValue(v).trim() !== '', { glass: '--g-sheen', metallic: '--m-sheen-bar', crystal: '--c-tint' }[surface], { timeout: 5000 })
+    .then(() => (surface === 'solid' || theme === 'contrast') || win.waitForFunction((v) => getComputedStyle(document.querySelector('.toolbar')).getPropertyValue(v).trim() !== '', { glass: '--g-sheen', metallic: '--m-sheen-bar', crystal: '--c-tint', neon: '--neon-finish', matte: '--matte-finish', retro: '--retro-finish', holographic: '--holographic-finish', carbon: '--carbon-finish' }[surface], { timeout: 5000 })
       .catch(() => { throw new Error(`the ${surface} finish isn't applied in the ${theme} theme`); }));
 
   /**
@@ -223,7 +223,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('Metallic is a choice beside Solid and Glass, on the theme button, in Preferences and in the View menu', async () => {
     await win.click('#btn-theme');
-    assert.deepEqual(await win.$$eval('#theme-menu [data-key="surface"] button', (b) => b.map((x) => x.dataset.value)), ['solid', 'metallic', 'glass', 'crystal']);
+    assert.deepEqual(await win.$$eval('#theme-menu [data-key="surface"] button', (b) => b.map((x) => x.dataset.value)), ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']);
     await win.click('#theme-menu [data-key="surface"] [data-value="metallic"]');
     await win.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
     assert.equal(await win.evaluate(() => window.reader.init().then((r) => r.settings.surface)), 'metallic', 'the choice is remembered');
@@ -232,7 +232,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.waitForSelector('#prefs-dlg[open]');
     await win.click('.prefs-nav [data-pane=appearance]');
     assert.equal(await win.$eval('#pref-surface', (s) => s.value), 'metallic');
-    assert.deepEqual(await win.$$eval('#pref-surface option', (o) => o.map((x) => x.textContent)), ['Solid', 'Metallic', 'Glass', 'Crystal']);
+    assert.deepEqual(await win.$$eval('#pref-surface option', (o) => o.map((x) => x.textContent)), ['Solid', 'Metallic', 'Glass', 'Crystal', 'Neon Glow', 'Matte', 'Retro CRT', 'Holographic', 'Carbon']);
     await win.click('#prefs-done');
     await win.waitForSelector('#prefs-dlg', { state: 'hidden' });
     const items = await app.evaluate(({ Menu }) => {
@@ -335,7 +335,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   }
 
   // Crystal, and Solid too: since recon-theme 0.5 the buttons have a colour of their own on every look.
-  for (const [surface, name] of [['crystal', 'Crystal'], ['solid', 'Solid']]) {
+  for (const [surface, name] of [['crystal', 'Crystal'], ['neon', 'Neon Glow'], ['matte', 'Matte'], ['retro', 'Retro CRT'], ['holographic', 'Holographic'], ['carbon', 'Carbon'], ['solid', 'Solid']]) {
     for (const theme of THEMES) {
       await step(`${theme}: every part of the ${name} look can be read`, async () => {
         await look(theme, surface);
@@ -346,7 +346,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('names beside the toolbar icons can be read on every finish, in every theme', async () => {
     for (const theme of THEMES) {
-      for (const surface of ['metallic', 'glass', 'crystal']) {
+      for (const surface of ['metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']) {
         await look(theme, surface, { toolbar: { labels: true } });
         await win.waitForSelector('#btn-quick .tb-name');
         const bad = await readable({ 'toolbar buttons': '.toolbar .tb-btn' });
@@ -354,7 +354,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
       }
     }
     // And with colours of your own.
-    for (const surface of ['metallic', 'glass', 'crystal']) {
+    for (const surface of ['metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']) {
       for (const [name, brand] of [['a deep panel', { accent: '#c2255c', panel: '#1b1b3a', background: '#0d0d1f' }], ['a pale panel', { accent: '#2f54c9', panel: '#f6ecc4', background: '#e9d9a0' }]]) {
         await look('light', surface, { toolbar: { labels: true }, brand });
         await win.waitForSelector('#btn-quick .tb-name');
@@ -366,7 +366,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   });
 
   await step('colours you choose in Customize Theme are readable on every finish', async () => {
-    for (const surface of ['metallic', 'glass', 'crystal']) {
+    for (const surface of ['metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']) {
       for (const [name, brand] of [['a deep panel', { accent: '#c2255c', panel: '#1b1b3a', background: '#0d0d1f' }], ['a pale panel', { accent: '#2f54c9', panel: '#f6ecc4', background: '#e9d9a0' }]]) {
         await look('light', surface, { brand });
         await measureEverything(`with ${name}, ${surface}`);

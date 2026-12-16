@@ -56,6 +56,7 @@ body.has-doc .toolbar::after { opacity: 1; }
 .pop-select { width: 100%; padding: 6px; font: 12.5px var(--font-sans); color: var(--text); background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 9px; }
 .seg { display: flex; background: var(--code-bg); border: 1px solid var(--code-border); border-radius: 9px; padding: 3px; gap: 2px; }
 .seg[data-key="theme"] { display: grid; grid-template-columns: repeat(4, 1fr); }
+.seg[data-key="surface"] { display: grid; grid-template-columns: repeat(3, 1fr); }   /* nine looks (recon-theme 0.6.0): three rows of three */
 .seg button { flex: 1; border: 0; background: transparent; padding: 6px 4px; border-radius: 6px; cursor: pointer; color: var(--text-soft); font-size: 12.5px; }
 .seg button:hover { color: var(--heading); }
 .seg button.active { background: var(--page); color: var(--accent); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }

@@ -1902,5 +1902,10 @@
  "Zip file:": "Fichier zip :",
  "Zotero answered with an error ({0}).": "Zotero a répondu par une erreur ({0}).",
  "Zotero isn’t running. Open Zotero, then try again.": "Zotero n’est pas ouvert. Ouvrez-le, puis réessayez.",
- "Zotero needs to allow this. In Zotero, open Settings → Advanced and tick “Allow other applications on this computer to communicate with Zotero”.": "Zotero doit l’autoriser. Dans Zotero, ouvrez Paramètres → Avancé et cochez « Allow other applications on this computer to communicate with Zotero »."
+ "Zotero needs to allow this. In Zotero, open Settings → Advanced and tick “Allow other applications on this computer to communicate with Zotero”.": "Zotero doit l’autoriser. Dans Zotero, ouvrez Paramètres → Avancé et cochez « Allow other applications on this computer to communicate with Zotero ».",
+ "Neon Glow": "Néon lumineux",
+ "Matte": "Mat",
+ "Retro CRT": "Rétro CRT",
+ "Holographic": "Holographique",
+ "Carbon": "Carbone"
 }
