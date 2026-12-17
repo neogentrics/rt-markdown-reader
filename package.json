@@ -204,5 +204,9 @@
     "ignore": "^7.0.17",
     "lamejs": "^1.2.1"
   },
-  "desktopName": "neo-markdown-reader.desktop"
+  "desktopName": "neo-markdown-reader.desktop",
+  "overrides": {
+    "tar": "^8.1.7",
+    "node-gyp": "^13.2.0"
+  }
 }
