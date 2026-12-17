@@ -431,7 +431,7 @@ Also in 3.17: a gear for Settings, the Recon Towers apps button fixed at the far
 | Feature | Size | Details |
 |---|:-:|---|
 | Shared review | L | Comments that other people can see and answer. It needs a sharing service, so it's an open question whether it's worth it. |
-| Phone companion | L | Read, highlight and listen on a phone, kept in step through the same sync folder. |
+| Phone companion | L | Read, highlight and listen on a phone, kept in step through the same sync folder. Not decided: the options, costs and questions for the owner are in [docs/mobile-companion.md](docs/mobile-companion.md). |
 | Writing together live | L | Several people editing one document at the same time. Like shared review, it needs a service in the middle. |
 
 ## Ongoing — Polish & distribution
