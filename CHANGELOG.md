@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-22
+
 ### Added
 - **One picker for colours, look and typeface** in the theme menu (the moon button): the colours, the look and the typeface are chosen on their own, so a look never changes your colours. Crystal has its blue version (with orange buttons) as a tick box under it.
 - **Six typefaces that come with the app:** Atkinson Hyperlegible Next, Lexend and OpenDyslexic (marked “Easier to read”), and Inter, Literata and JetBrains Mono. The typefaces you already had stay, and so does what you saved.
