@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.18.0] - 2026-12-22
+
+### Added
+- **One picker for colours, look and typeface** in the theme menu (the moon button): the colours, the look and the typeface are chosen on their own, so a look never changes your colours. Crystal has its blue version (with orange buttons) as a tick box under it.
+- **Six typefaces that come with the app:** Atkinson Hyperlegible Next, Lexend and OpenDyslexic (marked “Easier to read”), and Inter, Literata and JetBrains Mono. The typefaces you already had stay, and so does what you saved.
+- **Add your own font** (woff2, woff, ttf or otf, up to 5 MB each, up to 40). It is kept on your computer in the app’s data folder and never sent anywhere. You are responsible for the licence of any font you add.
+- **The look’s texture now sits behind windows and full-window screens**, and gently under the text you read. High Contrast, forced colours, printing and exports stay plain.
+
+### Changed
+- **Takes in the shared theme `v0.7.0`** (it was `v0.6.0`). Saved themes, looks and typefaces keep working. Exports keep to the typefaces they had; the new ones are for reading in the app.
+
 ## [3.17.4] - 2026-12-15
 
 ### Fixed

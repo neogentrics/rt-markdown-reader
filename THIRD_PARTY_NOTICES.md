@@ -92,3 +92,16 @@ Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2022 as part of
 Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
 
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+## Fonts that come with the app
+
+Six typefaces ship with the shared theme (recon-theme) and are used under the SIL Open Font License 1.1. Each one’s licence file ships with it (`dist/fonts/…`, from `src/renderer/shared/theme/fonts/<name>/LICENSE.txt`). A font a person adds themselves stays on their computer in the app’s data folder, is never uploaded, and is their own responsibility to license.
+
+| Font | License | Copyright | Source |
+|---|---|---|---|
+| Atkinson Hyperlegible Next | OFL-1.1 | Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors | https://github.com/googlefonts/atkinson-hyperlegible-next |
+| Lexend | OFL-1.1 | Copyright 2019 The Lexend Project Authors | https://github.com/googlefonts/lexend |
+| OpenDyslexic | OFL-1.1 | Copyright (c) 2019-07-29, Abbie Gonzalez (https://abbiecod.es), with Reserved Font Name OpenDyslexic. Copyright (c) 12/2012 - 2019 | https://github.com/antijingoist/opendyslexic |
+| Inter | OFL-1.1 | Copyright 2016 The Inter Project Authors | https://github.com/rsms/inter |
+| Literata | OFL-1.1 | Copyright 2017 The Literata Project Authors | https://github.com/googlefonts/literata |
+| JetBrains Mono | OFL-1.1 | Copyright 2020 The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono |

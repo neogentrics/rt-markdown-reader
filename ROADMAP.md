@@ -50,7 +50,8 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.15](#v315--writing-patterns) | Writing patterns | ✅ Released 2026-12-07 |
 | [v3.16](#v316--git-built-in) | Git built in | ✅ Released 2026-12-09 ([3.16.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.16.0)) |
 | [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | ✅ Released 2026-12-14 |
-| [v3.18](#v318--add-on-gallery) | Add-on gallery | Planned |
+| [v3.18](#v318--one-picker-and-your-own-typefaces) | One picker, six typefaces, your own fonts | ✅ Released 2026-12-22 |
+| [v3.19](#v319--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
@@ -410,7 +411,18 @@ Raised by the owner on 2026-11-30: the Writing studio is split into smaller rele
 
 Also in 3.17: a gear for Settings, the Recon Towers apps button fixed at the far right in its own colour, and the Split view button only when two documents are open.
 
-## v3.18 — Add-on gallery
+## v3.18 — One picker and your own typefaces
+
+Takes in the shared theme `v0.7.0`.
+
+| Feature | Size | Details |
+|---|:-:|---|
+| One picker | M | The moon button’s menu draws colours, look and typeface as three separate choices, from the shared lists. Crystal’s blue version is a tick box. |
+| Six typefaces | S | Atkinson Hyperlegible Next, Lexend and OpenDyslexic (easier to read), Inter, Literata and JetBrains Mono, under the SIL Open Font License. The fifteen typefaces already there stay. |
+| Add your own font | M | woff2, woff, ttf or otf, up to 5 MB, up to 40. Kept on your computer, checked again before it is kept, never uploaded; the licence is yours. |
+| The look behind screens | S | The look’s texture sits behind the window and full-window screens, and gently under the text you read. High Contrast, printing and exports stay plain. |
+
+## v3.19 — Add-on gallery
 
 | Feature | Size | Details |
 |---|:-:|---|

@@ -85,6 +85,8 @@ contextBridge.exposeInMainWorld('reader', {
   forgetLock: invoke('lock:forget'),
   removeLock: invoke('lock:remove'),
   readStylesheet: invoke('brand:stylesheet'),
+  // fonts a person adds (recon-theme v0.7.0): plain files in the app's data folder, never sent anywhere
+  fonts: { list: invoke('fonts:list'), read: invoke('fonts:read'), write: invoke('fonts:write'), remove: invoke('fonts:remove') },
   // settings
   setSettings: invoke('settings:set'),
   clearRecent: invoke('recent:clear'),

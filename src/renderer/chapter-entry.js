@@ -15,6 +15,7 @@ async function start() {
   root.dataset.tone = toneOf(look.theme);
   root.dataset.font = look.font;
   root.dataset.surface = look.surface;
+  if (look.crystal && look.surface === 'crystal') root.dataset.crystal = 'sapphire';
   root.dataset.colors = look.colorSafe ? 'safe' : 'normal';
   root.style.setProperty('--font-scale', look.fontScale);
 

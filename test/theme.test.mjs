@@ -18,7 +18,15 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.equal(lock.source, 'neogentrics/recon-theme');
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
-  assert.deepEqual(Object.keys(lock.pieces.theme.files), ['brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'glass.css', 'holographic.css', 'matte.css', 'metallic.css', 'neon.css', 'retro.css', 'theme.css', 'themes.json']);
+  const files = Object.keys(lock.pieces.theme.files);
+  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'theme.css', 'themes.json']) assert.ok(files.includes(name), name);
+  // The six families of font, each with its licence beside it.
+  const families = ['atkinson-hyperlegible-next', 'inter', 'jetbrains-mono', 'lexend', 'literata', 'opendyslexic'];
+  for (const family of families) {
+    assert.ok(files.includes(`fonts/${family}/LICENSE.txt`), `${family} keeps its licence`);
+    assert.ok(files.some((name) => name.startsWith(`fonts/${family}/`) && name.endsWith('.woff2')), family);
+  }
+  assert.equal(files.length, 22 + families.length * 4, 'the 22 files above and four for each family: nothing else came in');
 });
 
 test('theme: an edited, missing or added file is caught', () => {
@@ -41,6 +49,8 @@ test('theme: the app loads the shared copy, in order, and has no other copy besi
   const app = [...read('src/renderer/styles/app.css').matchAll(/@import '([^']+)';/g)].map((m) => m[1]);
   const at = (name) => app.indexOf(`../shared/theme/${name}.css`);
   assert.ok(at('theme') >= 0 && at('theme') < at('glass') && at('glass') < at('metallic'), 'theme, then glass, then metallic');
+  assert.ok(at('fonts') === at('theme') + 1, 'the fonts come right after the theme');
+  assert.ok(at('carbon') < at('backdrop') && at('backdrop') < at('picker') && at('picker') < at('buttons'), 'the looks, then the backdrop, the picker and, last, the shared buttons');
   assert.ok(app.indexOf('./ui.css') > at('theme') && app.indexOf('./ui.css') < at('glass'), 'the app’s own base styles sit between the themes and the looks');
   assert.match(read('src/renderer/styles/export.css'), /@import '\.\.\/shared\/theme\/theme\.css';/);
   assert.match(read('src/renderer/theme-ui.js'), /from '\.\/shared\/theme\/brand\.js';/);
@@ -56,8 +66,16 @@ test('theme: theme-sync copies a tag into its own folder and writes theme.lock, 
   const app = path.join(dir, 'app');
   const git = (...args) => execFileSync('git', ['-C', repo, '-c', 'user.name=test', '-c', 'user.email=test@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...args], { stdio: 'pipe' });
   fs.mkdirSync(path.join(repo, 'theme'), { recursive: true });
-  fs.writeFileSync(path.join(repo, 'modules.json'), JSON.stringify({ theme: { files: ['theme.css'] } }));
+  // The folder is one piece here, made of the groups modules.json names (the looks, the fonts, a group for each family).
+  const families = ['atkinson-hyperlegible-next', 'lexend', 'opendyslexic', 'inter', 'literata', 'jetbrains-mono'];
+  const modules = { theme: { files: ['theme.css'] }, fonts: { files: ['fonts.json'] }, ...Object.fromEntries(families.map((id) => [`font-${id}`, { files: [`fonts/${id}/font.css`] }])) };
+  fs.writeFileSync(path.join(repo, 'modules.json'), JSON.stringify(modules));
   fs.writeFileSync(path.join(repo, 'theme', 'theme.css'), ':root {}\n');
+  fs.writeFileSync(path.join(repo, 'theme', 'fonts.json'), '{}\n');
+  for (const id of families) {
+    fs.mkdirSync(path.join(repo, 'theme', 'fonts', id), { recursive: true });
+    fs.writeFileSync(path.join(repo, 'theme', 'fonts', id, 'font.css'), `/* ${id} */\n`);
+  }
   git('init', '-q', '-b', 'main');
   git('add', '-A');
   git('commit', '-q', '-m', 'first');
@@ -68,6 +86,7 @@ test('theme: theme-sync copies a tag into its own folder and writes theme.lock, 
 
   assert.deepEqual(sync({ root: app, tag: 'v1.0.0', source: repo }).problems, []);
   assert.equal(fs.readFileSync(path.join(app, 'src/renderer/shared/theme/theme.css'), 'utf8'), ':root {}\n');
+  assert.equal(fs.readFileSync(path.join(app, 'src/renderer/shared/theme/fonts/lexend/font.css'), 'utf8'), '/* lexend */\n');
   assert.equal(JSON.parse(fs.readFileSync(path.join(app, 'theme.lock'), 'utf8')).source, 'neogentrics/recon-theme');
   assert.equal(fs.existsSync(path.join(app, 'core.lock')), false);
   assert.equal(fs.readFileSync(path.join(app, 'src/main/core', 'keep.js'), 'utf8'), 'x');
