@@ -1427,8 +1427,8 @@ const storyHandover = new storyTracker.Handover();
 const chapterWindows = createChapterWindows({
   BrowserWindow, Menu, ipcMain, dialog: dlg, session, root: ROOT,
   look: () => {
-    const { font, surface, colorSafe, fontScale } = settings.get();
-    return { theme: resolvedTheme(), background: themes.deskOf(resolvedTheme()), font, surface, colorSafe, fontScale };
+    const { font, surface, crystal, colorSafe, fontScale } = settings.get();
+    return { theme: resolvedTheme(), background: themes.deskOf(resolvedTheme()), font, surface, crystal, colorSafe, fontScale };
   },
   send: (id, doc) => { if (!linkServer) throw new appLink.LinkError('failed', 'App Link is off. Turn it on in Preferences, then send again.'); return linkServer.returnDocument(id, doc); },
   linkMessage: (err) => linkMessage(err),
@@ -2002,6 +2002,20 @@ function registerIpc() {
     setSetting({ brand: { ...settings.get().brand, stylesheet: res.filePaths[0] } });
     return res.filePaths[0];
   });
+  // Fonts a person adds (recon-theme v0.7.0): plain files in <data folder>/fonts. The folder side checks every name and file again,
+  // so the page is not trusted. Nothing here touches the network.
+  let fontFolder = null;
+  const addedFonts = async () => {
+    if (!fontFolder) {
+      const { createFolderStorage } = await import(pathToFileURL(path.join(__dirname, '../renderer/shared/theme/fonts-folder.mjs')).href);
+      fontFolder = createFolderStorage(path.join(app.getPath('userData'), 'fonts'));
+    }
+    return fontFolder;
+  };
+  ipcMain.handle('fonts:list', async () => (await addedFonts()).list());
+  ipcMain.handle('fonts:read', async (_e, id) => (await addedFonts()).read(id));
+  ipcMain.handle('fonts:write', async (_e, meta, bytes) => (await addedFonts()).write(meta, new Uint8Array(bytes)));
+  ipcMain.handle('fonts:remove', async (_e, id) => (await addedFonts()).remove(id));
   ipcMain.handle('brand:stylesheet', async () => {
     const file = settings.get().brand.stylesheet;
     if (!file) return { path: '', css: '' };
@@ -2014,7 +2028,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'surface', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });

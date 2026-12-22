@@ -206,3 +206,6 @@ kbd {
 .theme-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .theme-sw { flex: none; width: 14px; height: 14px; border-radius: 4px; border: 1px solid var(--rule-strong);
   background: linear-gradient(135deg, var(--sw-desk) 0 38%, var(--sw-page) 38% 70%, var(--sw-accent) 70%); }
+
+/* The theme menu holds the shared picker (colours, look, typeface): wider than a plain menu, and it scrolls when it is taller than the window. */
+#theme-menu { width: min(26rem, 92vw); max-height: min(82vh, 44rem); overflow-y: auto; }

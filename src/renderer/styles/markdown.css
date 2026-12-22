@@ -24,6 +24,9 @@
 :root[data-font="gothic"] { --font-pick: "Century Gothic", "URW Gothic", "Avant Garde", Futura, sans-serif; }
 :root[data-font="trebuchet"] { --font-pick: "Trebuchet MS", "Fira Sans", sans-serif; }
 :root[data-font="courier"] { --font-pick: "Courier New", Courier, "Liberation Mono", monospace; }
+/* The typefaces that come with the shared theme (recon-theme fonts.css) and the fonts a person adds: the rule below reads --font-pick, so they hand it theirs. */
+:root:is([data-font="atkinson-hyperlegible-next"], [data-font="lexend"], [data-font="opendyslexic"], [data-font="inter"], [data-font="literata"], [data-font="jetbrains-mono"], [data-font="user"]) { --font-pick: var(--font-reading); }
+:root[data-font="mono"] { --font-pick: var(--font-mono); }
 :root[data-font]:not([data-font="sans"], [data-font="serif"]) .markdown-body { font-family: var(--font-pick); --font-display: var(--font-pick); }
 .markdown-body > :first-child { margin-top: 0 !important; }
 .markdown-body > :last-child { margin-bottom: 0 !important; }

@@ -226,7 +226,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('the Glass look frosts any theme, and never reaches High Contrast', async () => {
     await win.click('#btn-theme');
-    await win.click('#theme-menu [data-key="surface"] [data-value="glass"]');
+    await win.click('#theme-picker [data-sec="looks"] [data-value="glass"]');
     await win.waitForFunction(() => document.documentElement.dataset.surface === 'glass');
     const look = () => win.evaluate(() => ({
       toolbar: getComputedStyle(document.querySelector('.toolbar')).backdropFilter,
@@ -244,7 +244,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
       await win.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
       const now = await look();
       assert.match(now.toolbar, /blur\(28px\)/, theme);
-      assert.match(now.page, /color\(srgb .* \/ 0\.86\)|rgba\(.*0\.86\)/, `${theme}: ${now.page}`);
+      assert.match(now.page, /color\(srgb .* \/ 0\.93\)|rgba\(.*0\.93\)/, `${theme}: ${now.page}`);
     }
     await win.evaluate(() => window.reader.setSettings({ theme: 'contrast' }));
     await win.waitForFunction(() => document.documentElement.dataset.theme === 'contrast');
@@ -379,10 +379,11 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('the fonts change the page and its headings', async () => {
     await win.click('#btn-theme');
-    const fonts = await win.$$eval('#pop-font option', (o) => o.map((x) => x.value));
+    const pick = (id) => `#theme-picker [data-sec="fonts"] [data-value="${id}"]`;
+    const fonts = await win.$$eval('#theme-picker [data-sec="fonts"] [role="radio"]', (o) => o.map((x) => x.dataset.value));
     assert.ok(fonts.length >= 12, `${fonts.length} fonts`);
     for (const want of ['times', 'georgia', 'century']) assert.ok(fonts.includes(want), want);
-    await win.selectOption('#pop-font', 'times');
+    await win.click(pick('times'));
     await win.waitForFunction(() => document.documentElement.dataset.font === 'times');
     const look = await win.evaluate(() => {
       const page = document.querySelector('.page:not([hidden]) .markdown-body') || document.querySelector('.page:not([hidden])');
@@ -390,7 +391,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     });
     assert.match(look[0], /Times New Roman/);
     assert.match(look[1], /Times New Roman/);
-    await win.selectOption('#pop-font', 'courier');
+    await win.click(pick('courier'));
     await win.waitForFunction(() => /Courier/.test(getComputedStyle(document.querySelector('.page:not([hidden]) h1')).fontFamily));
     assert.equal(await setting('font'), 'courier');
     const word = path.join(tmp, 'talk.docx');
@@ -401,7 +402,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     const styles = strFromU8(unzipSync(fs.readFileSync(word))['word/styles.xml']);
     assert.match(styles, /Courier New/, 'Word uses the font');
     await win.click('#btn-theme');
-    await win.selectOption('#pop-font', 'sans');
+    await win.click(pick('sans'));
     await win.keyboard.press('Escape');
   });
 

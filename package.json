@@ -33,6 +33,10 @@
     "files": [
       "src/main/**",
       "src/renderer/shared/theme/themes.json",
+      "src/renderer/shared/theme/fonts.json",
+      "src/renderer/shared/theme/fonts-user.js",
+      "src/renderer/shared/theme/fonts-folder.mjs",
+      "src/renderer/shared/theme/fonts/*/LICENSE.txt",
       "src/locales/*.json",
       "dist/**",
       "samples/**",

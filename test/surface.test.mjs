@@ -16,7 +16,10 @@ test('the Look is one of the nine recon-theme has, and anything else is ignored'
 
 test('the Look can be picked everywhere a theme can: the theme button, Preferences and the View menu', () => {
   const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8');
-  assert.match(html, /<div class="seg" data-key="surface"><button data-value="solid">Solid<\/button><button data-value="metallic">Metallic<\/button><button data-value="glass">Glass<\/button><button data-value="crystal">Crystal<\/button><button data-value="neon">Neon Glow<\/button><button data-value="matte">Matte<\/button><button data-value="retro">Retro CRT<\/button><button data-value="holographic">Holographic<\/button><button data-value="carbon">Carbon<\/button>/);
+  // The theme button's menu is the shared picker, which draws its looks from the shared list: the same nine the other two places have.
+  assert.match(html, /<div id="theme-picker"><\/div>/);
+  const looks = JSON.parse(fs.readFileSync(new URL('../src/renderer/shared/theme/looks.json', import.meta.url), 'utf8')).looks.map((l) => l.id);
+  assert.deepEqual(looks, ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']);
   assert.match(html, /<select id="pref-surface"><option value="solid">Solid<\/option><option value="metallic">Metallic<\/option><option value="glass">Glass<\/option><option value="crystal">Crystal<\/option><option value="neon">Neon Glow<\/option><option value="matte">Matte<\/option><option value="retro">Retro CRT<\/option><option value="holographic">Holographic<\/option><option value="carbon">Carbon<\/option>/);
   assert.match(fs.readFileSync(new URL('../src/main/main.js', import.meta.url), 'utf8'), /radio\('Solid', 'surface', 'solid'\), radio\('Metallic', 'surface', 'metallic'\), radio\('Glass', 'surface', 'glass'\), radio\('Crystal', 'surface', 'crystal'\), radio\('Neon Glow', 'surface', 'neon'\), radio\('Matte', 'surface', 'matte'\), radio\('Retro CRT', 'surface', 'retro'\), radio\('Holographic', 'surface', 'holographic'\), radio\('Carbon', 'surface', 'carbon'\)/);
 });

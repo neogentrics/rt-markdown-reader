@@ -45,6 +45,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   await prefer();
 
   const look = (theme, surface, extra = {}) => win.evaluate(async ([t, s, x]) => {
+    window.__lookTheme = t;
     await window.reader.setSettings({ theme: t, surface: s, ...x });
   }, [theme, surface, extra]).then(() => win.waitForFunction(([t, s]) => document.documentElement.dataset.theme === t && document.documentElement.dataset.surface === s, [theme, surface]))
     // And the finish really is on, so nothing below can pass by measuring the flat look.
@@ -197,7 +198,8 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   };
   const BAR = { 'read-aloud buttons': '#speak-bar .tb-btn', 'read-aloud menus': '#speak-bar select', 'read-aloud status': '#speak-status' };
   const PREFS = { 'preferences list': '.prefs-nav button', 'preferences labels': '.prefs-pane:not([hidden]) .field', 'preferences hints': '.prefs-pane:not([hidden]) .hint-text', 'preferences menus': '.prefs-pane:not([hidden]) select' };
-  const POP = { 'theme menu labels': '#theme-menu .pop-label', 'theme menu switches': '#theme-menu .seg button' };
+  const POP_TOP = { 'theme menu labels': '#theme-menu .pop-label', 'theme menu switches': '#theme-menu .seg button', 'picker headings': '#theme-menu .rt-sec h3', 'picker choices': '#theme-menu .rt-opt .rt-name' };
+  const POP = { 'theme menu labels': '#theme-menu .pop-label', 'theme menu switches': '#theme-menu .seg button', 'picker headings': '#theme-menu .rt-sec h3', 'picker notes': '#theme-menu .rt-note', 'picker choices': '#theme-menu .rt-opt .rt-name', 'picker blurbs': '#theme-menu .rt-opt .rt-blurb' };
 
   /** Open each place the finish shows, measure it, and close it again. */
   async function measureEverything(where) {
@@ -205,7 +207,10 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     bad.push(...await readable(MAIN));
     await win.click('#btn-theme');
     await win.waitForSelector('#theme-menu:not([hidden])');
-    bad.push(...await readable(POP));
+    // The menu is taller than the window. Every look is read all the way down in the lightest and the darkest theme (the two ends); in the
+    // others what shows at the top (page width, the colours) is read: scrolling every theme through every look takes about 19 minutes.
+    if (['light', 'dark'].includes(await win.evaluate(() => window.__lookTheme))) bad.push(...await readableScrolling(POP, '#theme-menu'));
+    else bad.push(...await readable(POP_TOP));
     await win.keyboard.press('Escape');
     await win.evaluate(() => { document.getElementById('theme-menu').hidden = true; });
     await menu('read-aloud');
@@ -223,8 +228,8 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
   await step('Metallic is a choice beside Solid and Glass, on the theme button, in Preferences and in the View menu', async () => {
     await win.click('#btn-theme');
-    assert.deepEqual(await win.$$eval('#theme-menu [data-key="surface"] button', (b) => b.map((x) => x.dataset.value)), ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']);
-    await win.click('#theme-menu [data-key="surface"] [data-value="metallic"]');
+    assert.deepEqual(await win.$$eval('#theme-picker [data-sec="looks"] [role="radio"]', (b) => b.map((x) => x.dataset.value)), ['solid', 'metallic', 'glass', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']);
+    await win.click('#theme-picker [data-sec="looks"] [data-value="metallic"]');
     await win.waitForFunction(() => document.documentElement.dataset.surface === 'metallic');
     assert.equal(await win.evaluate(() => window.reader.init().then((r) => r.settings.surface)), 'metallic', 'the choice is remembered');
     await win.keyboard.press('Escape');
@@ -257,11 +262,12 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.waitForSelector('#speak-bar:not([hidden])');
     assert.ok((await has('#speak-bar')).image.includes('linear-gradient'));
     await win.click('#speak-stop');
-    // The page and the editor stay flat: text sits on a plain surface.
-    const page = await win.evaluate(() => getComputedStyle(document.querySelector('.page:not([hidden])')).backgroundImage);
-    assert.equal(page, 'none', 'the page is flat');
-    // And Solid is untouched.
+    // Since recon-theme 0.7 the look's texture lies gently under the page you read (the owner asked for it); the checks of every theme and
+    // look below measure the words on it. The editor's own boxes stay plain, and Solid is untouched.
+    const pageImage = () => win.evaluate(() => getComputedStyle(document.querySelector('.page:not([hidden])')).backgroundImage);
+    assert.ok((await pageImage()).includes('gradient'), 'the page carries the look’s texture, gently');
     await look('light', 'solid');
+    assert.equal(await pageImage(), 'none', 'with Solid the page is plain');
     assert.equal((await has('.toolbar')).sheen, '', 'Solid has none of the Metallic layers');
     await look('light', 'metallic');
   });

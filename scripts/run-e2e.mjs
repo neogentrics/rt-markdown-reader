@@ -48,7 +48,9 @@ const ORDER = [
   "writing.e2e.cjs",
   "a11y.e2e.cjs"
 ];
-const limitMs = (Number(process.env.E2E_FILE_MINUTES) || 6) * 60 * 1000;
+// The contrast test reads every part of every look in every theme, the theme menu's picker among them: it takes longer than the rest.
+const SLOW = { 'metallic.e2e.cjs': 20 };
+const limitFor = (file) => (Number(process.env.E2E_FILE_MINUTES) || SLOW[file] || 6) * 60 * 1000;
 
 const onDisk = readdirSync(join(root, 'test', 'e2e')).filter((f) => f.endsWith('.e2e.cjs'));
 const missing = onDisk.filter((f) => !ORDER.includes(f));
@@ -69,6 +71,7 @@ function run(file) {
     const started = Date.now();
     const child = spawn(process.execPath, ['-r', './test/helpers/e2e-guard.cjs', join('test', 'e2e', file)], { cwd: root, stdio: 'inherit', detached: process.platform !== 'win32' });
     let timedOut = false;
+    const limitMs = limitFor(file);
     const timer = setTimeout(() => { timedOut = true; killTree(child); }, limitMs);
     child.on('exit', (code) => {
       clearTimeout(timer);

@@ -1,5 +1,6 @@
 @import 'katex/dist/katex.min.css';
 @import '../shared/theme/theme.css';
+@import '../shared/theme/fonts.css';
 @import './ui.css';
 @import './tabs.css';
 @import './editor.css';
@@ -27,6 +28,9 @@
 @import '../shared/theme/retro.css';
 @import '../shared/theme/holographic.css';
 @import '../shared/theme/carbon.css';
+@import '../shared/theme/backdrop.css';
+@import '../shared/theme/picker.css';
+@import '../shared/theme/buttons.css';
 @import './print.css';
 /* Last of all, as recon-theme asks: it gives the buttons their own colour over the app's styles and the looks. */
 @import '../shared/theme/buttons.css';

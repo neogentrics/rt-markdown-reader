@@ -29,18 +29,10 @@
       <div class="tb-menu-wrap">
         <button class="tb-btn" id="btn-theme" title="Theme & layout" aria-label="Theme and layout"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg></button>
         <div class="popover" id="theme-menu" hidden>
-          <div class="pop-label">Theme</div>
-          <div class="seg" data-key="theme">
-            <button data-value="system">Auto</button><button data-value="light">Paper</button><button data-value="sepia">Sepia</button><button data-value="mist">Mist</button><button data-value="dark">Night</button><button data-value="forest">Forest</button><button data-value="dusk">Dusk</button><button data-value="blue">Blue</button><button data-value="red">Red</button><button data-value="yellow">Yellow</button><button data-value="contrast" title="High contrast">Contrast</button>
-          </div>
-          <div id="theme-more"></div>
-          <div class="pop-label">Look</div>
-          <div class="seg" data-key="surface"><button data-value="solid">Solid</button><button data-value="metallic">Metallic</button><button data-value="glass">Glass</button><button data-value="crystal">Crystal</button><button data-value="neon">Neon Glow</button><button data-value="matte">Matte</button><button data-value="retro">Retro CRT</button><button data-value="holographic">Holographic</button><button data-value="carbon">Carbon</button></div>
-          <div class="pop-label">Typeface</div>
-          <select class="pop-select" id="pop-font" aria-label="Typeface"></select>
           <div class="pop-label">Page width</div>
           <div class="seg" data-key="pageWidth"><button data-value="narrow">Narrow</button><button data-value="normal">Normal</button><button data-value="wide">Wide</button><button data-value="full">Full</button></div>
           <button class="link-btn pop-more" id="btn-customize">Customize colours &amp; fonts…</button>
+          <div id="theme-picker"></div>
         </div>
       </div>
       <button class="tb-btn" id="btn-present" title="Present as slides (Ctrl+Shift+P)" aria-label="Present as slides"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M12 16v4M8 20h8M10.5 7.8v4.4L14 10z"/></svg></button>
@@ -204,7 +196,7 @@
     </section>
 
     <main class="desk" id="desk">
-      <section class="welcome" id="welcome">
+      <section class="welcome screen" id="welcome">
         <div class="welcome-card">
           <img class="welcome-logo" src="icon.png" alt="">
           <h1>RT Markdown Reader</h1>
@@ -986,7 +978,7 @@ Term
           <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option><option value="crystal">Crystal</option><option value="neon">Neon Glow</option><option value="matte">Matte</option><option value="retro">Retro CRT</option><option value="holographic">Holographic</option><option value="carbon">Carbon</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>
           <p class="hint-text">For colour blindness. Compare, charts and highlights use colours that stay different with all three main kinds, in any theme.</p>
-          <label class="field">Typeface<select id="pref-font"><option value="sans">Sans-serif (modern)</option><option value="serif">Serif (book)</option><option value="times">Times New Roman</option><option value="georgia">Georgia</option><option value="century">Century Schoolbook</option><option value="garamond">Garamond</option><option value="palatino">Palatino Linotype</option><option value="cambria">Cambria</option><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="gothic">Century Gothic</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option></select></label>
+          <label class="field">Typeface<select id="pref-font"><option value="sans">Sans-serif (modern)</option><option value="serif">Serif (book)</option><option value="mono">Monospace</option><option value="inter">Inter</option><option value="literata">Literata</option><option value="jetbrains-mono">JetBrains Mono</option><option value="times">Times New Roman</option><option value="georgia">Georgia</option><option value="century">Century Schoolbook</option><option value="garamond">Garamond</option><option value="palatino">Palatino Linotype</option><option value="cambria">Cambria</option><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="gothic">Century Gothic</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option><optgroup label="Easier to read"><option value="atkinson-hyperlegible-next">Atkinson Hyperlegible Next</option><option value="lexend">Lexend</option><option value="opendyslexic">OpenDyslexic</option></optgroup><option value="theme">The theme’s own</option></select></label>
           <label class="field">Page width<select id="pref-width"><option value="narrow">Narrow</option><option value="normal">Normal</option><option value="wide">Wide</option><option value="full">Full Window</option></select></label>
           <div class="field-row"><span>Text size</span><button type="button" class="link-btn" id="pref-smaller">Smaller Text</button><button type="button" class="link-btn" id="pref-larger">Larger Text</button><button type="button" class="link-btn" id="pref-reset">Reset Text Size</button></div>
           <div class="prefs-actions"><button type="button" class="link-btn" data-run="customize-theme">Customize Theme…</button><button type="button" class="link-btn" data-run="customize-toolbar">Customize Toolbar…</button><button type="button" class="link-btn" data-run="addons">Add-ons…</button></div>

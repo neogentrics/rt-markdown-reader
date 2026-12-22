@@ -5,6 +5,7 @@ import { createEditMode } from './editmode.js';
 import { createSidebar } from './sidebar.js';
 import { createGitUi, GIT_MARKS } from './git-ui.js';
 import { toneOf, buildThemePicker } from './theme-picker.js';
+import { createPickerUi } from './picker-ui.js';
 import { createPalette } from './palette.js';
 import { createSplit } from './split.js';
 import { createHighlights } from './highlights.js';
@@ -86,6 +87,7 @@ let serversUi = null;
 let sendUi = null;
 let siteUi = null;
 let themeUi = null;
+let pickerUi = null;
 let lockUi = null;
 let aiUi = null;
 let historyUi = null;
@@ -909,9 +911,8 @@ $('btn-customize').onclick = () => { els.themeMenu.hidden = true; themeUi.open()
 $('btn-print').onclick = () => (activeTab() ? api.print() : toast('Open a document first'));
 $('btn-theme').onclick = (e) => { e.stopPropagation(); els.themeMenu.hidden = !els.themeMenu.hidden; };
 document.addEventListener('click', (e) => { if (!els.themeMenu.hidden && !e.target.closest('.tb-menu-wrap')) els.themeMenu.hidden = true; });
-buildThemePicker($('theme-menu'), $('theme-more'), $('pref-theme'));
-$('pop-font').append(...[...$('pref-font').children].map((o) => o.cloneNode(true)));
-$('pop-font').onchange = (e) => api.setSettings({ font: e.target.value });
+buildThemePicker($('pref-theme'));
+pickerUi = createPickerUi({ api, host: $('theme-picker'), settings: () => settings });
 for (const seg of document.querySelectorAll('.seg[data-key]')) {
   seg.addEventListener('click', (e) => {
     const b = e.target.closest('button');
@@ -1193,11 +1194,10 @@ function applySettings(s) {
   const prevTone = root.dataset.tone;
   root.dataset.theme = s.resolvedTheme || 'light';
   root.dataset.tone = toneOf(root.dataset.theme);
-  root.dataset.font = s.font;
+  pickerUi?.apply(s);
   root.dataset.surface = s.surface;
   root.dataset.colors = s.colorSafe ? 'safe' : 'normal';
   document.querySelector('.sw.hl-pink').title = s.colorSafe ? 'Orange' : 'Pink';    // it's orange with these colours
-  $('pop-font').value = s.font;
   root.dataset.width = s.pageWidth;
   root.style.setProperty('--font-scale', s.fontScale);
   document.body.classList.toggle('toc-hidden', !s.showToc);
