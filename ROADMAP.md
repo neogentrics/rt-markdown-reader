@@ -430,6 +430,7 @@ Takes in the shared theme `v0.7.0`.
 | Fedora package | M | A native `.rpm`; the AppImage no longer needs libfuse2. The window opens on Fedora 45. |
 | Git without Git | M | The Git panel works on a computer with no Git installed; an installed Git is used when there is one. |
 | Supported systems | S | Windows 10 version 22H2 or later, 64-bit, no server editions: the installer and portable file say so. An installed copy keeps working. |
+| Tab fixes (3.19.1) | S | Every tab can be reached (arrows and a list), reordering shows where the tab will land, and tabs can be dragged between windows. |
 
 ## v3.20 — Add-on gallery
 
