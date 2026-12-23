@@ -15,4 +15,4 @@
 
 ## Git
 
-The Files panel runs the Git already on your computer, on the folder you opened, to mark changes and make a commit when you ask. Nothing is sent anywhere. The app never pushes, so a commit stays on your computer until you push it yourself. It doesn't run a folder's own Git hooks or settings that name a program.
+The Files panel runs the Git already on your computer (or, if there is none, a Git built into the app), on the folder you opened, to mark changes and make a commit when you ask. Nothing is sent anywhere. The app never pushes, so a commit stays on your computer until you push it yourself. It doesn't run a folder's own Git hooks or settings that name a program.

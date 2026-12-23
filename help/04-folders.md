@@ -34,7 +34,7 @@ To insert standard Markdown links instead of `[[wiki links]]`, use [Preferences 
 
 ## Git: what has changed
 
-If the folder you opened is a [Git](https://git-scm.com) repository, the **Files** panel shows what has changed since the last commit. Nothing is set up and nothing is sent anywhere: the app asks the Git on your computer, and only about the folder you opened.
+If the folder you opened is a [Git](https://git-scm.com) repository, the **Files** panel shows what has changed since the last commit. Nothing is set up and nothing is sent anywhere: the app asks the Git on your computer, or uses its own built-in one if there is no Git, and only about the folder you opened.
 
 - A small **M** (changed) or **N** (new file) sits beside each file that differs from the last commit, and a dot beside each folder that has a change inside. A deleted file isn't in the tree, so it is in the list.
 - **Git · main · 3 changes** above the files opens that list. **Compare** beside a changed file shows it side by side with the last commit.
@@ -44,7 +44,7 @@ What the app will not do, on purpose: it never **pushes**, never **discards** or
 
 It tells you plainly when it can't help:
 
-- **Git isn't installed:** the panel says so, with a link to git-scm.com. Nothing else changes.
+- **Git isn't installed:** changes, comparing and committing still work, done by the app itself (using your own Git settings file for your name and email). A few repositories still need Git (a linked worktree or a submodule, or, to commit, a filter such as Git LFS): the panel says so, with a link to git-scm.com.
 - **Your name and email aren't set in Git:** the commit form asks for them for that one commit. They aren't saved.
 - **The folder signs its commits, you're not on a branch, or a merge is half-done:** the app won't commit, and says why. Use Git for those.
 
