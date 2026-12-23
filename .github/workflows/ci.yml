@@ -164,6 +164,12 @@ jobs:
       - run: npm run dist:linux
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: The .deb and .rpm are both rt-markdown-reader, and the .deb replaces the old name
+        run: |
+          deb=$(ls release/*.deb)
+          test "$(dpkg-deb -f "$deb" Package)" = rt-markdown-reader
+          for field in Replaces Conflicts Provides; do test "$(dpkg-deb -f "$deb" $field)" = neo-markdown-reader; done
+          test "$(rpm -qp --qf '%{NAME}' release/*.rpm)" = rt-markdown-reader
       - uses: actions/upload-artifact@v7
         with:
           name: linux-packages
