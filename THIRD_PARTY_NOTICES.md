@@ -22,7 +22,7 @@ application (`resources/app.asar/dist/app.js.LEGAL.txt` and the Electron `LICENS
 | katex | 0.19.1 | MIT | https://katex.org |
 | highlight.js | 11.12.0 | BSD-3-Clause | https://highlightjs.org/ |
 | mermaid | 12.2.0 | MIT | https://github.com/mermaid-js/mermaid |
-| dompurify | 3.4.17 | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify |
+| dompurify | 3.5.2 | (MPL-2.0 OR Apache-2.0) | https://github.com/cure53/DOMPurify |
 | js-yaml | 5.5.0 | MIT | https://github.com/nodeca/js-yaml |
 | electron-updater | 6.8.11 | MIT | https://github.com/electron-userland/electron-builder |
 | CodeMirror 6 (`codemirror`, `@codemirror/*`, `@lezer/*`) | 6.x | MIT | https://codemirror.net |
