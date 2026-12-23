@@ -20,7 +20,7 @@ const WHY_NOT = {
 };
 
 const PROBLEMS = {
-  'no-git': 'This folder uses Git, but Git isn’t installed on this computer. Install it from git-scm.com to see changes here.',
+  'no-git': 'This folder’s repository needs Git, which isn’t installed on this computer. Install it from git-scm.com to see changes here.',
   'unsafe-owner': 'Git doesn’t trust this folder because another user owns it, so changes aren’t shown. If it’s yours, tell Git it’s safe from a terminal.',
   slow: 'Git took too long to answer, so changes aren’t shown. Refresh to try again.',
   failed: 'Git couldn’t read this folder, so changes aren’t shown.',
@@ -171,6 +171,7 @@ export function createGitUi(ctx) {
     message: 'Write a message that says what changed.', nothing: 'Those files have changed since you looked. Tick the ones you want and try again.',
     identity: 'Git needs your name and email for a commit.', detached: WHY_NOT.detached, busy: WHY_NOT.busy, signing: WHY_NOT.signing,
     'not-ready': 'Git isn’t ready in this folder.', off: 'Git is switched off.',
+    'needs-git': 'This folder uses a Git filter (Git LFS is one), so committing needs Git installed. Install it from git-scm.com.',
     failed: 'The commit didn’t go through, and nothing was changed. Try it in a terminal to see why.',
   };
 
