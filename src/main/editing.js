@@ -59,10 +59,14 @@ class Editing {
     return this.sessionGrants(state).has(this.key(p)) || !!this.rememberedScope(p);
   }
 
-  /** Forget "Just this time" grants for files no longer open in this window. */
+  /**
+   * Forget "Just this time" grants for files that were open in this window and no longer are. A list sent just before
+   * Save As finished doesn't name the new file yet, and must not take away the permission Save As has given.
+   */
   pruneSession(state, openPaths) {
     const open = new Set(openPaths.map((p) => this.key(p)));
-    for (const k of this.sessionGrants(state)) if (!open.has(k)) this.sessionGrants(state).delete(k);
+    for (const k of state.openKeys ?? []) if (!open.has(k)) this.sessionGrants(state).delete(k);
+    state.openKeys = open;
   }
 
   /** Ask to edit a file. Resolves to { ok, scope?, reason? }. */
