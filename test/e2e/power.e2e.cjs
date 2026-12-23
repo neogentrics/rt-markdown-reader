@@ -146,6 +146,10 @@ const launch = (files = []) => electron.launch({
     await win.click('.cm-content');
     await win.keyboard.press('ControlOrMeta+End');
     await win.keyboard.type('\nMoved to the 21st.');
+    await new Promise((r) => setTimeout(r, 1800));                  // past the moment an unsaved copy would be kept
+    const draftDir = path.join(profile, 'drafts');
+    const copies = fs.existsSync(draftDir) ? fs.readdirSync(draftDir).map((f) => fs.readFileSync(path.join(draftDir, f), 'utf8')).join('') : '';
+    assert.doesNotMatch(copies, /21st|launch date/, 'a locked document is never copied in the clear');
     await menu('save');
     await win.waitForFunction(() => !document.querySelector('.tab.active').classList.contains('dirty'));
     const text = fs.readFileSync(lockedPath, 'utf8');

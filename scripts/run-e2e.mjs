@@ -42,7 +42,7 @@ const ORDER = [
   "apps.e2e.cjs",
   "toolbar.e2e.cjs",
   "tabs.e2e.cjs",
-  "closing.e2e.cjs",
+  "closing.e2e.cjs", "recover.e2e.cjs",
   "forms.e2e.cjs",
   "align.e2e.cjs", "lists.e2e.cjs",
   "phrases.e2e.cjs",

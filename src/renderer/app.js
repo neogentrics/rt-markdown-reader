@@ -354,6 +354,26 @@ function reportPending() {
 }
 
 // Never-saved work is also copied to disk while it's open, for a forced shutdown or a crash.
+/**
+ * Work that was still unsaved when the system ended the app. A file that hasn't changed since gets the changes back in its
+ * editor; otherwise they open as a copy, so nothing is written over.
+ */
+async function recover(d) {
+  if (d.path) {
+    const res = await api.readDoc(d.path, { remember: true }).catch(() => ({ error: true }));
+    const same = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+    if (!res.error && same(res.doc.content, d.content)) { api.dropDraft(d.id); return false; }      // it was saved after all
+    if (!res.error && Math.abs(res.doc.mtime - d.mtime) <= 1) {
+      const tab = await openInTab(res.doc);
+      await editMode.enter(tab);                                   // asks again if editing was allowed only that once
+      if (tab.editing) { tab.draftId = d.id; tab.editor.setText(d.content); return true; }
+    }
+  }
+  const name = d.path ? d.name.replace(/(\.[^.]*)?$/, ' (recovered)$1') : d.name;
+  await editMode.newDocument('blank', { name, content: d.content, draftId: d.id });
+  return true;
+}
+
 let draftTimer = 0;
 function keepDraftsSoon() {
   if (!draftTimer) draftTimer = setTimeout(keepDrafts, 1000);
@@ -363,9 +383,13 @@ function keepDrafts() {
   draftTimer = 0;
   if (!editMode) return;
   for (const tab of tabs) {
-    if (tab.untitled && editMode.hasUnsaved(tab) && !(tab.received && !tab.dirty)) {
+    const unsavedNew = tab.untitled && editMode.hasUnsaved(tab) && !(tab.received && !tab.dirty);
+    // Unsaved changes to a file too: the system can end the app without asking (signing out of Linux does).
+    // Never for a password-locked document, which must not be written anywhere in the clear.
+    const unsavedEdits = !tab.untitled && tab.editing && tab.dirty && !!tab.doc.path && !tab.doc.locked;
+    if (unsavedNew || unsavedEdits) {
       tab.draftId ||= crypto.randomUUID();
-      api.keepDraft({ id: tab.draftId, name: tab.doc.name, content: docText(tab) });
+      api.keepDraft({ id: tab.draftId, name: tab.doc.name, content: docText(tab), ...(unsavedEdits ? { path: tab.doc.path, mtime: tab.baseMtime } : {}) });
     } else if (tab.draftId) {
       api.dropDraft(tab.draftId);
       tab.draftId = null;
@@ -1596,7 +1620,8 @@ api.init().then(async ({ settings: s, platform: p, startup, update, updateLater 
   syncSoon();
   reportPending();                            // from here on, closing asks this page first
   const recovered = await api.takeDrafts();
-  for (const d of recovered) await editMode.newDocument('blank', { name: d.name, content: d.content, draftId: d.id });
-  if (recovered.length) toast('Brought back work that hadn’t been saved');
+  let back = 0;
+  for (const d of recovered) if (await recover(d)) back += 1;
+  if (back) toast('Brought back work that hadn’t been saved');
   tourUi.offer();
 });

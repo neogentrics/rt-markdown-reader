@@ -13,6 +13,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - A save that fails (read-only, gone, or changed by another program) keeps the document open and says why, with **Save As** where that's safe.
 - A chapter from RT Story Tracker is **sent back** when its window closes. If it can't be sent, the window stays open. It's still never written to disk.
 
+- **Unsaved changes survive being cut off.** When the system ends the app without asking (signing out of Linux does, as
+  does a forced shutdown or a crash), the changes come back at the next start. Not for password-locked documents.
+
 ### Fixed
 - **Lists while editing:** Tab now makes a real sub-level in numbered lists (and Shift+Tab steps back), numbers follow,
   and the list buttons keep sub-levels. Enter on an empty item really ends the list. Tab no longer turns a paragraph

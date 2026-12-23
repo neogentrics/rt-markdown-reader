@@ -2192,11 +2192,17 @@ function registerIpc() {
     });
     return response === 1;
   });
-  // Copies of never-saved work, for a forced shutdown or a crash.
+  // Copies of unsaved work, for when the system ends the app without asking (Linux sign-out, a forced shutdown, a crash).
   const isDraftId = (id) => isStr(id, 64) && /^[A-Za-z0-9-]+$/.test(id);
   ipcMain.handle('drafts:keep', (e, d = {}) => {
     if (!stateFor(e) || !isDraftId(d.id) || !isStr(d.name, 300) || typeof d.content !== 'string' || d.content.length > 5e6) return false;
-    drafts.keep(d.id, { name: d.name, content: d.content });
+    const draft = { name: d.name, content: d.content };
+    if (d.path !== undefined) {
+      // only a file this window may write, and never a password-locked one
+      if (!isStr(d.path, 4096) || !editing.isGranted(stateFor(e), d.path) || isLockedPath(d.path)) return false;
+      Object.assign(draft, { path: d.path, mtime: Number(d.mtime) });
+    }
+    drafts.keep(d.id, draft);
     return true;
   });
   ipcMain.handle('drafts:drop', (e, id) => { if (stateFor(e) && isDraftId(id)) drafts.drop(id); });

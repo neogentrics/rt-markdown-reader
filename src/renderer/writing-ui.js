@@ -418,7 +418,7 @@ export function createWritingUi({ api, activeTab, toast, enterEdit, deskFor, rev
     }
     const capital = /^\p{Lu}/u.test(wanted) && /^\p{Ll}/u.test(instead);
     tab.editor.replaceRange(spot.start, spot.end, capital ? instead[0].toUpperCase() + instead.slice(1) : instead);
-    toast('Changed. Undo with Ctrl+Z; nothing is saved until you save');
+    toast('Changed. Undo with Ctrl+Z; nothing is saved until you save or close');
   }
 
   /** "Fine here" (reject) or "fine in this folder" (ignore). */

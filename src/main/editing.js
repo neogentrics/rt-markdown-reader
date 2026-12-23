@@ -83,7 +83,7 @@ class Editing {
       type: 'question',
       title: 'Allow editing?',
       message: `Allow RT Markdown Reader to edit “${name}”?`,
-      detail: `Changes will be saved to:\n${p}\n\nThe original is backed up before the first save, and nothing is written until you choose Save.`,
+      detail: `Changes will be saved to:\n${p}\n\nThe original is backed up before the first save, and nothing is written until you save or close.`,
       buttons: ['Just This Time', 'Always for This File', 'Always for This Folder', 'Cancel'],
       defaultId: 0,
       cancelId: 3,

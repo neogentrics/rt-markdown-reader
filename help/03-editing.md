@@ -32,6 +32,10 @@ Your text, still in Markdown.
 
 ## Closing
 
+If the computer ends the app without asking (signing out of Linux does), what you hadn’t saved is brought back the next
+time you open it. A file that changed in the meantime gets a “(recovered)” copy instead. Password-locked documents are
+never copied, so save those before you sign out.
+
 Closing never loses work, whether you close a tab, a window or the app, restart to update, or shut the computer down.
 
 - A file that already has a place is **saved** as it closes.
@@ -58,7 +62,7 @@ Closing never loses work, whether you close a tab, a window or the app, restart 
 **View → Writing Patterns** points out habits in what you've written: repeated words and phrases, sentences that start the same way or run to very even lengths, stock phrases, a few overused sentence shapes, and the phrases on your never-write list. Each is listed with its reason and marked in the text. It knows English only, runs on your computer, and sends nothing anywhere.
 
 - Click the words on a card to go to them, and use the arrows if there's more than one place.
-- **Accept** takes you to the words in the editor, so you can fix them. It asks to edit first. If the phrase on your list has a replacement, that's put in for you. `Ctrl+Z` undoes it, and nothing is saved until you save.
+- **Accept** takes you to the words in the editor, so you can fix them. It asks to edit first. If the phrase on your list has a replacement, that's put in for you. `Ctrl+Z` undoes it, and nothing is saved until you save or close.
 - **Reject** means it's fine here. That mark stays hidden in that spot.
 - **Ignore** means it's fine in this folder: it stops being marked here and in the folders inside.
 - **Hidden by you**, at the bottom, brings back anything you rejected or ignored. **What to check** switches each check on or off.
