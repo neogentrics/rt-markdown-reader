@@ -19,6 +19,9 @@ jobs:
     name: Test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
+    # The Windows runner is Windows Server, which the app does not support; its own tests have to get past that.
+    env:
+      RECON_SYSTEM_CHECK: skip
     strategy:
       fail-fast: false
       matrix:
@@ -55,6 +58,10 @@ jobs:
     name: Package Windows .exe
     needs: test
     runs-on: windows-latest
+    # The installer steps below stand in for a supported desktop: the runner is Windows Server.
+    env:
+      RECON_TEST_WINDOWS_BUILD: '19045'
+      RECON_TEST_WINDOWS_TYPE: Client
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -70,6 +77,23 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
       - name: The packaged app starts
         run: node scripts/check-packaged.cjs "release/win-unpacked/RT Markdown Reader.exe"
+      # The real block first (the runner is a server), then a made-up old Windows. Nothing may be installed.
+      - name: The installer and portable file turn an unsupported Windows away
+        shell: pwsh
+        timeout-minutes: 5
+        run: |
+          $setup = (Get-Item release/RTMarkdownReader-*-Setup.exe).FullName
+          $portable = (Get-Item release/RTMarkdownReader-*-Portable.exe).FullName
+          $env:RECON_SYSTEM_CHECK_QUIET = '1'
+          foreach ($case in @(@('', '', 'this runner, a server'), @('19044', 'Client', 'Windows 10 21H2'))) {
+            $env:RECON_TEST_WINDOWS_BUILD = $case[0]; $env:RECON_TEST_WINDOWS_TYPE = $case[1]
+            $install = Start-Process $setup -ArgumentList '/S' -Wait -PassThru
+            if ($install.ExitCode -ne 1633) { throw "on $($case[2]) the installer said $($install.ExitCode), not 1633" }
+            if (Get-ChildItem "$env:LOCALAPPDATA/Programs" -Recurse -Filter 'RT Markdown Reader.exe' -ErrorAction SilentlyContinue) { throw "on $($case[2]) the app was installed anyway" }
+            $run = Start-Process $portable -Wait -PassThru
+            if ($run.ExitCode -ne 1633) { throw "on $($case[2]) the portable file said $($run.ExitCode), not 1633" }
+            Write-Host "turned away: $($case[2])"
+          }
       - name: Install silently and check the File Explorer preview registration
         shell: powershell
         run: |

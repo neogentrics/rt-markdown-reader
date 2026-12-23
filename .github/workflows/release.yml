@@ -24,6 +24,8 @@ jobs:
           - { name: windows, os: windows-latest, script: dist:win,   files: "release/RTMarkdownReader-*-Setup.exe\nrelease/RTMarkdownReader-*-Setup.exe.blockmap\nrelease/RTMarkdownReader-*-Portable.exe\nrelease/latest.yml" }
           - { name: macos,   os: macos-latest,   script: dist:mac,   files: 'release/*.dmg' }
           - { name: linux,   os: ubuntu-latest,  script: dist:linux, files: "release/*.AppImage\nrelease/*.deb\nrelease/*.rpm\nrelease/latest-linux.yml" }
+    env:
+      RECON_SYSTEM_CHECK: skip     # tests run on Windows Server; the built app still checks on people's computers
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

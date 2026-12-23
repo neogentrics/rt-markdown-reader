@@ -131,3 +131,5 @@ That was too long	Fue demasiado largo	C’était trop long	Das war zu lang
 Export as Audio	Exportar como audio	Exporter en audio	Als Audio exportieren
 MP3 audio	Audio MP3	Audio MP3	MP3-Audio
 Audiobook	Audiolibro	Livre audio	Hörbuch
+This computer can’t take updates	Este equipo no puede recibir actualizaciones	Cet ordinateur ne peut pas recevoir de mises à jour	Dieser Computer kann keine Updates erhalten
+RT Markdown Reader needs Windows 10 version 22H2 (build 19045) or later, 64-bit. Windows Server editions are not supported. This computer has {0}.	RT Markdown Reader necesita Windows 10 versión 22H2 (compilación 19045) o posterior, de 64 bits. No se admiten las ediciones de Windows Server. Este equipo tiene {0}.	RT Markdown Reader nécessite Windows 10 version 22H2 (build 19045) ou ultérieure, en 64 bits. Les éditions Windows Server ne sont pas prises en charge. Cet ordinateur a {0}.	RT Markdown Reader benötigt Windows 10 Version 22H2 (Build 19045) oder neuer, 64 Bit. Windows-Server-Editionen werden nicht unterstützt. Dieser Computer hat {0}.

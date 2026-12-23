@@ -7,6 +7,7 @@
 const { app, net } = require('electron');
 const { compareVersions } = require('./version');
 const { safeLogger } = require('./crash-guard');
+const { checkSystem } = require('./core/system-check/system-check');
 
 const OWNER = 'neogentrics';
 const REPO = 'rt-markdown-reader';
@@ -27,8 +28,14 @@ class Updater {
     this.restart = false;              // Restart to update was chosen, and the app is on its way out
   }
 
+  /** Why this computer takes no updates, or null. The copy that is installed keeps working; nothing is fetched or installed. */
+  unsupported() {
+    const system = checkSystem({ name: 'RT Markdown Reader' });
+    return system.ok ? null : { state: 'unsupported', message: system.message };
+  }
+
   start() {
-    if (!app.isPackaged || process.env.NMR_DISABLE_UPDATES) return;
+    if (!app.isPackaged || process.env.NMR_DISABLE_UPDATES || this.unsupported()) return;
     if (canSelfUpdate()) {
       try {
         ({ autoUpdater: this.autoUpdater } = require('electron-updater'));
@@ -52,6 +59,8 @@ class Updater {
 
   /** Returns a status object; with silent=false the caller shows "up to date" etc. */
   async check({ silent = false } = {}) {
+    const no = this.unsupported();
+    if (no) return no;
     try {
       if (this.autoUpdater) {
         const res = await this.autoUpdater.checkForUpdates();

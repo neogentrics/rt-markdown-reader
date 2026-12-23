@@ -36,6 +36,7 @@ const ABOUT_WEBSITE = 'https://recontowers.com/projects/neo-markdown-reader/';
 const i18n = require('./i18n');
 const addons = require('./addons');
 const { Updater, RELEASES_URL } = require('./updater');
+const { refusePortable } = require('./core/system-check/system-check');
 const crashGuard = require('./crash-guard');
 const { createChapterWindows } = require('./chapter-window');
 const { compareVersions } = require('./version');
@@ -110,7 +111,10 @@ crashGuard.installCrashGuard({ dir: () => app.getPath('userData'), show: (title,
 
 // ---------------------------------------------------------------- single instance
 // Double-clicking another .md file while the app runs adds a tab to the open window.
-if (!app.requestSingleInstanceLock()) {
+// A portable .exe on a Windows the app doesn't support says why and closes; an installed copy is never stopped at start.
+if (refusePortable({ app, dialog, name: 'RT Markdown Reader' })) {
+  // closing
+} else if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_e, argv, cwd) => {
@@ -652,6 +656,8 @@ async function checkForUpdatesInteractive() {
     if (response === 0) shell.openExternal(res.url || RELEASES_URL);
   } else if (res.state === 'downloading' || res.state === 'ready') {
     dlg.showMessageBox(s?.win, { ...opts, message: `Version ${res.version} is ${res.state === 'ready' ? 'ready to install' : 'downloading'}`, detail: res.state === 'ready' ? 'Choose Help → Restart to Update, or it will install next time you quit.' : 'You’ll be asked to restart when it’s ready.' });
+  } else if (res.state === 'unsupported') {
+    dlg.showMessageBox(s?.win, { ...opts, message: 'This computer can’t take updates', detail: res.message });
   } else {
     dlg.showMessageBox(s?.win, { ...opts, type: 'warning', message: 'Couldn’t check for updates', detail: (res.message || 'Check your internet connection and try again.') + `\n\nYou can always find new versions at:\n${RELEASES_URL}` });
   }
