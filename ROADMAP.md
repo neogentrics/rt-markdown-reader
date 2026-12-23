@@ -50,7 +50,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.15](#v315--writing-patterns) | Writing patterns | ✅ Released 2026-12-07 |
 | [v3.16](#v316--git-built-in) | Git built in | ✅ Released 2026-12-09 ([3.16.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.16.0)) |
 | [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | ✅ Released 2026-12-14 |
-| [v3.18](#v318--one-picker-and-your-own-typefaces) | One picker, six typefaces, your own fonts | ✅ Released 2026-12-22 |
+| [v3.18](#v318--one-picker-and-your-own-typefaces) | One picker, six typefaces, your own fonts | ✅ Released 2026-12-22 ([3.18.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.18.0)) |
 | [v3.19](#v319--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
