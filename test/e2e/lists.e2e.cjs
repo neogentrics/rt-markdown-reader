@@ -71,7 +71,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await step('Enter twice under a numbered question keeps the numbers in order', async () => {
       await fresh(); await T('1. first'); await K('Enter'); await T('second'); await K('Enter'); await T('third'); await K('Enter', 'Enter');
       await T('## More'); await K('Enter', 'Enter'); await T('4. fourth');
-      await K('Control+Home', 'End', 'Enter', 'Enter'); await T('my answer');
+      await K('ControlOrMeta+Home', 'End', 'Enter', 'Enter'); await T('my answer');
       assert.equal(await src(), '1. first\n\nmy answer\n\n2. second\n3. third\n\n## More\n\n4. fourth');
     });
 
