@@ -12,6 +12,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ### Changed
 - **The AppImage no longer needs libfuse2** to be installed first.
 
+### Fixed
+- **The window now opens on Fedora 45.** The app no longer asks the system keyring for anything at launch unless there is something saved in it.
+
 ## [3.18.0] - 2026-12-22
 
 ### Added
