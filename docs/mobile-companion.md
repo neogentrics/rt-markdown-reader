@@ -243,6 +243,19 @@ Each step is its own decision. Stopping after any one of them leaves nothing hal
 | **8. Play Store, or verified sideloading** | Account, listing, testers, verification | M, mostly paperwork | **US$25** | His identity, the name question, the Google account |
 | **9. iPhone** | The same project, TestFlight first | M–L | **US$99 a year** | A Mac build, the Apple membership |
 
+### The owner's rule: closing never loses work
+
+A rule for every Recon Towers app, set by the owner on 2026-12-23: closing a tab, window or the app saves what is open; something never saved asks where to save, and nothing closes until it's saved or the person goes back; there is no "close without saving"; a failed save stops the close and says why, and an outside change is never overwritten silently. This is a rule for what gets built, not new work: it starts nothing by itself. How it fits a phone:
+
+- **A phone can end the app without asking.** Swiping it away, running low on memory, a low battery or an update can stop it at any moment, and there is no close question to put to anyone. So on a phone the rule becomes **save as you go**: every highlight, note, bookmark, position and card result is written as soon as it changes, not when the app closes. A half-typed note is saved as a draft a moment after the person stops typing and again whenever the app goes to the background (Capacitor sends a *pause* event for that, per its 9.0 notes), and offered back at the next start.
+- **Little can be lost in the first versions.** The phone writes only its own `devices/<phone>.json` and keeps documents read-only (question 5, my pick **a**), so there is no document to lose. The only never-saved work is a note being typed, and that has an obvious home, the document it belongs to, so no "where to save" question is needed. If phone editing is ever added (question 5, **b**), a new document asks where to save before the person leaves the screen, and a recovery copy covers a kill in between.
+- **Every way out the app controls still counts:** the back button and gesture, leaving the note screen, switching documents, and closing a document, each saves first. The OS ways (swipe from the recent apps, force stop, memory kill, shutdown) are covered by saving as you go.
+- **A failed save doesn't discard.** If the folder is gone, permission was taken back, a cloud app hasn't finished downloading, the phone's storage is full or a document changed outside, the app keeps the work in its own storage, says why, and tries again. It never overwrites an outside change, which is easy here, because the phone only ever writes its own file.
+- **Phone Link and the folder sync** merge newest-wins and can be cut off halfway without harm: the next sync finishes the job.
+- **The rule's photo, audio and video clause** doesn't apply: the phone app never writes into the person's media or documents.
+- **Shared code:** the rule asks for the shared part to live in `recon-core`. The draft and save-as-you-go logic is JavaScript and could be shared with the desktop; the triggers differ by platform, so the phone needs its own small hooks.
+- **To test (when it's built):** each way out with a saved note, a half-typed one and a failing save, on the real Samsung and iPhone. How an emulator or simulator imitates a memory kill is **to check**.
+
 ### Doing nothing yet
 
 The owner's direction is yes, with no start date, so "doing nothing yet" now means **not starting before he says go**. It is still a real answer, and the cheapest.
