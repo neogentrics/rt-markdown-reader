@@ -79,6 +79,8 @@ This makes the first release useful with nobody's cloud in it, and each service 
 
 ### Phone Link: the home-network link (option B, wanted by the owner)
 
+**Update, 23 December 2026:** the owner asked for this link to be a shared module for all the apps, not part of Reader alone. It is now planned as `recon-sync` (private repository), which works over Wi-Fi first and cable later. Reader would take it in; the rules below still describe what it must do.
+
 **What it is.** When the phone and the computer are on the same home network, the phone finds Reader on the computer and syncs with it directly: no cable, no cloud, nothing leaving the house. **It is a new link, called Phone Link here, and it is separate from App Link.** App Link is between desktop apps on one computer, by rule over a pipe or a socket and never a network address (`docs/app-link.md`), and that rule stays as it is. Phone Link would have its own rules page (`docs/phone-link.md`, written when it's scheduled), its own code and its own tests, so nothing about it can loosen App Link.
 
 **Rules it would follow** (a design for the security review to test, not a finished protocol):
