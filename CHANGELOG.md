@@ -16,6 +16,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - **Unsaved changes survive being cut off.** When the system ends the app without asking (signing out of Linux does, as
   does a forced shutdown or a crash), the changes come back at the next start. Not for password-locked documents.
 
+### Security
+- Updated the parts with known faults, among them the HTML cleaner (dompurify 3.5.2) and the version reader inside the
+  updater (semver 7.8.6).
+
 ### Fixed
 - **Lists while editing:** Tab now makes a real sub-level in numbered lists (and Shift+Tab steps back), numbers follow,
   and the list buttons keep sub-levels. Enter on an empty item really ends the list. Tab no longer turns a paragraph
