@@ -41,6 +41,7 @@ const ORDER = [
   "metallic.e2e.cjs",
   "apps.e2e.cjs",
   "toolbar.e2e.cjs",
+  "tabs.e2e.cjs",
   "phrases.e2e.cjs",
   "writing-ai.e2e.cjs",
   "update-notice.e2e.cjs",

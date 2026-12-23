@@ -75,6 +75,9 @@ jobs:
       - run: npm run dist:win
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Tabs drag with a real mouse (reorder, out to a new window, and back)
+        run: node scripts/ci-tab-drag.cjs
+        timeout-minutes: 5
       - name: The packaged app starts
         run: node scripts/check-packaged.cjs "release/win-unpacked/RT Markdown Reader.exe"
       # The real block first (the runner is a server), then a made-up old Windows. Nothing may be installed.

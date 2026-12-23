@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.19.1] - 2026-12-22
+
+### Fixed
+- **Every tab can be reached.** When tabs don’t fit, the strip now has arrows and a button that lists them all, and the tab you’re on stays in view.
+- **A tab can be dragged back into another window**, in both directions. A window that gives away its last tab closes. There is also **Move to Another Window** on a tab’s right-click menu (the way to do it on Linux with Wayland).
+- **Reordering by dragging is clearer:** a thick line shows where the tab will land, and holding it at either end scrolls to tabs that are out of sight.
+- A tab with unsaved edits still stays where it is until you click Done, so nothing is lost.
+
 ## [3.19.0] - 2026-12-22
 
 ### Added

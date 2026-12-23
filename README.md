@@ -60,7 +60,7 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 | **Live reload** | Edit the file in VS Code / Notepad++ and the page updates when you save |
 | **Export & print** | Designed PDFs, Word documents, self-contained web pages and plain text, or print it |
 | **Links** | Links to other `.md` files open in the reader (with **Back**); web links open in your browser |
-| **Tabs & windows** | Every file opens in a tab. Reorder by dragging; right-click for *Move to New Window*, Duplicate, Close Others; drag a tab out to split it into its own window |
+| **Tabs & windows** | Every file opens in a tab. Arrows and a list of all tabs when they don’t fit; reorder by dragging, with a line where it will land; drag a tab into another window or out into its own; right-click for *Move to New Window*, Duplicate, Close Others |
 | **Picks up where you left off** | Reopens your last windows and tabs, each scrolled to where you stopped reading |
 | **Proper menu bar** | File, Edit, View, Tabs and Help are always visible (or auto-hide them: *Preferences → General*) |
 | **Image viewer & rich copy** | Click any image to see it full size and zoom in; *Copy as Formatted Text* pastes into Word or email with formatting |

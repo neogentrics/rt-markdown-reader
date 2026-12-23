@@ -22,11 +22,21 @@ body.has-doc .find-bar { top: 98px; }
 }
 .tab.active::after { content: ""; position: absolute; left: 10px; right: 10px; top: 0; height: 2px; border-radius: 0 0 2px 2px; background: linear-gradient(90deg, var(--accent-fill, var(--accent)), var(--accent-2)); }
 .tab.dragging { opacity: .45; }
-.tab.drop-before::before, .tab.drop-after::before {
-  content: ""; position: absolute; top: 6px; bottom: 6px; width: 2px; border-radius: 2px; background: var(--accent-fill, var(--accent));
-}
-.tab.drop-before::before { left: -3px; }
-.tab.drop-after::before { right: -3px; }
+.tab-drop-line { position: fixed; z-index: 80; width: 4px; border-radius: 3px; background: var(--accent-fill, var(--accent)); box-shadow: 0 0 0 1px var(--page), 0 0 8px var(--accent); pointer-events: none; }
+.tab-ghost { position: fixed; z-index: 81; max-width: 240px; padding: 5px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 1px solid var(--chrome-border); border-radius: 8px; background: var(--page); color: var(--heading); font-size: 12.5px; box-shadow: 0 8px 24px -8px rgba(0, 0, 0, .45); pointer-events: none; opacity: .95; }
+body.tab-dragging, body.tab-dragging * { cursor: grabbing !important; user-select: none; }
+.tabstrip.tab-receiving { box-shadow: inset 0 -2px 0 var(--accent); }
+.tab-scroll, .tab-all { flex: none; align-self: center; width: 26px; height: 28px; padding: 0; border: 0; border-radius: 7px; background: transparent; color: var(--text-soft); display: grid; place-items: center; cursor: pointer; }
+.tab-scroll[hidden], .tab-all[hidden] { display: none; }
+.tab-scroll:hover:not(:disabled), .tab-all:hover { background: var(--btn-hover); color: var(--heading); }
+.tab-scroll:disabled { opacity: .3; cursor: default; }
+.tab-scroll svg, .tab-all svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.popover.tab-list { position: fixed; top: 90px; right: 8px; width: min(420px, calc(100vw - 16px)); max-height: min(70vh, calc(100vh - 110px)); overflow-y: auto; padding: 6px; z-index: 40; }
+.tab-list-row { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.tab-list-row:hover, .tab-list-row:focus-visible { background: var(--btn-hover); }
+.tab-list-row[aria-current] .tab-list-name { font-weight: 700; color: var(--accent); }
+.tab-list-name, .tab-list-path { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab-list-path { font-size: 11px; color: var(--text-soft); }
 .tab-icon { width: 14px; height: 14px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; opacity: .7; }
 .tab.active .tab-icon { stroke: var(--accent); opacity: 1; }
 .tab-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
