@@ -30,7 +30,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await win.waitForSelector('.cm-content');
     const K = (...keys) => keys.reduce((p, k) => p.then(() => win.keyboard.press(k)), Promise.resolve());
     const T = (t) => win.keyboard.type(t);
-    const fresh = async () => { await win.click('.cm-content'); await K('Control+a', 'Delete'); };
+    const fresh = async () => { await win.click('.cm-content'); await K('ControlOrMeta+a', 'Delete'); };
     const src = () => win.evaluate(() => [...document.querySelectorAll('.cm-line')].map((l) => l.textContent).join('\n'));
     /** The page's lists as a shape: ul(li li(ol(li))) and p, code, quote. */
     const page = async (want) => {
@@ -78,11 +78,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     });
 
     await step('the list buttons keep sub-levels', async () => {
-      await fresh(); await T('- one'); await K('Enter'); await T('two'); await K('Tab', 'Control+a');
+      await fresh(); await T('- one'); await K('Enter'); await T('two'); await K('Tab', 'ControlOrMeta+a');
       await win.click('#fmt-bar [data-cmd="numbered"]');
       assert.equal(await src(), '1. one\n   1. two');
       await page('ol(li(ol(li)))');
-      await K('Control+a');
+      await K('ControlOrMeta+a');
       await win.click('#fmt-bar [data-cmd="bullet"]');
       assert.equal(await src(), '- one\n  - two');
       await page('ul(li(ul(li)))');
