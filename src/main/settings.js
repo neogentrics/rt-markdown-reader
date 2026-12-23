@@ -7,6 +7,7 @@ const fs = require('node:fs');
 const { cleanAiSettings } = require('./ai-providers');
 const { DEFAULT_READING, cleanReading } = require('./core/read-aloud/voice-tone');
 const { DEFAULT_TOOLBAR, cleanToolbar } = require('./toolbar-tools');
+const { VERSION } = require('./core/whats-new-notes/notes');
 const path = require('node:path');
 
 const DEFAULTS = Object.freeze({
@@ -56,6 +57,7 @@ const DEFAULTS = Object.freeze({
   language: 'system',     // system | en | es | fr | de — the app's menus and dialogs
   addonsOff: [],          // ids of installed add-ons that are switched off   // read aloud: speed (0.5–2) and the chosen voice's name ('' = the system's default)
   windowBounds: null,
+  seenVersion: '',        // the version whose What's new is dealt with; only the app writes it; never synced
 });
 
 const EXPORT_DEFAULTS = Object.freeze({
@@ -209,6 +211,7 @@ function sanitize(input) {
   if (Array.isArray(input.recentFolders)) s.recentFolders = [...new Set(input.recentFolders.filter(isPath))].slice(0, 10);
   if (['ask', 'off'].includes(input.runCode)) s.runCode = input.runCode;
   if (['todo', 'done'].includes(input.tutorial)) s.tutorial = input.tutorial;
+  if (typeof input.seenVersion === 'string' && input.seenVersion.length <= 40 && VERSION.test(input.seenVersion)) s.seenVersion = input.seenVersion;
   if (Number.isInteger(input.tutorialStep) && input.tutorialStep >= 0 && input.tutorialStep < 100) s.tutorialStep = input.tutorialStep;
   if (['wiki', 'markdown'].includes(input.wikiLinks)) s.wikiLinks = input.wikiLinks;
   if (['apa', 'mla', 'chicago', 'ieee', 'harvard'].includes(input.citeStyle)) s.citeStyle = input.citeStyle;
@@ -248,6 +251,7 @@ function sanitize(input) {
 class Settings {
   constructor(dir) {
     this.file = path.join(dir, 'settings.json');
+    this.fresh = !fs.existsSync(this.file);   // a first run, not an update (What's new stays shut)
     try { this.data = sanitize(JSON.parse(fs.readFileSync(this.file, 'utf8'))); } catch { this.data = sanitize(null); }
     this._timer = null;
   }

@@ -49,6 +49,8 @@ import { createPhrasesUi } from './phrases-ui.js';
 import { createUpdateNotice } from '../main/core/update-notice/update-notice.js';
 import { resolveWiki, relative, dirOf, slugify as wikiSlug } from '../main/notes-core.js';
 import './styles/app.css';
+import '../main/core/whats-new/whats-new.js';        // sets window.RTWhatsNew
+import '../main/core/whats-new/whats-new.css';
 
 const api = window.reader;
 const render = createRenderer(window);
@@ -113,6 +115,19 @@ let appsUi = null;
 let toolbarUi = null;
 let helpUi = null;
 const uiText = createUiTranslator();
+
+// ---------------------------------------------------------------- what's new, once after an update (core/whats-new)
+const whatsNew = window.RTWhatsNew.create({ openOnline: () => window.reader.openUpdatePage() });
+let whatsNewVersion = '';
+const whatsNewHeading = () => uiText.t(`What’s new in RT Markdown Reader ${whatsNewVersion}`);
+/** `onStart`: only if there is something not yet seen. Returns whether the window opened. */
+async function showWhatsNew(onStart) {
+  const { version, notes } = await window.reader.whatsNew({ onStart });
+  if (onStart && !notes) return false;
+  whatsNewVersion = version;
+  whatsNew.show({ heading: whatsNewHeading(), entries: notes?.entries ?? [] });
+  return true;
+}
 
 const activeTab = () => tabs.find((t) => t.id === activeId) || null;
 const tabIndex = (id) => tabs.findIndex((t) => t.id === id);
@@ -1099,6 +1114,7 @@ api.onCommand(({ cmd, arg, to }) => {
     case 'tutorial': tourUi.start(); break;
     case 'ai-guide': helpUi.open('ai'); break;
     case 'help-center': helpUi.open(); break;
+    case 'whats-new': showWhatsNew(false); break;
     case 'preferences': prefsUi.open(arg); break;
     case 'apps': appsUi.open(); break;
     case 'customize-toolbar': toolbarUi.customize(); break;
@@ -1257,6 +1273,8 @@ function applySettings(s) {
   if (gitMarksOn !== (s.gitMarks !== false)) { gitMarksOn = s.gitMarks !== false; gitUi?.refresh(gitFolder); }
   citeUi?.settingsChanged(s);
   uiText.setLanguage(s.lang || 'en');
+  document.dispatchEvent(new Event('rt:words'));          // the shared windows say their own words again
+  whatsNew.refresh(whatsNewHeading());
   updateNotice?.refresh();
   gitUi?.redraw();
   addonsUi?.apply(s);
@@ -1629,5 +1647,7 @@ api.init().then(async ({ settings: s, platform: p, startup, update, updateLater 
   let back = 0;
   for (const d of recovered) if (await recover(d)) back += 1;
   if (back) toast('Brought back work that hadn’t been saved');
-  tourUi.offer();
+  // After an update, what changed comes first; the tutorial's offer waits until that window is closed.
+  if (await showWhatsNew(true)) $('whatsNew').addEventListener('close', () => tourUi.offer(), { once: true });
+  else tourUi.offer();
 });

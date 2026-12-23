@@ -35,6 +35,12 @@ Not unless you ask for something that sends it. [Privacy and safety](#help=priva
 Open **Edit → Compare and History → Version History**, or press `Ctrl+Shift+Y`.
 </details>
 
+<details><summary>What changed in the last update?</summary>
+
+After an update, **What’s new** opens once. **Help → What’s New** shows it again.
+
+</details>
+
 <details><summary>How do I update the app?</summary>
 
 It updates itself. When a new version is ready, a small card appears at the bottom of the window: choose **Restart to update**, or **Later** if now isn't a good time. After **Later** the card stays away until you next start Reader (or a newer version is ready), a small dot stays on the Help button, and **Help → Restart to Update** still works. A copy that can't update itself (the Mac build, the portable `.exe`) says a new version is available and has an **Open the download page** button.

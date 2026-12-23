@@ -1881,6 +1881,8 @@
  "What to check": "Quoi vérifier",
  "What to post": "Quoi publier",
  "What will change on this page:": "Ce qui changera sur cette page :",
+ "What’s New": "Nouveautés",
+ "What’s new in RT Markdown Reader {0}": "Nouveautés de RT Markdown Reader {0}",
  "What’s new in this version": "Nouveautés de cette version",
  "When you press the button, the open document (or your selection, if you have one) is sent to the AI service you set up in AI Assist. It points out habits and says why. It never rewrites. It can be wrong, so each note is only a mark you can accept, reject or ignore. Nothing is sent otherwise, and never from a locked document.": "Quand vous appuyez sur le bouton, le document ouvert (ou votre sélection, s’il y en a une) est envoyé au service d’IA configuré dans l’assistant IA. Il signale des habitudes et explique pourquoi. Il ne réécrit jamais. Il peut se tromper : chaque note n’est donc qu’une marque que vous pouvez accepter, rejeter ou ignorer. Rien n’est envoyé autrement, et jamais depuis un document verrouillé.",
  "Where in the wiki": "Où dans le wiki",

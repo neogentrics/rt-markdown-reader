@@ -265,6 +265,7 @@ contextBridge.exposeInMainWorld('reader', {
   installUpdate: invoke('update:install'),
   openUpdatePage: invoke('update:open-page'),
   updateLater: invoke('update:later'),
+  whatsNew: invoke('whats-new:notes'),
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   // events from the main process
   onOpenTab: on('tab:open'),

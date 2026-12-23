@@ -6,6 +6,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.22.0] - 2026-12-23
+
+### In short
+- **What’s new, after an update.** The first time the app opens after updating, it shows what changed.
+- **See it again any time.** Help → What’s New.
+
+### Added
+- **What’s new window.** After an update it opens once, with a few plain points for each version you hadn’t seen, and
+  every change on one press. It doesn’t open on a first run. The notes are written in English.
+
 ## [3.21.0] - 2026-12-23
 
 ### Changed
