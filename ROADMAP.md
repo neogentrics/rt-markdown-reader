@@ -51,7 +51,8 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.16](#v316--git-built-in) | Git built in | ✅ Released 2026-12-09 ([3.16.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.16.0)) |
 | [v3.17](#v317--publish-a-folder-as-a-website) | Publish a folder as a website | ✅ Released 2026-12-14 |
 | [v3.18](#v318--one-picker-and-your-own-typefaces) | One picker, six typefaces, your own fonts | ✅ Released 2026-12-22 ([3.18.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.18.0)) |
-| [v3.19](#v319--add-on-gallery) | Add-on gallery | Planned |
+| [v3.19](#v319--fedora-and-supported-systems) | Fedora, Git without Git, supported systems | ✅ Released 2026-12-22 ([3.19.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.19.0)) |
+| [v3.20](#v320--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
@@ -422,7 +423,15 @@ Takes in the shared theme `v0.7.0`.
 | Add your own font | M | woff2, woff, ttf or otf, up to 5 MB, up to 40. Kept on your computer, checked again before it is kept, never uploaded; the licence is yours. |
 | The look behind screens | S | The look’s texture sits behind the window and full-window screens, and gently under the text you read. High Contrast, printing and exports stay plain. |
 
-## v3.19 — Add-on gallery
+## v3.19 — Fedora and supported systems
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Fedora package | M | A native `.rpm`; the AppImage no longer needs libfuse2. The window opens on Fedora 45. |
+| Git without Git | M | The Git panel works on a computer with no Git installed; an installed Git is used when there is one. |
+| Supported systems | S | Windows 10 version 22H2 or later, 64-bit, no server editions: the installer and portable file say so. An installed copy keeps working. |
+
+## v3.20 — Add-on gallery
 
 | Feature | Size | Details |
 |---|:-:|---|
