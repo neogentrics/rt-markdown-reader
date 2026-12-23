@@ -67,6 +67,14 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await page('ol(li(ol(li)) li)');
     });
 
+    // Issue 91: making room for an answer under a numbered question must not leave the numbers wrong further down.
+    await step('Enter twice under a numbered question keeps the numbers in order', async () => {
+      await fresh(); await T('1. first'); await K('Enter'); await T('second'); await K('Enter'); await T('third'); await K('Enter', 'Enter');
+      await T('## More'); await K('Enter', 'Enter'); await T('4. fourth');
+      await K('Control+Home', 'End', 'Enter', 'Enter'); await T('my answer');
+      assert.equal(await src(), '1. first\n\nmy answer\n\n2. second\n3. third\n\n## More\n\n4. fourth');
+    });
+
     await step('an item takes its sub-items with it; an empty sub-item steps out on Enter', async () => {
       await fresh(); await T('- a'); await K('Enter'); await T('b'); await K('Enter', 'Tab'); await T('c');
       assert.equal(await src(), '- a\n- b\n  - c');

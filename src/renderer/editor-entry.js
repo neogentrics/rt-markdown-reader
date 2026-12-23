@@ -13,7 +13,7 @@ import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
 import { tags as t } from '@lezer/highlight';
 import { findTable } from './tables.js';
 import { convertPaste } from './paste.js';
-import { listAround, tidy, shiftItems } from './lists.js';
+import { listAround, tidy, shiftItems, numbersBack } from './lists.js';
 
 const highlight = HighlightStyle.define([
   { tag: t.heading1, fontSize: '1.35em', fontWeight: '700', color: 'var(--heading)' },
@@ -180,9 +180,13 @@ function listEnter(view) {
   const item = head === line.to && /^( *)(?:[-*+]|\d{1,9}[.)])(?: +\[[ xX]\])? *$|^>(?: *>)* *$/.exec(line.text);
   if (!item) return false;
   if (item[1]) return listTab(view, -1);
-  // Without the blank line, the next words would still belong to the item above.
-  const insert = line.number > 1 && state.doc.line(line.number - 1).text.trim() ? '\n' : '';
-  view.dispatch({ changes: { from: line.from, to: line.to, insert }, selection: { anchor: line.from + insert.length }, userEvent: 'delete', scrollIntoView: true });
+  // Without the blank lines, the next words would belong to the item above, or swallow the numbered item below.
+  const before = line.number > 1 && state.doc.line(line.number - 1).text.trim() ? '\n' : '';
+  const after = line.number < state.doc.lines && state.doc.line(line.number + 1).text.trim() ? '\n' : '';
+  const changes = [{ from: line.from, to: line.to, insert: before + after }];
+  const back = numbersBack(state.doc.toString().split('\n'), line.number - 1);
+  if (back) changes.push({ from: state.doc.line(line.number + 1).from, to: state.doc.line(line.number + back.length).to, insert: back.join('\n') });
+  view.dispatch({ changes, selection: { anchor: line.from + before.length }, userEvent: 'delete', scrollIntoView: true });
   return true;
 }
 

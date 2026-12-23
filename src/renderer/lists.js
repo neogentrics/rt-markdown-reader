@@ -97,3 +97,28 @@ export function shiftItems(block, first, last, by) {
   }
   return write(rows);
 }
+
+/**
+ * An empty numbered item (line `at`) is about to go: the numbers that moved up to make room for it move back.
+ * Returns the lines after it as they should now read, up to the last one that changes, or null.
+ */
+export function numbersBack(lines, at) {
+  const empty = ITEM.exec(lines[at]);
+  if (!empty || empty[3] === undefined) return null;
+  const [, indent, , number, delim] = empty;
+  let expect = Number(number) + 1;
+  const out = lines.slice(at + 1);
+  let changed = 0;
+  for (let i = 0; i < out.length; i += 1) {
+    const line = out[i];
+    if (!line.trim()) continue;
+    const m = ITEM.exec(line);
+    if (m && m[1] === indent) {
+      if (m[3] === undefined || m[4] !== delim || Number(m[3]) !== expect) break;
+      out[i] = `${indent}${expect - 1}${delim}${line.slice(indent.length + m[3].length + delim.length)}`;
+      expect += 1;
+      changed = i + 1;
+    } else if (line.search(/\S/) <= indent.length) break;
+  }
+  return changed ? out.slice(0, changed) : null;
+}
