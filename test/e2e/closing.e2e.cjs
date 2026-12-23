@@ -24,11 +24,13 @@ const until = async (what, fn, timeout = 30000) => {
 };
 
 async function start(files) {
-  const app = await electron.launch({
+  // Just after an instance was cut off, Windows can still be letting go of its lock; the new one then quits at once.
+  const launch = () => electron.launch({
     executablePath: require(path.join(root, 'node_modules/electron')),
     args: [root, ...files, ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
     env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', NMR_USER_DATA: profile, NMR_DISABLE_UPDATES: '1', NMR_NO_TOUR: '1' },
   });
+  const app = await launch().catch(async () => { await sleep(3000); return launch(); });
   const win = await app.firstWindow();
   await win.waitForFunction(() => window.reader && document.documentElement.dataset.platform);    // the page has started
   await sleep(1500);                        // and has put back what was open last time
@@ -67,7 +69,13 @@ async function start(files) {
 }
 const gone = (app) => new Promise((resolve) => (app.process().exitCode != null ? resolve() : app.process().once('exit', resolve)));
 const running = (app) => app.process().exitCode == null && app.process().signalCode == null;
-const kill = async (app) => { if (running(app)) { app.process().kill('SIGKILL'); await gone(app); } };
+/** End it the hard way. On Windows the helper processes go too: left behind, they hold the profile for a moment. */
+const endNow = (app) => {
+  if (process.platform !== 'win32') return app.process().kill('SIGKILL');
+  try { require('node:child_process').execFileSync('taskkill', ['/pid', String(app.process().pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+  return true;
+};
+const kill = async (app) => { if (running(app)) { const out = gone(app); endNow(app); await out; } };
 
 (async () => {
   let s = await start(['a.md', 'b.md', 'c.md', 'd.md'].map(make));
