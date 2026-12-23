@@ -14,7 +14,7 @@ While you edit, the **left side is what you type**, with its Markdown marks, and
 ## Lists
 
 Start a line with `- ` or `1. `, or use the list buttons. **Enter** makes the next item, **Tab** moves it a level in and
-**Shift+Tab** back out, and Enter on an empty item ends the list.
+**Shift+Tab** back out, and Enter on an empty item ends the list, putting any later numbers back.
 
 ## Alignment
 

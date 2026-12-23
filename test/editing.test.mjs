@@ -57,6 +57,7 @@ test('permission: Just this time is per window and ends when the tab closes; Alw
   assert.deepEqual(await ed.requestEdit(winA, f), { ok: true, scope: 'session' });   // Just This Time
   assert.ok(ed.isGranted(winA, f));
   assert.ok(!ed.isGranted(winB, f), 'another window must ask again');
+  ed.pruneSession(winA, [f]);                                                         // the window reports its open tabs
   ed.pruneSession(winA, []);                                                          // tab closed
   assert.ok(!ed.isGranted(winA, f));
   assert.deepEqual(await ed.requestEdit(winA, f), { ok: false, reason: 'cancelled' }); // Cancel
@@ -95,4 +96,21 @@ test('save refuses without permission, backs up once, and stops on an outside ch
   assert.deepEqual(conflict, { ok: false, reason: 'conflict' });
   assert.equal(readFileSync(f, 'utf8'), '# Theirs\n');
   assert.match(dialog.asked.at(-1), /was changed by another program/);
+});
+
+test('permission: a list of tabs sent before Save As finished doesn’t take away the new file’s permission', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'nmr-saveas-'));
+  const old = join(dir, 'old.md');
+  const target = join(dir, 'new.md');
+  writeFileSync(old, '# Old\n');
+  const dialog = { showSaveDialog: async () => ({ canceled: false, filePath: target }) };
+  const ed = new Editing({ settings: fakeSettings(), dialog, backupDir: join(dir, 'bk'), platform: 'linux' });
+  const win = { win: null };
+  ed.pruneSession(win, [old]);
+  assert.ok((await ed.saveAs(win, { content: '# New\n', suggestedName: 'new.md' })).ok);
+  ed.pruneSession(win, [old]);                              // sent before the page knew the new file's name
+  assert.ok(ed.isGranted(win, target), 'still allowed');
+  ed.pruneSession(win, [old, target]);                      // now it is listed
+  ed.pruneSession(win, [old]);                              // and closing it ends "Just this time"
+  assert.ok(!ed.isGranted(win, target));
 });
