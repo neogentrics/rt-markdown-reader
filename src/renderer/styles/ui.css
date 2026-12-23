@@ -211,3 +211,6 @@ kbd {
 
 /* The theme menu holds the shared picker (colours, look, typeface): wider than a plain menu, and it scrolls when it is taller than the window. */
 #theme-menu { width: min(26rem, 92vw); max-height: min(82vh, 44rem); overflow-y: auto; }
+
+/* Names beside the icons are on "when there is room", and there isn't (3.21). */
+.tb-right.unnamed .tb-name { display: none; }

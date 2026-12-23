@@ -28,6 +28,8 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', NMR_USER_DATA: path.join(tmp, 'profile'), NMR_DISABLE_UPDATES: '1', NMR_NO_TOUR: '1', NMR_NO_REVEAL: '1' },
   });
   const win = await app.firstWindow();
+  await win.waitForFunction(() => window.reader);      // this test uses buttons that a new bar leaves off
+  await win.evaluate(() => window.reader.setSettings({ toolbar: { v: 2, hidden: [], labels: false } }));
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
   await win.waitForSelector('.page:not([hidden]) h1');
@@ -175,10 +177,10 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await shown(win, true);
     await card().locator('.rt-update-later').click();
     await win.waitForSelector('#btn-help[data-update-dot]');
-    await win.evaluate(async () => { await window.reader.setSettings({ toolbar: { hidden: ['help'] } }); });
+    await win.evaluate(async () => { await window.reader.setSettings({ toolbar: { v: 2, hidden: ['help'] } }); });
     await win.waitForSelector('#btn-prefs[data-update-dot]');
     assert.equal(await win.locator('#btn-help[data-update-dot]').count(), 0);
-    await win.evaluate(async () => { await window.reader.setSettings({ toolbar: { hidden: [] } }); });
+    await win.evaluate(async () => { await window.reader.setSettings({ toolbar: { v: 2, hidden: [] } }); });
     await win.waitForSelector('#btn-help[data-update-dot]');
   });
 

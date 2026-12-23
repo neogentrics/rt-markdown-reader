@@ -1,6 +1,6 @@
 # Exporting and printing
 
-Click the export button in the toolbar, or open **File → Export**:
+Open **File → Export**, or add the Export button to the toolbar with [Customize Toolbar](#do=customize-toolbar):
 
 | Format | Good for |
 |---|---|

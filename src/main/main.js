@@ -829,6 +829,7 @@ function rebuildMenu() {
         cmd('copy-rich', 'Copy as Formatted Text', 'CmdOrCtrl+Shift+C'),
         { role: 'selectAll' },
         { type: 'separator' },
+        moved(cmd('search', 'Search…')),
         cmd('find', 'Find…', 'CmdOrCtrl+F'),
         moved(cmd('find-next', 'Find Next', 'F3')),
         moved(cmd('find-prev', 'Find Previous', 'Shift+F3')),

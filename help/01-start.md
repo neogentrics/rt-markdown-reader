@@ -6,7 +6,7 @@ RT Markdown Reader opens `.md` files as clean, well-laid-out pages. Double-click
 
 ## Finding your way around
 
-- **The toolbar** has the things you use most: Open, Edit, find, text size, theme, export and print.
+- **The toolbar** has the things you use most: Open, Edit, Search, Read Aloud, the theme and Preferences. Search finds words in the document and jumps to a file or heading by name. Bookmark, text size, Present, Export, Print and Help are in the menus, and **Customize Toolbar** (under the moon button, or in the View menu) puts any of them on the bar.
 - **The menus** hold commands. Settings live in [Preferences](#do=preferences), which is `Ctrl+,` or the gear button.
 - **The sidebar** (`Ctrl+B`) has the Outline, Files, Search, Tasks, Notes and History panels.
 - **Find a Command** (`Ctrl+Shift+K`) finds anything in the app by name, including items that aren't in the menus.

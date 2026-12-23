@@ -53,7 +53,8 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.18](#v318--one-picker-and-your-own-typefaces) | One picker, six typefaces, your own fonts | ✅ Released 2026-12-22 ([3.18.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.18.0)) |
 | [v3.19](#v319--fedora-and-supported-systems) | Fedora, Git without Git, supported systems | ✅ Released 2026-12-22 ([3.19.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.19.0)) |
 | [v3.20](#v320--closing-never-loses-work-and-alignment) | Closing never loses work, alignment | ✅ Released 2026-12-23 ([3.20.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.20.0)) |
-| [v3.21](#v321--add-on-gallery) | Add-on gallery | Planned |
+| [v3.21](#v321--a-shorter-toolbar) | A shorter toolbar, with one Search button | 🔨 Being released |
+| [v3.22](#v322--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
@@ -441,7 +442,14 @@ Takes in the shared theme `v0.7.0`.
 | Typed dialogs | S | A dialog with something typed asks before Esc or Cancel throws it away. |
 | Alignment | M | Left, center, right and justify while editing. Saved in the file, and shown when reading, after reopening and in exports. |
 
-## v3.21 — Add-on gallery
+## v3.21 — A shorter toolbar
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Shorter default toolbar | M | Edit, Search, Read Aloud, Theme, Preferences and the apps button. A toolbar someone had changed stays theirs. |
+| One Search button | M | Words in the document, files and headings, from one box. |
+
+## v3.22 — Add-on gallery
 
 | Feature | Size | Details |
 |---|:-:|---|
