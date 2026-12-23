@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.20.1] - 2026-12-23
+
 ### Fixed
 - **Numbered lists:** pressing Enter twice to make room under a question now puts the later numbers back, and what you
   type there is its own paragraph ([#91](https://github.com/neogentrics/rt-markdown-reader/issues/91)).
