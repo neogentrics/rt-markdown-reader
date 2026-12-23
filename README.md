@@ -110,6 +110,8 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 
 ## Install (Windows)
 
+Windows 10 version 22H2 or later, 64-bit. Windows Server editions are not supported.
+
 1. Go to **[Releases](https://github.com/neogentrics/rt-markdown-reader/releases/latest)**.
 2. Download one of:
    - **`RTMarkdownReader-<version>-Setup.exe`** (recommended installer). It adds Start-menu

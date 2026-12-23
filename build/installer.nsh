@@ -6,6 +6,12 @@
 
 !include "LogicLib.nsh"
 
+; An unsupported Windows is turned away before anything is written (the shared system check, recon-core).
+!include "${PROJECT_DIR}\src\main\core\system-check\system-check.nsh"
+!macro preInit
+  !insertmacro reconSystemCheck
+!macroend
+
 !define NMR_PREVIEW_CLSID "{24f83a0a-a913-4d0d-aef4-c0b0fc7b1248}"
 !define NMR_PREVIEW_IID "{8895b1c6-b41f-4c1c-a562-0d564250836f}"
 !define NMR_PREVHOST_APPID "{6d2b5079-2f0b-48dd-ab7f-97cec514d30b}"
