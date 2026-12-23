@@ -12,6 +12,7 @@ export function createTableUi() {
   const title = $('table-dlg-title');
   const ok = $('table-ok');
   let model = null;
+  let before = '';
   let resolve = null;
 
   const icon = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -136,11 +137,12 @@ export function createTableUi() {
     if (!model.rows.length) model.rows.push(Array(model.header.length).fill(''));
     title.textContent = isNew ? 'Insert Table' : 'Edit Table';
     ok.textContent = isNew ? 'Insert' : 'Update Table';
+    before = JSON.stringify(model);
     render();
     dlg.showModal();
     grid.querySelector('input')?.focus();
     return new Promise((r) => { resolve = r; });
   }
 
-  return { open };
+  return { open, changed: () => JSON.stringify(model) !== before };
 }

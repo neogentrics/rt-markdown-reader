@@ -173,16 +173,21 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     assert.match(fs.readFileSync(created, 'utf8'), /## Action items/);
   });
 
-  await step('closing a tab with unsaved changes asks; Cancel keeps it open', async () => {
+  await step('closing a tab with unsaved changes saves them first', async () => {
     await typeAtEnd('\n- [ ] one more thing');
-    await answer(2);                                                     // Cancel
     const before = await win.$$eval('.tab', (t) => t.length);
     await menu('close-tab');
-    await win.waitForTimeout(500);
-    assert.equal(await win.$$eval('.tab', (t) => t.length), before);
-    await answer(1);                                                     // Don't Save
-    await menu('close-tab');
-    await win.waitForFunction((n) => document.querySelectorAll('.tab').length === n - 1, before);
+    await win.waitForFunction((n) => document.querySelectorAll('.tab').length === n - 1, before).catch(async (err) => {
+      // It has timed out on a Mac build machine. Say what the app was showing, so the cause can be read from the log.
+      console.error('asked:', await asked(), 'state:', await win.evaluate(() => ({
+        tab: document.querySelector('.tab.active')?.className,
+        toast: document.getElementById('toast')?.textContent,
+        open: [...document.querySelectorAll('dialog[open]')].map((d) => d.id),
+        banner: document.querySelector('.disk-banner, #disk-banner')?.hidden,
+      })), 'saved:', fs.readFileSync(created, 'utf8'));
+      throw err;
+    });
+    assert.match(fs.readFileSync(created, 'utf8'), /one more thing/);
   });
 
   await step('a blank new document starts in the editor', async () => {
@@ -193,7 +198,6 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   });
 
   assert.deepEqual(errors, []);
-  await app.evaluate(({ dialog }) => { dialog.showMessageBoxSync = () => 1; });   // "Close Without Saving" if asked
   await app.close();
   console.log('editing e2e: all passed');
 })().catch((err) => { console.error('editing e2e FAILED:', err); process.exit(1); });

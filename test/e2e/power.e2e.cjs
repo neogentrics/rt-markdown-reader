@@ -146,6 +146,10 @@ const launch = (files = []) => electron.launch({
     await win.click('.cm-content');
     await win.keyboard.press('ControlOrMeta+End');
     await win.keyboard.type('\nMoved to the 21st.');
+    await new Promise((r) => setTimeout(r, 1800));                  // past the moment an unsaved copy would be kept
+    const draftDir = path.join(profile, 'drafts');
+    const copies = fs.existsSync(draftDir) ? fs.readdirSync(draftDir).map((f) => fs.readFileSync(path.join(draftDir, f), 'utf8')).join('') : '';
+    assert.doesNotMatch(copies, /21st|launch date/, 'a locked document is never copied in the clear');
     await menu('save');
     await win.waitForFunction(() => !document.querySelector('.tab.active').classList.contains('dirty'));
     const text = fs.readFileSync(lockedPath, 'utf8');
@@ -291,8 +295,12 @@ const launch = (files = []) => electron.launch({
     await win.waitForFunction(() => /code — report/.test(document.querySelector('.tab.active .tab-label')?.textContent || ''));
     await win.waitForSelector('.cm-content');
     assert.match(await win.$eval('.cm-content', (n) => n.textContent), /title: Code Report/);
-    await menu('close-tab');                                   // Don't Save
+    const report = path.join(os.tmpdir(), `report-${process.pid}.md`);
+    await app.evaluate((_e, f) => { global.__save = f; }, report);
+    await menu('close-tab');                                   // never saved, so it asks where
     await win.waitForFunction(() => document.querySelector('.tab.active .tab-label')?.textContent === 'code');
+    assert.match(fs.readFileSync(report, 'utf8'), /title: Code Report/);
+    fs.rmSync(report);
   });
 
   await step('a rejected key gets a plain explanation; locked documents are never sent', async () => {

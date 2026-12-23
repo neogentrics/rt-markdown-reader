@@ -98,6 +98,16 @@ contextBridge.exposeInMainWorld('reader', {
   save: invoke('doc:save'),
   saveAs: invoke('doc:save-as'),
   confirmUnsaved: invoke('dialog:unsaved'),
+  saveFailed: invoke('dialog:save-failed'),
+  confirmDiscard: invoke('dialog:discard'),
+  keepDraft: invoke('drafts:keep'),
+  dropDraft: invoke('drafts:drop'),
+  takeDrafts: invoke('drafts:take'),
+  reportPending: (pending) => ipcRenderer.send('close-guard:state', { pending: !!pending }),
+  onCloseRequest: (fn) => ipcRenderer.on('close-guard:save', async (_e, id) => {
+    let ok = false;
+    try { ok = (await fn()) === true; } finally { ipcRenderer.send('close-guard:saved', { id, ok }); }
+  }),
   listGrants: invoke('grants:list'),
   revokeGrant: invoke('grants:revoke'),
   openBackups: invoke('backups:open'),

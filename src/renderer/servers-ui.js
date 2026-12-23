@@ -118,6 +118,7 @@ export function createServersUi(ctx) {
     say('srv-edit-msg', 'Testing…');
     const res = await api.srvSave(draft());
     if (res.error) { say('srv-edit-msg', res.error); return; }
+    $('srv-dlg').dispatchEvent(new Event('formsaved'));
     await openList();
     say('srv-list-msg', res.warning || 'Connected.');
   }
@@ -224,6 +225,7 @@ export function createServersUi(ctx) {
     const res = await api.srvPublish({ token: job.token, place: job.freePlace ? '' : $('srv-place').value, newPlace: $('srv-new-place').value });
     $('srv-publish-go').disabled = false;
     if (res.error) { say('srv-publish-msg', res.error); return; }
+    $('srv-dlg').dispatchEvent(new Event('formsaved'));
     job = null;
     const parts = [];
     if (res.made) parts.push(res.made === 1 ? '1 page made' : `${res.made} pages made`);

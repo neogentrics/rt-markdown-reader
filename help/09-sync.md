@@ -48,7 +48,7 @@ linking: only a change to App Link itself can.
 *Open in RT Markdown Reader* on a chapter, with the two apps linked, gives the chapter a window of its own with a preview.
 Make your changes and choose **Send Back** (or press `Ctrl+S`). RT Story Tracker shows you each change and you decide which to
 keep. The chapter is held in memory only and can't be saved from that window, so a password-protected book leaves no readable
-copy behind. Closing the window with changes you haven't sent asks first.
+copy behind. Closing the window sends your changes back first; if they can't be sent, it stays open and says why.
 
 ### Send to RT Story Tracker
 

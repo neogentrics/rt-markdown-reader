@@ -176,7 +176,8 @@ Details* for a bug report.
   - If another program changed the file while you were editing, the app asks before replacing those changes.
   - Windows-style line endings are kept exactly as they were.
   - Files marked read-only stay locked; use *Save As* to edit a copy.
-  - Closing a tab or window with unsaved changes asks first.
+  - **Left, center, right and justify** buttons; the alignment is saved in the file and carried into exports.
+  - **Closing never loses work.** Closing a tab, a window or the app saves every open file first. A new document that was never saved asks where to save it; cancel, and nothing closes. If a save fails, it stays open and says why. A dialog you’ve typed in asks before **Esc** or **Cancel** throws it away.
 
 ## Writing faster
 

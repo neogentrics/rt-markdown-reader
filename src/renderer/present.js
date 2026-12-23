@@ -47,7 +47,7 @@ export function copyRange(range, from, to, shift = 0) {
 export function splitSlides(root) {
   sourceOf = new WeakMap();
   spans = new WeakMap();
-  const nodes = [...root.children].filter((n) => !n.matches('.copy-btn, .run-output'));
+  const nodes = [...root.children].flatMap((n) => (n.matches('div[align]') ? [...n.children] : [n])).filter((n) => !n.matches('.copy-btn, .run-output'));
   const rules = nodes.filter((n) => n.tagName === 'HR' && !n.classList.contains('footnotes-sep'));
   const slides = [];
   let cur = [];
@@ -75,6 +75,8 @@ export function splitSlides(root) {
   // Folded sections and reading aids don't belong on slides.
   return slides.map((list) => list.map((n) => {
     const c = n.cloneNode(true);
+    const wrapper = n.parentElement?.closest('div[align]');
+    if (wrapper) c.dataset.align = wrapper.getAttribute('align').toLowerCase();
     c.querySelectorAll?.('.fold-btn').forEach((b) => b.remove());
     c.classList?.remove('fold-hidden', 'folded', 'in-focus');
     sourceOf.set(c, n);

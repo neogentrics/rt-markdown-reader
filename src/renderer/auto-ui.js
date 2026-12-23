@@ -86,6 +86,7 @@ export function createAutoUi(ctx) {
     const res = await api.autoSave({ id: editing?.id, name: $('auto-name').value, url: $('auto-url').value, send: $('auto-send-what').value, result: $('auto-result').value, secret: $('auto-secret').value });
     if (res.error) { say('auto-edit-msg', res.error); return; }
     state = res;
+    $('auto-dlg').dispatchEvent(new Event('formsaved'));
     paintList();
     page('list');
   }
@@ -167,6 +168,7 @@ export function createAutoUi(ctx) {
     const res = await api.autoSend({ token: now.token });
     if (job !== now) return;
     job = null;
+    if (!res.error) $('auto-dlg').dispatchEvent(new Event('formsaved'));
     if (res.error) {
       say('auto-send-msg', res.error);
       $('auto-send-stop').hidden = true;

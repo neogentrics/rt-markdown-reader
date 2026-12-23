@@ -88,7 +88,11 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
     await win.fill('#auto-url', 'file:///c:/x');
     await win.click('#auto-edit-save');
     assert.match(await win.textContent('#auto-edit-msg'), /whole web address/);
+    await app.evaluate(() => { global.__answer = 1; global.__asked = []; });   // Throw Away
     await win.click('#auto-edit-cancel');
+    await win.waitForSelector('#auto-new', { state: 'visible' });
+    assert.deepEqual(await app.evaluate(() => global.__asked), ['Throw away what you typed or changed?']);
+    await app.evaluate(() => { global.__answer = 0; });
   });
 
   await step('a saved webhook becomes a command, with a secret kept out of the settings', async () => {

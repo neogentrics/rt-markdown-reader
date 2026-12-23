@@ -187,7 +187,7 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
     await menu('toggle-edit');
     await win.waitForSelector('.cm-content:visible');
     await win.click('.cm-content:visible');
-    await win.keyboard.press('Control+End');
+    await win.keyboard.press('ControlOrMeta+End');       // Control+End does nothing on a Mac: the cursor stayed where the click landed
     await menu('citations');
     await win.waitForSelector('#cite-dlg[open]');
     await win.keyboard.type('library');

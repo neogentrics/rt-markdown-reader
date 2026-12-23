@@ -83,7 +83,7 @@ class Editing {
       type: 'question',
       title: 'Allow editing?',
       message: `Allow RT Markdown Reader to edit “${name}”?`,
-      detail: `Changes will be saved to:\n${p}\n\nThe original is backed up before the first save, and nothing is written until you choose Save.`,
+      detail: `Changes will be saved to:\n${p}\n\nThe original is backed up before the first save, and nothing is written until you save or close.`,
       buttons: ['Just This Time', 'Always for This File', 'Always for This Folder', 'Cancel'],
       defaultId: 0,
       cancelId: 3,
@@ -147,7 +147,7 @@ class Editing {
       data = this.sealLocked(p, String(content).replace(/\r\n/g, '\n'));
       if (data == null) return { ok: false, reason: 'locked' };
     }
-    if (!(await isWritable(p))) return { ok: false, reason: 'readonly' };
+    if (!(await isWritable(p))) return { ok: false, reason: fs.existsSync(p) ? 'readonly' : 'missing' };
     let current = null;
     try { current = await fs.promises.stat(p); } catch { /* deleted meanwhile: saving recreates it */ }
     if (current && Number.isFinite(baseMtime) && Math.abs(current.mtimeMs - baseMtime) > 1) {

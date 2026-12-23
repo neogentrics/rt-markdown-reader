@@ -4,6 +4,8 @@ import { createRenderer } from './markdown.js';
 import { createEditMode } from './editmode.js';
 import { createSidebar } from './sidebar.js';
 import { createTabStrip } from './tabs-ui.js';
+import { saveBeforeClosing } from '../main/core/close-guard/save-all.js';
+import { guardForms } from '../main/core/close-guard/forms.js';
 import { createGitUi, GIT_MARKS } from './git-ui.js';
 import { toneOf, buildThemePicker } from './theme-picker.js';
 import { createPickerUi } from './picker-ui.js';
@@ -240,6 +242,8 @@ function updateTabButton(tab) {
   tab.btn.classList.toggle('untitled', !!tab.untitled);
   tab.btn.classList.toggle('locked', !!tab.doc.locked);
   if (tab.id === activeId) editMode?.refresh();
+  reportPending();
+  keepDraftsSoon();
 }
 
 /** Open a document in a new tab (or focus the existing tab for the same file). */
@@ -290,17 +294,116 @@ function activate(id) {
   syncSoon();
 }
 
+// ---------------------------------------------------------------- closing never loses work (core/close-guard)
+const closeItem = (tab) => ({
+  tab,
+  get path() { return tab.untitled ? '' : tab.doc.path; },
+  pending: () => editMode.hasUnsaved(tab),
+  show: () => { if (tab.id !== activeId) activate(tab.id); },
+  save: () => editMode.saveResult(tab),
+  saveAs: () => editMode.saveAsResult(tab),
+});
+// A locked document is never offered "Save As": that would write it out unencrypted.
+const saveFailed = (item, reason) => api.saveFailed({ name: item.tab.doc.name, reason, canSaveAs: !item.tab.doc.locked });
+let closingQueue = Promise.resolve();
+/** Save these tabs before they go, one question at a time. True when nothing would be lost. */
+function saveForClosing(list) {
+  const run = closingQueue.then(async () => {
+    if (list.some((t) => editMode.hasUnsaved(t))) dictateUi.stop();
+    const { ok } = await saveBeforeClosing(list.map(closeItem), { failed: saveFailed });
+    keepDrafts();
+    reportPending();
+    return ok;
+  });
+  closingQueue = run.catch(() => false);
+  return run;
+}
+// The window, Quit, Restart to update or a shutdown: everything open here is saved first.
+api.onCloseRequest(async () => (await forms.confirmAll()) && (await saveForClosing(tabs.slice())) && !tabs.some((t) => editMode.hasUnsaved(t)));
+
+// Dialogs that only take effect on their own button. (Preferences, sync and the toolbar apply as you go.)
+let forms;
+function setUpForms() {
+  forms = guardForms({ ask: () => api.confirmDiscard(), onChange: () => reportPending() });
+  const on = (id, dismiss, more) => forms.add(document.getElementById(id), { dismiss, ...more });
+  on('publish', '#publish-cancel');
+  on('ai-dlg', '#ai-cancel');
+  on('ask-dlg', '#ask-cancel');
+  on('ai-edit-dlg', '#ai-edit-reject, #ai-edit-close');
+  on('auto-dlg', '#auto-close, #auto-edit-cancel, #auto-send-cancel, #auto-reject');
+  on('srv-dlg', '#srv-close, #srv-edit-cancel, #srv-browse-cancel, #srv-publish-cancel');
+  on('site-dlg', '#site-cancel, #site-close');
+  on('send-dlg', '#send-blog-cancel, #send-discord-cancel, #sent-close');
+  on('notion-dlg', '#notion-setup-close, #notion-pick-cancel, #notion-bring-cancel, #notion-send-cancel');
+  on('cite-dlg', '#cite-close');
+  on('lock-dlg', '#lock-cancel');
+  on('phrases-dlg', '#np-close, #np-done, #np-cancel-edit');
+  on('audio-dlg', '#audio-cancel');
+  on('rename-dlg', '#rename-cancel');
+  on('say-dlg', '');                                            // Done saves; only Esc would throw typing away
+  on('table-dlg', '#table-cancel', { changed: () => editMode.tableDirty() });
+  forms.add(highlights.notePopover, { dismiss: '', isOpen: () => !highlights.notePopover.hidden, close: highlights.closeNote, changed: highlights.noteChanged, outside: true });
+}
+
+let lastPending;
+function reportPending() {
+  const pending = !!editMode && (tabs.some((t) => editMode.hasUnsaved(t)) || !!forms?.holding());
+  if (pending === lastPending) return;
+  lastPending = pending;
+  api.reportPending(pending);
+}
+
+// Never-saved work is also copied to disk while it's open, for a forced shutdown or a crash.
+/**
+ * Work that was still unsaved when the system ended the app. A file that hasn't changed since gets the changes back in its
+ * editor; otherwise they open as a copy, so nothing is written over.
+ */
+async function recover(d) {
+  if (d.path) {
+    const res = await api.readDoc(d.path, { remember: true }).catch(() => ({ error: true }));
+    const same = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n');
+    if (!res.error && same(res.doc.content, d.content)) { api.dropDraft(d.id); return false; }      // it was saved after all
+    if (!res.error && Math.abs(res.doc.mtime - d.mtime) <= 1) {
+      const tab = await openInTab(res.doc);
+      await editMode.enter(tab);                                   // asks again if editing was allowed only that once
+      if (tab.editing) { tab.draftId = d.id; tab.editor.setText(d.content); return true; }
+    }
+  }
+  const name = d.path ? d.name.replace(/(\.[^.]*)?$/, ' (recovered)$1') : d.name;
+  await editMode.newDocument('blank', { name, content: d.content, draftId: d.id });
+  return true;
+}
+
+let draftTimer = 0;
+function keepDraftsSoon() {
+  if (!draftTimer) draftTimer = setTimeout(keepDrafts, 1000);
+}
+function keepDrafts() {
+  clearTimeout(draftTimer);
+  draftTimer = 0;
+  if (!editMode) return;
+  for (const tab of tabs) {
+    const unsavedNew = tab.untitled && editMode.hasUnsaved(tab) && !(tab.received && !tab.dirty);
+    // Unsaved changes to a file too: the system can end the app without asking (signing out of Linux does).
+    // Never for a password-locked document, which must not be written anywhere in the clear.
+    const unsavedEdits = !tab.untitled && tab.editing && tab.dirty && !!tab.doc.path && !tab.doc.locked;
+    if (unsavedNew || unsavedEdits) {
+      tab.draftId ||= crypto.randomUUID();
+      api.keepDraft({ id: tab.draftId, name: tab.doc.name, content: docText(tab), ...(unsavedEdits ? { path: tab.doc.path, mtime: tab.baseMtime } : {}) });
+    } else if (tab.draftId) {
+      api.dropDraft(tab.draftId);
+      tab.draftId = null;
+    }
+  }
+}
+
 /** Close a tab, asking first if it holds unsaved edits. Resolves to false if the user cancelled. */
-async function closeTab(id) {
+async function closeTab(id, { force = false } = {}) {
   let i = tabIndex(id);
   if (i < 0) return true;
   const tab = tabs[i];
-  if (editMode.hasUnsaved(tab)) {
-    if (tab.id !== activeId) activate(tab.id);
-    const choice = await api.confirmUnsaved({ name: tab.doc.name });
-    if (choice === 'cancel') return false;
-    if (choice === 'save' && !(await editMode.save(tab))) return false;
-  }
+  if (!force && !(await forms.confirmAll())) return false;     // a dialog over this document may hold changes to it
+  if (editMode.hasUnsaved(tab) && !(await saveForClosing([tab]))) return false;
   if (tab.editing) { dictateUi.stop(); await editMode.exit(tab, { force: true }); }
   i = tabIndex(id);
   if (i < 0) return true;
@@ -311,6 +414,7 @@ async function closeTab(id) {
   split?.onClose(tab);
   tab.el.remove();
   tab.btn.remove();
+  if (tab.draftId) api.dropDraft(tab.draftId);
   if (tab.id === activeId) {
     activeId = null;
     const neighbor = tabs[i] || tabs[i - 1];
@@ -917,7 +1021,8 @@ api.onInboundDocument(async ({ name, content }) => {
 });
 
 api.onLinkDocument(async ({ from, name, content, pictures }) => {
-  await editMode.newDocument('blank', { name, content, pictures });
+  const tab = await editMode.newDocument('blank', { name, content, pictures });
+  if (tab) tab.received = true;
   toast(`Sent from ${from}`);
 });
 
@@ -1234,7 +1339,8 @@ editMode = createEditMode({
   desk: els.desk,
   beforeEdit: () => split?.close(),
   onShow: () => writingUi?.schedule(),         // entering edit mode doesn't redraw the page
-  onTyping: (tab) => writingUi?.typing(tab),
+  onTyping: (tab) => { keepDraftsSoon(); writingUi?.typing(tab); },
+  keepDrafts,
   scrollTogether: () => settings?.scrollTogether !== false,
   citeTargets: () => citeUi.targets(),
   linkTargets: (tab) => ({ files: sidebar?.allFiles() || [], style: settings.wikiLinks === 'markdown' ? 'markdown' : 'wiki', from: tab.doc.path || '' }),
@@ -1492,6 +1598,7 @@ api.onUpdateLater((version) => updateNotice.setLater(version));
 new MutationObserver(() => updateNotice.refresh()).observe(document.querySelector('.toolbar'), { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-off', 'data-overflow'] });
 
 api.init().then(async ({ settings: s, platform: p, startup, update, updateLater }) => {
+  setUpForms();
   platform = p;
   document.documentElement.dataset.platform = platform;
   applySettings(s);
@@ -1511,5 +1618,10 @@ api.init().then(async ({ settings: s, platform: p, startup, update, updateLater 
   }
   if (failed.length) toast(`Couldn’t reopen ${failed.length === 1 ? baseName(failed[0]) : failed.length + ' files'} (moved or deleted)`);
   syncSoon();
+  reportPending();                            // from here on, closing asks this page first
+  const recovered = await api.takeDrafts();
+  let back = 0;
+  for (const d of recovered) if (await recover(d)) back += 1;
+  if (back) toast('Brought back work that hadn’t been saved');
   tourUi.offer();
 });
