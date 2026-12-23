@@ -177,7 +177,16 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await typeAtEnd('\n- [ ] one more thing');
     const before = await win.$$eval('.tab', (t) => t.length);
     await menu('close-tab');
-    await win.waitForFunction((n) => document.querySelectorAll('.tab').length === n - 1, before);
+    await win.waitForFunction((n) => document.querySelectorAll('.tab').length === n - 1, before).catch(async (err) => {
+      // It has timed out on a Mac build machine. Say what the app was showing, so the cause can be read from the log.
+      console.error('asked:', await asked(), 'state:', await win.evaluate(() => ({
+        tab: document.querySelector('.tab.active')?.className,
+        toast: document.getElementById('toast')?.textContent,
+        open: [...document.querySelectorAll('dialog[open]')].map((d) => d.id),
+        banner: document.querySelector('.disk-banner, #disk-banner')?.hidden,
+      })), 'saved:', fs.readFileSync(created, 'utf8'));
+      throw err;
+    });
     assert.match(fs.readFileSync(created, 'utf8'), /one more thing/);
   });
 
