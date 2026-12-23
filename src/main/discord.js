@@ -2,6 +2,7 @@
 // Share to Discord (3.10): a document or a summary, posted to a channel through its webhook. A webhook address is a
 // secret, because anyone who has it can post, so it's kept with your keys and never shown or written down anywhere else.
 // Nobody is pinged: mentions in a document stay as words. This file doesn't use Electron.
+const { isWrapperLine } = require('./core/align/align');
 const crypto = require('node:crypto');
 const path = require('node:path');
 const { WikiError, PICTURE, pictureFile, typeOf } = require('./wikis');
@@ -135,6 +136,7 @@ function blocksOf(text) {
       blocks.push({ code, pictures: [] });
       continue;
     }
+    if (isWrapperLine(line)) { flush(); continue; }              // alignment has no meaning there
     if (!line.trim()) { flush(); continue; }
     if (line.includes('|') && TABLE_RULE.test(lines[i + 1] || '')) {
       flush();

@@ -70,7 +70,10 @@ test('buttons.css loads after the app’s own styles and every look, and our own
   assert.ok(imports.includes('../shared/theme/crystal.css'));
   const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8');
   const buttons = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from))).match(/<button[^>]*>/g);
-  for (const b of [...buttons('id="fmt-bar"', 'id="disk-banner"'), ...buttons('id="sel-bar"', 'id="hl-pop"'), ...html.match(/<button[^>]*wp-do[^>]*>/g), ...html.match(/<button[^>]*data-grade=[^>]*>/g)]) assert.match(b, /class="tb-btn[ "]/, b);
+  // Alignment is one choice of four: a segmented control, which buttons.css colours by its .active button instead.
+  assert.match(fs.readFileSync(new URL('../src/renderer/shared/theme/buttons.css', import.meta.url), 'utf8'), /\.seg button\.active/);
+  const bar = buttons('id="fmt-bar"', 'id="disk-banner"').filter((b) => !b.includes('data-cmd="align-'));
+  for (const b of [...bar, ...buttons('id="sel-bar"', 'id="hl-pop"'), ...html.match(/<button[^>]*wp-do[^>]*>/g), ...html.match(/<button[^>]*data-grade=[^>]*>/g)]) assert.match(b, /class="tb-btn[ "]/, b);
 });
 
 

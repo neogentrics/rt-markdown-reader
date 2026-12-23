@@ -24,12 +24,14 @@ async function start() {
   document.title = `${got.name} — from ${got.from}`;
 
   let sent = got.text;
-  let sending = false;
+  let sending = null;
   let timer = 0;
   const draw = () => { $('chapter-preview').innerHTML = render(editor.getText()).html; };
+  let failed = '';
   const state = () => {
     const changed = editor.getText() !== sent;
-    $('chapter-send').disabled = sending || !changed;
+    api.reportPending(changed);
+    $('chapter-send').disabled = !!sending || !changed;
     return changed;
   };
   const editor = window.__editorKit.create($('chapter-editor'), {
@@ -44,18 +46,28 @@ async function start() {
     onCursor: () => {},
   });
 
-  const send = async () => {
+  const sendNow = async () => {
     const text = editor.getText();
-    if (sending || text === sent) return;
-    sending = true;
-    state();
+    if (text === sent) return;
     $('chapter-status').textContent = 'Sending…';
-    const res = await api.send(text);
-    sending = false;
+    const res = await api.send(text).catch(() => ({ ok: false, error: 'That didn’t work.' }));
     if (res.ok) sent = text;
-    const changed = state();
-    $('chapter-status').textContent = !res.ok ? `Not sent: ${res.error}` : changed ? 'Not sent yet' : `Sent. Check the changes in ${res.from}.`;
+    failed = res.ok ? '' : res.error;
+    $('chapter-status').textContent = !res.ok ? `Not sent: ${res.error}` : editor.getText() !== sent ? 'Not sent yet' : `Sent. Check the changes in ${res.from}.`;
   };
+  const send = () => {
+    sending ||= sendNow().finally(() => { sending = null; state(); });
+    state();
+    return sending;
+  };
+  // Closing, quitting or shutting down: what's here goes back first.
+  api.onCloseRequest(async () => {
+    if (editor.getText() === sent) return true;
+    await send();
+    if (editor.getText() === sent) return true;
+    await api.notSent(failed);
+    return false;
+  });
   $('chapter-send').addEventListener('click', send);
   window.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); send(); } });
   $('chapter-preview-toggle').addEventListener('click', (e) => {
@@ -67,6 +79,7 @@ async function start() {
   for (const type of ['dragover', 'drop']) window.addEventListener(type, (e) => { if (e.dataTransfer?.files.length) e.preventDefault(); });
 
   draw();
+  state();                                   // from here on, closing asks this page first
   editor.focus();
 }
 

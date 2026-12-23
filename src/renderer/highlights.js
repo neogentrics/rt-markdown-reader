@@ -94,6 +94,7 @@ export function createHighlights(ctx) {
   const pop = $('hl-pop');
   const selBar = $('sel-bar');
   let editing = null;                  // { tab, id }
+  let noteBefore = '';                 // the note as it was opened: typing over it is not thrown away unasked
   const key = (p) => p.toLowerCase();
 
   async function list(path) {
@@ -180,7 +181,7 @@ export function createHighlights(ctx) {
     const a = (cache.get(key(tab.doc.path)) || []).find((x) => x.id === id);
     if (!mark || !a) return;
     editing = { tab, id };
-    $('hl-note').value = a.note || '';
+    $('hl-note').value = noteBefore = a.note || '';
     for (const b of pop.querySelectorAll('[data-color]')) b.classList.toggle('active', b.dataset.color === a.color);
     pop.hidden = false;
     const r = mark.getBoundingClientRect();
@@ -196,7 +197,12 @@ export function createHighlights(ctx) {
     await ctx.rerender(tab);
   }
   function closePopover() { pop.hidden = true; editing = null; }
-  pop.addEventListener('click', (e) => { const c = e.target.closest('[data-color]'); if (c) update({ color: c.dataset.color }).then(() => openPopover(editing?.tab || ctx.activeTab(), editing?.id)); });
+  pop.addEventListener('click', (e) => {
+    const c = e.target.closest('[data-color]');
+    if (!c) return;
+    const typed = $('hl-note').value;              // choosing a colour keeps a note still being typed
+    update({ color: c.dataset.color }).then(() => { openPopover(editing?.tab || ctx.activeTab(), editing?.id); if (editing) $('hl-note').value = typed; });
+  });
   $('hl-note-save').onclick = async () => { await update({ note: $('hl-note').value.trim() }); closePopover(); };
   $('hl-delete').onclick = async () => {
     if (!editing) return;
@@ -247,5 +253,7 @@ export function createHighlights(ctx) {
   /** Changed elsewhere (sync, 3.1): read these documents' highlights afresh next time. */
   function forget(paths) { for (const p of paths) cache.delete(key(p)); }
 
-  return { apply, create, renderPanel, onPageClick, hideSelBar, forget, count: async (tab) => (tab?.doc?.path ? (await list(tab.doc.path)).length : 0) };
+  const noteChanged = () => !pop.hidden && !!editing && $('hl-note').value.trim() !== noteBefore.trim();
+
+  return { apply, create, renderPanel, onPageClick, hideSelBar, forget, notePopover: pop, closeNote: closePopover, noteChanged, count: async (tab) => (tab?.doc?.path ? (await list(tab.doc.path)).length : 0) };
 }

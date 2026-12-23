@@ -180,6 +180,7 @@ export function createSiteUi(ctx) {
     if (res.canceled) { show('ask'); toast('Stopped. Nothing was left behind.'); look(); return; }
     if (res.error) { show('ask'); say('site-why', res.error); toast(res.error); return; }
     built = res;
+    $('site-dlg').dispatchEvent(new Event('formsaved'));
     done(res);
   }
 

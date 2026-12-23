@@ -80,10 +80,9 @@ function filesWith(words, dir = tmp, found = []) {
   const main = await app.firstWindow();
   await main.waitForSelector('#welcome');
   await app.evaluate(({ dialog }) => {
-    dialog.showMessageBox = async () => ({ response: 0 });
-    global.__closeAsked = [];
+    dialog.showMessageBox = async (_w, o) => { if (o?.title === 'Not sent') global.__notSent.push(o.message); return { response: 0 }; };
+    global.__notSent = [];
     global.__closeAnswer = 0;
-    dialog.showMessageBoxSync = (...args) => { global.__closeAsked.push(args.at(-1).message); return global.__closeAnswer; };
   });
   await main.evaluate(() => window.reader.linkSet(true));
   const endpoint = JSON.parse(fs.readFileSync(path.join(shared, 'rt-markdown-reader.json'), 'utf8')).endpoint;
@@ -127,25 +126,34 @@ function filesWith(words, dir = tmp, found = []) {
     other.state.refuse = false;
   });
 
-  await step('closing with changes that haven’t gone asks first', async () => {
-    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => /from /.test(w.getTitle())).close());
-    assert.equal((await app.evaluate(() => global.__closeAsked)).length, 1);
+  const shut = () => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => /from /.test(w.getTitle())).close());
+  const notSent = () => app.evaluate(() => global.__notSent.length);
+  const until = async (fn) => { for (let i = 0; i < 100 && !(await fn()); i += 1) await new Promise((r) => setTimeout(r, 100)); };
+
+  await step('closing with changes that can’t be sent says why and keeps the window', async () => {
+    other.state.refuse = true;
+    await shut();
+    await until(async () => (await notSent()) === 1);
+    assert.equal(await notSent(), 1);
     assert.match(await chapter.textContent('.cm-content'), new RegExp(TYPED));
+    other.state.refuse = false;
   });
 
-  await step('Send Back gives the sender the whole chapter', async () => {
-    await chapter.click('#chapter-send');
-    await chapter.waitForFunction(() => /^Sent\./.test(document.querySelector('#chapter-status').textContent));
+  await step('closing sends the whole chapter back first, then closes', async () => {
+    const before = other.state.returned.length;
+    const closed = chapter.waitForEvent('close');
+    await shut();
+    await closed;
     const got = other.state.returned.at(-1);
+    assert.equal(other.state.returned.length, before + 1);
     assert.equal(got.trip, 'book-1:chapter-2');
     assert.equal(got.app, 'rt-markdown-reader');
     assert.equal(got.key, KEY);
     assert.equal(got.text, `The ${SECRET} gate was shut.\n\nNobody came.\n\n${TYPED} opened it.`);
   });
 
-  await step('once sent, it closes without asking, and nothing of it is in any file', async () => {
-    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows().find((w) => /from /.test(w.getTitle())).close());
-    assert.equal((await app.evaluate(() => global.__closeAsked)).length, 1);
+  await step('nothing of it is in any file', async () => {
+    assert.equal(await notSent(), 1);
     await app.close();
     assert.deepEqual(filesWith([SECRET, TYPED]), []);
   });

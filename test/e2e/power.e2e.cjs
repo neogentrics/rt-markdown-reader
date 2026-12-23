@@ -291,8 +291,12 @@ const launch = (files = []) => electron.launch({
     await win.waitForFunction(() => /code — report/.test(document.querySelector('.tab.active .tab-label')?.textContent || ''));
     await win.waitForSelector('.cm-content');
     assert.match(await win.$eval('.cm-content', (n) => n.textContent), /title: Code Report/);
-    await menu('close-tab');                                   // Don't Save
+    const report = path.join(os.tmpdir(), `report-${process.pid}.md`);
+    await app.evaluate((_e, f) => { global.__save = f; }, report);
+    await menu('close-tab');                                   // never saved, so it asks where
     await win.waitForFunction(() => document.querySelector('.tab.active .tab-label')?.textContent === 'code');
+    assert.match(fs.readFileSync(report, 'utf8'), /title: Code Report/);
+    fs.rmSync(report);
   });
 
   await step('a rejected key gets a plain explanation; locked documents are never sent', async () => {

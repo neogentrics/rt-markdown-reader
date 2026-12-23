@@ -133,3 +133,18 @@ MP3 audio	Audio MP3	Audio MP3	MP3-Audio
 Audiobook	Audiolibro	Livre audio	Hörbuch
 This computer can’t take updates	Este equipo no puede recibir actualizaciones	Cet ordinateur ne peut pas recevoir de mises à jour	Dieser Computer kann keine Updates erhalten
 RT Markdown Reader needs Windows 10 version 22H2 (build 19045) or later, 64-bit. Windows Server editions are not supported. This computer has {0}.	RT Markdown Reader necesita Windows 10 versión 22H2 (compilación 19045) o posterior, de 64 bits. No se admiten las ediciones de Windows Server. Este equipo tiene {0}.	RT Markdown Reader nécessite Windows 10 version 22H2 (build 19045) ou ultérieure, en 64 bits. Les éditions Windows Server ne sont pas prises en charge. Cet ordinateur a {0}.	RT Markdown Reader benötigt Windows 10 Version 22H2 (Build 19045) oder neuer, 64 Bit. Windows-Server-Editionen werden nicht unterstützt. Dieser Computer hat {0}.
+Not saved	No guardado	Non enregistré	Nicht gespeichert
+“{0}” wasn’t saved, so it stays open.	“{0}” no se guardó, así que sigue abierto.	“{0}” n’a pas été enregistré ; il reste donc ouvert.	“{0}” wurde nicht gespeichert und bleibt deshalb geöffnet.
+Go Back	Volver	Revenir	Zurück
+Not saved — the file is no longer there	No guardado: el archivo ya no está	Non enregistré : le fichier n’est plus là	Nicht gespeichert – die Datei ist nicht mehr da
+Brought back work that hadn’t been saved	Se recuperó trabajo que no se había guardado	Un travail non enregistré a été récupéré	Nicht gespeicherte Arbeit wurde wiederhergestellt
+Throw away what you typed or changed?	¿Desechar lo que escribió o cambió?	Abandonner ce que vous avez saisi ou modifié ?	Eingaben und Änderungen verwerfen?
+Keep Editing	Seguir editando	Continuer la saisie	Weiter bearbeiten
+Throw Away	Desechar	Abandonner	Verwerfen
+Not sent	No enviado	Non envoyé	Nicht gesendet
+Your changes couldn’t be sent to {0}, so this window stays open.	No se pudieron enviar los cambios a {0}, así que esta ventana sigue abierta.	Impossible d’envoyer vos modifications à {0} ; cette fenêtre reste donc ouverte.	Die Änderungen konnten nicht an {0} gesendet werden; dieses Fenster bleibt deshalb geöffnet.
+Align left	Alinear a la izquierda	Aligner à gauche	Linksbündig
+Center	Centrar	Centrer	Zentriert
+Align right	Alinear a la derecha	Aligner à droite	Rechtsbündig
+Justify	Justificar	Justifier	Blocksatz
+Alignment	Alineación	Alignement	Ausrichtung

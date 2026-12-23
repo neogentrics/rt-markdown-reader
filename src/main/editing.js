@@ -147,7 +147,7 @@ class Editing {
       data = this.sealLocked(p, String(content).replace(/\r\n/g, '\n'));
       if (data == null) return { ok: false, reason: 'locked' };
     }
-    if (!(await isWritable(p))) return { ok: false, reason: 'readonly' };
+    if (!(await isWritable(p))) return { ok: false, reason: fs.existsSync(p) ? 'readonly' : 'missing' };
     let current = null;
     try { current = await fs.promises.stat(p); } catch { /* deleted meanwhile: saving recreates it */ }
     if (current && Number.isFinite(baseMtime) && Math.abs(current.mtimeMs - baseMtime) > 1) {

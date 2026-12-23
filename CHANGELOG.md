@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.20.0] - 2026-12-23
+
+### Changed
+- **Closing never loses work.** Closing a tab, a window or the app (and Restart to update, or signing out) now saves every open file that has a place, without asking. A new document that was never saved asks where to save it, and nothing closes until it's saved. “Don't Save” and “Close Without Saving” are gone; only an empty new document closes without asking.
+- A save that fails (read-only, gone, or changed by another program) keeps the document open and says why, with **Save As** where that's safe.
+- A chapter from RT Story Tracker is **sent back** when its window closes. If it can't be sent, the window stays open. It's still never written to disk.
+
+### Fixed
+- **Lists while editing:** Tab now makes a real sub-level in numbered lists (and Shift+Tab steps back), numbers follow,
+  and the list buttons keep sub-levels. Enter on an empty item really ends the list. Tab no longer turns a paragraph
+  into a code block.
+
+### Added
+- **Alignment:** left, center, right and justify buttons while editing. Saved in the file as `<div align="…">` around the
+  text (Markdown inside it stays Markdown), and shown when reading, after reopening, in presentations and in exports.
+- A dialog you've typed in or changed asks before **Esc**, **Cancel** or closing the window throws it away. So does a highlight note being typed.
+- Work that was never saved is kept in the app's data folder while it's open, and comes back after a crash or forced shutdown.
+
 ## [3.19.2] - 2026-12-23
 
 ### Changed

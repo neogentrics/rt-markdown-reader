@@ -75,7 +75,7 @@ const TWIP = 1440;                       // per inch
 const PAPER_IN = { letter: [8.5, 11], a4: [8.27, 11.69], legal: [8.5, 14], a5: [5.83, 8.27] };
 const MARGIN_IN = { narrow: 0.6, normal: 0.9, wide: 1.2 };
 const HEADINGS = [HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4, HeadingLevel.HEADING_5, HeadingLevel.HEADING_6];
-const ALIGN = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: AlignmentType.RIGHT };
+const ALIGN = { left: AlignmentType.LEFT, center: AlignmentType.CENTER, right: AlignmentType.RIGHT, justify: AlignmentType.JUSTIFIED };
 
 /** Word bookmark names: start with a letter, letters/digits/underscore, at most 40 characters. */
 function bookmarkName(id) {
@@ -180,7 +180,7 @@ async function buildDocx(model, assets = {}, options = {}) {
           break;
         case 'h': {
           const children = runsToChildren(b.runs, b.rtl ? { rightToLeft: true } : {});
-          out.push(new Paragraph({ heading: HEADINGS[Math.min(5, Math.max(0, b.level - 1))], bidirectional: !!b.rtl,
+          out.push(new Paragraph({ heading: HEADINGS[Math.min(5, Math.max(0, b.level - 1))], alignment: ALIGN[b.align], bidirectional: !!b.rtl,
             children: b.id ? [new Bookmark({ id: bookmarkName(b.id), children })] : children }));
           break;
         }
@@ -218,6 +218,7 @@ async function buildDocx(model, assets = {}, options = {}) {
                 const glyph = item.checked == null ? [] : [new TextRun({ text: item.checked ? '☑ ' : '☐ ' })];
                 out.push(new Paragraph({
                   ...(b.ordered ? { numbering: { reference: 'ordered', level, instance } } : { bullet: { level } }),
+                  alignment: ALIGN[child.align],
                   border: quoteBorder,
                   children: [...glyph, ...runsToChildren(child.runs)],
                 }));
@@ -476,8 +477,8 @@ async function buildPptx(slides, assets, opts = {}) {
         if (b.t === 'p') {
           const imgs = b.runs.filter((r) => r.img);
           for (const r of imgs) if (picOf(r.img)) media.push({ kind: 'img', ...picOf(r.img) });
-          addPara(b.runs.filter((r) => !r.img), { first: depth ? { indentLevel: depth } : {} });
-        } else if (b.t === 'h') addPara(b.runs, { base: { bold: true, fontSize: 24 } });
+          addPara(b.runs.filter((r) => !r.img), { first: { ...(depth ? { indentLevel: depth } : {}), ...(b.align ? { align: b.align } : {}) } });
+        } else if (b.t === 'h') addPara(b.runs, { base: { bold: true, fontSize: 24 }, first: b.align ? { align: b.align } : {} });
         else if (b.t === 'list') {
           b.items.forEach((it, k) => {
             const [first, ...rest] = it.blocks;

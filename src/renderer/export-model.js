@@ -99,7 +99,16 @@ function trimRuns(runs) {
 
 function align(el) {
   const a = (el.style?.textAlign || el.getAttribute('align') || '').toLowerCase();
-  return ['left', 'center', 'right'].includes(a) ? a : undefined;
+  return ['left', 'center', 'right', 'justify'].includes(a) ? a : undefined;
+}
+
+/** An aligned wrapper passes its alignment down to the paragraphs and headings inside it. */
+function spread(blocks, a) {
+  for (const b of blocks) {
+    if ((b.t === 'p' || b.t === 'h') && !b.align) b.align = a;
+    else if (b.t === 'list') for (const item of b.items) spread(item.blocks, a);
+    else if (b.t === 'quote') spread(b.blocks, a);
+  }
 }
 
 /** Child nodes of `el` as blocks; loose inline content is gathered into paragraphs. */
@@ -181,7 +190,7 @@ function block(el, out) {
     return;
   }
   if (/^H[1-6]$/.test(tag)) {
-    out.push({ t: 'h', level: Number(tag[1]), id: el.id || '', runs: trimRuns(runsOf(el)), ...(rtlOf(el) ? { rtl: true } : {}) });
+    out.push({ t: 'h', level: Number(tag[1]), id: el.id || '', runs: trimRuns(runsOf(el)), align: align(el), ...(rtlOf(el) ? { rtl: true } : {}) });
     return;
   }
   switch (tag) {
@@ -219,8 +228,13 @@ function block(el, out) {
       if (el.classList.contains('footnotes')) { out.push({ t: 'hr' }); blocksOf(el, out); return; }
       blocksOf(el, out);
       return;
-    default:
-      blocksOf(el, out);
+    default: {
+      const a = align(el);
+      if (!a) { blocksOf(el, out); return; }
+      const inner = blocksOf(el);
+      spread(inner, a);
+      out.push(...inner);
+    }
   }
 }
 

@@ -1,5 +1,7 @@
 'use strict';
-const { app, BrowserWindow, ClipboardItem, Menu, clipboard, dialog, ipcMain, nativeTheme, net, protocol, safeStorage, screen, session, shell, utilityProcess } = require('electron');
+const { app, BrowserWindow, ClipboardItem, Menu, clipboard, dialog, ipcMain, nativeTheme, net, powerMonitor, protocol, safeStorage, screen, session, shell, utilityProcess } = require('electron');
+const { createCloseGuard } = require('./core/close-guard/close-guard');
+const { createDrafts } = require('./core/close-guard/drafts');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -232,6 +234,12 @@ function hoverTab(target, point) {
   if (target) target.win.webContents.send('tab:drag-over', pageXY(target, point));
 }
 
+// ---------------------------------------------------------------- closing never loses work
+let closeGuard = null;
+let drafts = null;
+let draftsOffered = false;                  // recovered work is offered once, to the first window
+function closeCancelled() { quitting = false; updater?.cancelRestart(); }
+
 // ---------------------------------------------------------------- windows
 /**
  * @param {{ tabs?: {path:string, scroll?:number}[], active?: number, bounds?: object, at?: {x:number,y:number}, folder?: string|null }} opts
@@ -289,17 +297,9 @@ function createWindow(opts = {}) {
   win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); handleUnmanagedLink(url); });
   win.webContents.setWindowOpenHandler(({ url }) => { handleUnmanagedLink(url); return { action: 'deny' }; });
   win.webContents.on('context-menu', (_e, params) => showEditContextMenu(win, params));
-  // The page refuses to unload while it has unsaved edits; confirm before discarding them.
-  win.webContents.on('will-prevent-unload', (e) => {
-    const choice = dlg.showMessageBoxSync(win, {
-      type: 'warning', title: 'Unsaved changes', noLink: true,
-      message: 'This window has unsaved changes.',
-      detail: 'Close it anyway and lose them? Choose Cancel to go back and save.',
-      buttons: ['Cancel', 'Close Without Saving'], defaultId: 0, cancelId: 0,
-    });
-    if (choice === 1) e.preventDefault();      // preventDefault here means "ignore the page and close"
-    else { quitting = false; updater?.cancelRestart(); }   // closing (or quitting, or Restart to update) was cancelled
-  });
+  // The page refuses to unload while it has unsaved edits (something was typed after it saved): the window stays.
+  win.webContents.on('will-prevent-unload', () => { closeGuard.reset(); closeCancelled(); });
+  closeGuard.watch(win);
 
   const saveBounds = () => {
     if (win.isDestroyed() || win.isMinimized() || win.isFullScreen()) return;
@@ -309,7 +309,8 @@ function createWindow(opts = {}) {
   };
   win.on('resize', saveBounds);
   win.on('move', saveBounds);
-  win.on('close', () => {
+  win.on('close', (e) => {
+    if (e.defaultPrevented) return;          // not closing yet: the page is still saving
     // Closing one of several windows forgets it; closing the last window (or quitting) keeps it
     // so the next launch can restore it.
     const others = liveStates().filter((s) => s.win !== win);
@@ -1484,7 +1485,7 @@ const chapterWindows = createChapterWindows({
   },
   send: (id, doc) => { if (!linkServer) throw new appLink.LinkError('failed', 'App Link is off. Turn it on in Preferences, then send again.'); return linkServer.returnDocument(id, doc); },
   linkMessage: (err) => linkMessage(err),
-  onKeep: () => { quitting = false; updater?.cancelRestart(); },
+  watch: (win) => closeGuard.watch(win),
 });
 
 /** Send to StoryTracker: through the link if there is one and it's running, and the same way as Open With if not. */
@@ -2165,6 +2166,45 @@ function registerIpc() {
     return editing.confirmUnsaved(st, { name: isStr(info.name, 300) ? info.name : 'Untitled', count: Number.isInteger(info.count) ? info.count : 1 });
   });
   ipcMain.handle('grants:list', () => editing.listGrants());
+
+  // A save that didn't work while closing: say why, and never close over it.
+  ipcMain.handle('dialog:save-failed', async (e, info = {}) => {
+    const st = stateFor(e);
+    if (!st) return 'stay';
+    const canSaveAs = info.canSaveAs !== false;
+    const { response } = await dlg.showMessageBox(st.win, {
+      type: 'warning', title: 'Not saved', noLink: true,
+      message: `“${isStr(info.name, 300) ? info.name : 'Untitled'}” wasn’t saved, so it stays open.`,
+      detail: isStr(info.reason, 400) ? info.reason : 'Couldn’t save the file',
+      buttons: canSaveAs ? ['Go Back', 'Save As…'] : ['Go Back'],
+      defaultId: 0, cancelId: 0,
+    });
+    return canSaveAs && response === 1 ? 'save-as' : 'stay';
+  });
+  // Something typed into a dialog is about to be thrown away.
+  ipcMain.handle('dialog:discard', async (e) => {
+    const st = stateFor(e);
+    if (!st) return false;
+    const { response } = await dlg.showMessageBox(st.win, {
+      type: 'question', title: 'Not saved', noLink: true,
+      message: 'Throw away what you typed or changed?',
+      buttons: ['Keep Editing', 'Throw Away'], defaultId: 0, cancelId: 0,
+    });
+    return response === 1;
+  });
+  // Copies of never-saved work, for a forced shutdown or a crash.
+  const isDraftId = (id) => isStr(id, 64) && /^[A-Za-z0-9-]+$/.test(id);
+  ipcMain.handle('drafts:keep', (e, d = {}) => {
+    if (!stateFor(e) || !isDraftId(d.id) || !isStr(d.name, 300) || typeof d.content !== 'string' || d.content.length > 5e6) return false;
+    drafts.keep(d.id, { name: d.name, content: d.content });
+    return true;
+  });
+  ipcMain.handle('drafts:drop', (e, id) => { if (stateFor(e) && isDraftId(id)) drafts.drop(id); });
+  ipcMain.handle('drafts:take', (e) => {
+    if (!stateFor(e) || draftsOffered) return [];
+    draftsOffered = true;
+    return drafts.list();
+  });
 
   // ---- AI assist: off by default, the reader's own key (or a model on this computer), only what they choose is sent
   const aiStatus = () => {
@@ -3711,6 +3751,9 @@ async function openBackups() {
 
 // ---------------------------------------------------------------- startup
 app.whenReady().then(() => {
+  // Before any window: nothing closes, quits or shuts down until what is open is saved (core/close-guard).
+  closeGuard = createCloseGuard({ app, ipcMain, powerMonitor, onCancel: closeCancelled });
+  drafts = createDrafts(path.join(app.getPath('userData'), 'drafts'));
   settings = new Settings(app.getPath('userData'));
   updater = new Updater(onUpdateStatus);
   history = new HistoryStore(path.join(app.getPath('userData'), 'history'));
@@ -3785,6 +3828,7 @@ app.whenReady().then(() => {
 
 let syncFlushed = false;
 app.on('before-quit', (e) => {
+  if (e.defaultPrevented) return;          // not quitting yet: the windows are still saving
   quitting = true;
   persistSession();
   settings?.flush();

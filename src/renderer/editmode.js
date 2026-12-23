@@ -3,6 +3,7 @@
 // this module only asks for them and keeps the editor, preview and tab state in step.
 import { TEMPLATES } from './templates.js';
 import { parseTable, formatTable, blankTable } from './tables.js';
+import { alignmentAt } from '../main/core/align/align.js';
 import { swapSentPictures, pictureBytes } from './sent-pictures.js';
 import { createTableUi } from './table-ui.js';
 import { blocksOf, lastIndex, referenceY, toReading, toTyping, markCursorBlock } from './scroll-sync.js';
@@ -75,11 +76,23 @@ export function createEditMode(ctx) {
   }
 
   let cursorFrame = 0;
+  /** Light the alignment button that matches the block the cursor is in. */
+  function paintAlign(tab) {
+    if (!tab?.editing || !tab.editor) return;
+    const { state } = tab.editor.view;
+    const how = alignmentAt(state.doc.toString(), state.selection.main.head);
+    for (const b of els.fmt.querySelectorAll('[data-cmd^="align-"]')) {
+      b.setAttribute('aria-pressed', String(b.dataset.cmd === `align-${how}`));
+      b.classList.toggle('active', b.dataset.cmd === `align-${how}`);
+    }
+  }
+
   function onCursor(tab) {
     cancelAnimationFrame(cursorFrame);
     cursorFrame = requestAnimationFrame(() => {
       if (!live(tab)) return;
       markCursorBlock(tab.editor.view, tab.el);
+      paintAlign(tab);
       if (!held(tab)) fromEditor(tab);
     });
   }
@@ -220,21 +233,34 @@ export function createEditMode(ctx) {
   }
 
   // ---------------------------------------------------------------- saving
+  let failure = {};                          // why the last save didn't happen
+  const NOT_SAVED = {
+    conflict: 'Not saved — the file was changed by another program',
+    readonly: 'Not saved — the file is read-only',
+    'not-allowed': 'Not saved — editing wasn’t allowed',
+    missing: 'Not saved — the file is no longer there',
+  };
+  /** For closing: whether it saved, and if not, whether the user cancelled or what went wrong. */
+  async function resultOf(action, tab) {
+    failure = {};
+    return (await action(tab)) ? { ok: true } : { ok: false, ...failure };
+  }
+
   async function save(tab = ctx.activeTab()) {
     if (!tab) return false;
     if (tab.untitled || !tab.doc.path) return saveAs(tab);
     if (!tab.editing) { ctx.toast('Nothing to save — click Edit to make changes'); return true; }
     const content = tab.editor.getText();
     const payload = { path: tab.doc.path, content, baseMtime: tab.baseMtime, eol: tab.doc.eol, bom: tab.doc.bom };
-    let res = await api.save(payload);
+    let res = await api.save(payload).catch(() => ({ ok: false }));
     if (!res.ok && res.reason === 'not-allowed') {
       // e.g. the tab moved to another window: ask again, then retry once.
       const again = await api.requestEdit(tab.doc.path);
-      if (again.ok) res = await api.save(payload);
+      if (again.ok) res = await api.save(payload).catch(() => ({ ok: false }));
     }
     if (!res.ok) {
-      const why = { conflict: 'Not saved — the file was changed by another program', readonly: 'Not saved — the file is read-only', 'not-allowed': 'Not saved — editing wasn’t allowed' };
-      ctx.toast(why[res.reason] || 'Couldn’t save the file');
+      failure = { reason: NOT_SAVED[res.reason] || 'Couldn’t save the file' };
+      ctx.toast(failure.reason);
       return false;
     }
     tab.savedText = content;
@@ -254,8 +280,12 @@ export function createEditMode(ctx) {
     const content = tab.editing ? tab.editor.getText() : tab.doc.content;
     let name = tab.doc.name;
     if (!/\.(md|markdown)$/i.test(name)) name = name.replace(/\.[^.]*$/, '') + '.md';     // .txt → .md
-    const res = await api.saveAs({ content, suggestedName: name, defaultDir: tab.doc.dir || undefined, eol: tab.doc.eol, bom: tab.doc.bom });
-    if (!res.ok) { if (res.reason !== 'cancelled') ctx.toast('Couldn’t save the file'); return false; }
+    const res = await api.saveAs({ content, suggestedName: name, defaultDir: tab.doc.dir || undefined, eol: tab.doc.eol, bom: tab.doc.bom }).catch(() => ({ ok: false }));
+    if (!res.ok) {
+      failure = res.reason === 'cancelled' ? { cancelled: true } : { reason: NOT_SAVED[res.reason] || 'Couldn’t save the file' };
+      if (failure.reason) ctx.toast(failure.reason);
+      return false;
+    }
     const { doc } = res;
     const sent = tab.doc.pictures;
     tab.untitled = false;
@@ -268,6 +298,7 @@ export function createEditMode(ctx) {
     ctx.updateTabButton(tab);
     if (tab === ctx.activeTab()) ctx.showActiveDoc();
     refresh();
+    ctx.keepDrafts();                        // it has a place now; its recovery copy goes before the window can
     ctx.syncSoon();
     ctx.toast(`Saved as ${doc.name}`);
     if (sent?.length) await keepSentPictures(tab, sent);
@@ -347,10 +378,12 @@ export function createEditMode(ctx) {
     };
     const tab = await ctx.openInTab(doc, { duplicate: true, scroll: 0 });
     tab.untitled = true;
+    tab.draftId = given?.draftId || null;    // recovered work keeps the copy it came from
     ctx.updateTabButton(tab);
     await enter(tab);
     // A template starts "unsaved" so closing it asks first; a blank document doesn't until you type.
     if (templateKey !== 'blank') { tab.savedText = ''; tab.dirty = true; ctx.updateTabButton(tab); refresh(); }
+    return tab;
   }
 
   // ---------------------------------------------------------------- outside changes while editing
@@ -410,6 +443,7 @@ export function createEditMode(ctx) {
     els.edit.hidden = !tab || !!tab.doc.compare || !!tab.doc.data;           // comparisons and data files are read-only views
     els.save.hidden = !tab?.editing;
     if (!tab) return;
+    paintAlign(tab);
     const locked = !tab.untitled && tab.doc.writable === false && !tab.editing;
     els.edit.classList.toggle('editing', !!tab.editing);
     els.edit.classList.toggle('locked', locked);
@@ -462,10 +496,13 @@ export function createEditMode(ctx) {
   $('grants-backups').onclick = () => api.openBackups();
 
   return {
-    enter, exit, follow, realign: () => fromEditor(ctx.activeTab()), toggle, save, saveAs, newDocument, onDiskChange, show, refresh, showGrants, editTable,
+    enter, exit, follow, realign: () => fromEditor(ctx.activeTab()), toggle, save, saveAs, newDocument,
+    saveResult: (tab) => resultOf(save, tab),
+    tableDirty: () => tableUi.changed(),
+    saveAsResult: (tab) => resultOf(saveAs, tab), onDiskChange, show, refresh, showGrants, editTable,
     /** Pictures dropped on the window while editing go into the active document. */
     dropImages: (files) => addImages(ctx.activeTab(), files),
-    /** Does this tab hold work that would be lost if it closed now? */
-    hasUnsaved: (t) => !!t.editing && (t.dirty || (t.untitled && !!t.editor?.getText().trim())),
+    /** Does this tab hold work that would be lost if it closed now? A new document counts, editing or not, unless empty. */
+    hasUnsaved: (t) => (!!t.editing && t.dirty) || (!!t.untitled && !!(t.editing ? t.editor.getText() : t.doc.content).trim()),
   };
 }

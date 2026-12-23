@@ -160,6 +160,13 @@
 
     <section class="editor-pane" id="editor-pane" hidden aria-label="Editor">
       <div class="fmt-bar" id="fmt-bar" role="toolbar" aria-label="Formatting">
+        <div class="seg fmt-align" role="group" aria-label="Alignment">
+          <button type="button" data-cmd="align-left" title="Align left" aria-label="Align left" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
+          <button type="button" data-cmd="align-center" title="Center" aria-label="Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
+          <button type="button" data-cmd="align-right" title="Align right" aria-label="Align right" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M10 10h10M4 14h16M10 18h10"/></svg></button>
+          <button type="button" data-cmd="align-justify" title="Justify" aria-label="Justify" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg></button>
+        </div>
+        <span class="fmt-sep"></span>
         <button class="tb-btn" data-cmd="h1" title="Heading 1">H1</button>
         <button class="tb-btn" data-cmd="h2" title="Heading 2">H2</button>
         <button class="tb-btn" data-cmd="h3" title="Heading 3">H3</button>
@@ -697,7 +704,7 @@ Term
       <label class="field">Password<input type="password" id="lock-pw" autocomplete="new-password" spellcheck="false"></label>
       <div class="lock-meter" id="lock-meter" data-score="0"><i></i><i></i><i></i><i></i><span></span></div>
       <label class="field">Type it again<input type="password" id="lock-pw2" autocomplete="new-password" spellcheck="false"></label>
-      <label class="check"><input type="checkbox" id="lock-show"> Show passwords</label>
+      <label class="check"><input type="checkbox" id="lock-show" data-no-guard> Show passwords</label>
       <label class="check"><input type="checkbox" id="lock-replace"> Move the unlocked original to the Recycle Bin</label>
       <p class="lock-warn">⚠ <b>A forgotten password can’t be recovered.</b> Keep it somewhere safe — without it, the locked document can never be opened again.</p>
       <p class="lock-msg" id="lock-msg" role="alert"></p>
@@ -804,7 +811,7 @@ Term
     <p class="grants-intro">Words and phrases you never want in your writing. Writing Patterns marks them, and you can count them across a whole folder or series, or hand the list to an AI session. English only. The list is kept in the folder your Recon Towers apps share, so they can use it too.</p>
     <p class="lock-msg" id="np-problem" role="alert" hidden></p>
     <label class="field" for="np-scope">List
-      <select id="np-scope"></select>
+      <select id="np-scope" data-no-guard></select>
     </label>
     <p class="hint-text" id="np-scope-note"></p>
     <div class="np-reconnect" id="np-reconnect" hidden>
@@ -833,7 +840,7 @@ Term
     <details class="np-section" id="np-block-sec">
       <summary>For an AI session</summary>
       <p class="hint-text">Paste this at the start of a session so it avoids your phrases. It is made from the list chosen above, and the lists of the folders it is inside.</p>
-      <label class="np-check" for="np-stock"><input type="checkbox" id="np-stock"> Also add the built-in stock phrases</label>
+      <label class="np-check" for="np-stock"><input type="checkbox" id="np-stock" data-no-guard> Also add the built-in stock phrases</label>
       <textarea id="np-block" rows="8" readonly spellcheck="false" aria-label="The block to paste"></textarea>
       <div class="grants-actions"><button type="button" class="big-btn sm" id="np-copy">Copy</button><span class="spacer"></span></div>
     </details>
@@ -918,7 +925,7 @@ Term
   <dialog class="shortcuts say-dlg" id="say-dlg" aria-labelledby="say-h">
     <div class="ai-head"><h3 id="say-h">Pronunciation list</h3></div>
     <p class="hint-text">Spell a word the way it sounds, and read aloud says it that way. Press Listen to try it.</p>
-    <label class="field">Use this list for<select id="say-scope"><option value="all">All documents</option><option value="folder" id="say-scope-folder" translate="no"></option></select></label>
+    <label class="field">Use this list for<select id="say-scope" data-no-guard><option value="all">All documents</option><option value="folder" id="say-scope-folder" translate="no"></option></select></label>
     <div class="say-rows" id="say-rows"></div>
     <div class="ai-foot"><button type="button" class="link-btn" id="say-add">Add a word</button><span class="spacer"></span>
       <button type="button" class="big-btn sm" id="say-done">Done</button>

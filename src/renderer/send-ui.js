@@ -108,6 +108,7 @@ export function createSendUi(ctx) {
     });
     $('send-blog-go').disabled = false;
     if (res.error) { say('send-blog-msg', res.error); return; }
+    $('send-dlg').dispatchEvent(new Event('formsaved'));
     const parts = [res.action === 'updated' ? 'Your draft is updated.' : 'Your draft is there.'];
     if (res.missing) parts.push(plural(res.missing, '1 picture wasn’t found.', `${res.missing} pictures weren’t found.`));
     if (res.refused.length) parts.push(plural(res.refused.length, `1 picture was refused: ${res.refused[0].message}`, `${res.refused.length} pictures were refused.`));
@@ -177,6 +178,7 @@ export function createSendUi(ctx) {
     const res = await api.sendDiscord({ ...asked(), id: $('send-channel').value, summary: isSummary(), words: $('send-summary').value });
     $('send-discord-go').disabled = false;
     if (res.error) { say('send-discord-msg', res.error); return; }
+    $('send-dlg').dispatchEvent(new Event('formsaved'));
     const parts = [plural(res.sent, 'Posted.', `Posted in ${res.sent} messages.`)];
     if (res.missing) parts.push(plural(res.missing, '1 picture wasn’t found.', `${res.missing} pictures weren’t found.`));
     if (res.tooBig) parts.push(plural(res.tooBig, '1 picture was too large for Discord.', `${res.tooBig} pictures were too large for Discord.`));

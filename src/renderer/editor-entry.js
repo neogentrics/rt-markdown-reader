@@ -1,7 +1,8 @@
 // The Markdown editor (CodeMirror 6). Built as its own script (dist/editor.js) and only loaded the
 // first time a document is edited, so reading stays fast.
+import { alignText, isWrapperLine } from '../main/core/align/align.js';
 import { EditorView, Decoration, ViewPlugin, keymap, drawSelection, highlightActiveLine, dropCursor, rectangularSelection, placeholder } from '@codemirror/view';
-import { EditorState, EditorSelection, StateEffect, StateField } from '@codemirror/state';
+import { EditorState, EditorSelection, StateEffect, StateField, Prec } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo } from '@codemirror/commands';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { yamlFrontmatter } from '@codemirror/lang-yaml';
@@ -12,6 +13,7 @@ import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
 import { tags as t } from '@lezer/highlight';
 import { findTable } from './tables.js';
 import { convertPaste } from './paste.js';
+import { listAround, tidy, shiftItems } from './lists.js';
 
 const highlight = HighlightStyle.define([
   { tag: t.heading1, fontSize: '1.35em', fontWeight: '700', color: 'var(--heading)' },
@@ -93,6 +95,15 @@ const writingMarks = StateField.define({
 });
 
 // ---------------------------------------------------------------- formatting commands
+/** Left, center, right, justify: whole blocks, saved as an HTML wrapper (core/align). */
+function alignBlocks(view, how) {
+  const { from, to } = view.state.selection.main;
+  const c = alignText(view.state.doc.toString(), from, to, how);
+  if (c) view.dispatch({ changes: { from: c.from, to: c.to, insert: c.insert }, selection: EditorSelection.range(c.selFrom, c.selTo), userEvent: 'input', scrollIntoView: true });
+  view.focus();
+  return true;
+}
+
 function wrap(view, before, after = before, fallback = 'text') {
   view.dispatch(view.state.changeByRange((range) => {
     const text = view.state.sliceDoc(range.from, range.to);
@@ -116,6 +127,65 @@ function wrap(view, before, after = before, fallback = 'text') {
 }
 
 /** Toggle a prefix (heading, list, quote…) on every selected line. */
+// ---------------------------------------------------------------- lists: Tab, Shift+Tab and Enter
+
+/** Swap whole lines (from line index `from`) for new ones; the cursor stays on its line, as far from its end. */
+function replaceLines(view, from, lines) {
+  const { state } = view;
+  const first = state.doc.line(from + 1);
+  const last = state.doc.line(from + lines.length);
+  const insert = lines.join('\n');
+  if (insert === state.sliceDoc(first.from, last.to)) return;
+  const place = (pos) => {
+    if (pos < first.from) return pos;
+    if (pos > last.to) return pos + insert.length - (last.to - first.from);
+    const line = state.doc.lineAt(pos);
+    const i = line.number - 1 - from;
+    const start = first.from + lines.slice(0, i).reduce((n, x) => n + x.length + 1, 0);
+    return start + Math.max(0, lines[i].length - (line.to - pos));
+  };
+  const { anchor, head } = state.selection.main;
+  view.dispatch({ changes: { from: first.from, to: last.to, insert }, selection: EditorSelection.range(place(anchor), place(head)), userEvent: 'input' });
+}
+
+const inCodeBlock = (state, pos) => {
+  for (let n = syntaxTree(state).resolveInner(pos, -1); n; n = n.parent) if (/FencedCode|CodeBlock|Frontmatter/.test(n.name)) return true;
+  return false;
+};
+
+/** Tab and Shift+Tab move list items a level, with their sub-items. */
+function listTab(view, by) {
+  const { state } = view;
+  const { from, to } = state.selection.main;
+  if (inCodeBlock(state, from)) return false;
+  const lines = state.doc.toString().split('\n');
+  const first = state.doc.lineAt(from).number - 1;
+  const last = state.doc.lineAt(to).number - 1;
+  const block = listAround(lines, first);
+  if (block) {
+    replaceLines(view, block.from, shiftItems(lines.slice(block.from, block.to + 1), first - block.from, Math.min(last, block.to) - block.from, by));
+    return true;
+  }
+  // Four spaces in front of a paragraph would turn it into a code block, so Tab stops short of that.
+  const indent = /^ */.exec(lines[first])[0].length;
+  return by > 0 && !!lines[first].trim() && indent + 2 >= 4 && (first === 0 || !lines[first - 1].trim());
+}
+
+/** Enter on an empty item: a sub-item steps out a level; otherwise the list (or quote) ends, with a blank line after it. */
+function listEnter(view) {
+  const { state } = view;
+  const { empty, head } = state.selection.main;
+  if (!empty || inCodeBlock(state, head)) return false;
+  const line = state.doc.lineAt(head);
+  const item = head === line.to && /^( *)(?:[-*+]|\d{1,9}[.)])(?: +\[[ xX]\])? *$|^>(?: *>)* *$/.exec(line.text);
+  if (!item) return false;
+  if (item[1]) return listTab(view, -1);
+  // Without the blank line, the next words would still belong to the item above.
+  const insert = line.number > 1 && state.doc.line(line.number - 1).text.trim() ? '\n' : '';
+  view.dispatch({ changes: { from: line.from, to: line.to, insert }, selection: { anchor: line.from + insert.length }, userEvent: 'delete', scrollIntoView: true });
+  return true;
+}
+
 function linePrefix(view, prefix, { numbered = false } = {}) {
   const { state } = view;
   const lines = new Set();
@@ -123,7 +193,7 @@ function linePrefix(view, prefix, { numbered = false } = {}) {
     for (let n = state.doc.lineAt(r.from).number; n <= state.doc.lineAt(r.to).number; n++) lines.add(n);
   }
   const strip = /^(\s*)(#{1,6}\s|>\s?|[-*+]\s\[[ xX]\]\s|[-*+]\s|\d+[.)]\s)/;
-  const all = [...lines].map((n) => state.doc.line(n));
+  const all = [...lines].map((n) => state.doc.line(n)).filter((l) => !isWrapperLine(l.text));
   const allHave = all.every((l) => (numbered ? /^\s*\d+[.)]\s/.test(l.text) : l.text.startsWith(prefix)));
   const changes = all.map((l, i) => {
     const m = l.text.match(strip);
@@ -133,6 +203,11 @@ function linePrefix(view, prefix, { numbered = false } = {}) {
     return { from, to: from + existing, insert: numbered ? `${i + 1}. ` : prefix };
   });
   view.dispatch({ changes });
+  if (all.length && (numbered || /^[-*+] /.test(prefix))) {      // sub-items sit differently under "1." and under "-"
+    const lines2 = view.state.doc.toString().split('\n');
+    const block = listAround(lines2, all[0].number - 1);
+    if (block) replaceLines(view, block.from, tidy(lines2.slice(block.from, block.to + 1)));
+  }
   view.focus();
   return true;
 }
@@ -176,6 +251,10 @@ const COMMANDS = {
   codeblock: (v) => insertBlock(v, '```\ncode\n```\n', 4, 4),
   table: (v) => insertBlock(v, '| Column 1 | Column 2 | Column 3 |\n| --- | --- | --- |\n| Cell | Cell | Cell |\n', 2, 8),
   hr: (v) => insertBlock(v, '---\n'),
+  'align-left': (v) => alignBlocks(v, 'left'),
+  'align-center': (v) => alignBlocks(v, 'center'),
+  'align-right': (v) => alignBlocks(v, 'right'),
+  'align-justify': (v) => alignBlocks(v, 'justify'),
   undo: (v) => undo(v),
   redo: (v) => redo(v),
 };
@@ -279,6 +358,10 @@ function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted,
         theme,
         placeholder('Start writing in Markdown…'),
         autocompletion({ override: [wikiCompletions(linkTargets), citeCompletions(citeTargets)], activateOnTyping: true, icons: false }),
+        Prec.highest(keymap.of([                          // after autocompletion, which takes Enter and Tab first
+          { key: 'Enter', run: listEnter },
+          { key: 'Tab', run: (v) => listTab(v, 1), shift: (v) => listTab(v, -1) },
+        ])),
         EditorView.contentAttributes.of({ spellcheck: 'true', autocorrect: 'on', autocapitalize: 'sentences', 'aria-label': 'Markdown editor' }),
         keymap.of([
           { key: 'Mod-b', run: COMMANDS.bold },

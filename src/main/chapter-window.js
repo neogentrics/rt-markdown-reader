@@ -6,7 +6,7 @@ const path = require('node:path');
 
 const MAX_TEXT = 6 * 1024 * 1024;   // it has to fit one App Link line going back
 
-function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, root, look, send, linkMessage, onKeep = () => {} }) {
+function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, root, look, send, linkMessage, watch = () => {} }) {
   const trips = new Map();          // webContents id -> what the window holds
   let partition = null;
 
@@ -51,14 +51,7 @@ function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, r
     // Reloading would put the chapter back the way it arrived.
     win.webContents.on('before-input-event', (e, input) => { if (input.key === 'F5' || ((input.control || input.meta) && input.key.toLowerCase() === 'r')) e.preventDefault(); });
     win.on('page-title-updated', (e) => e.preventDefault());
-    win.on('close', (e) => {
-      if (!held.unsent) return;
-      const choice = dialog.showMessageBoxSync(win, {
-        type: 'warning', noLink: true, buttons: ['Keep Editing', 'Discard Changes'], defaultId: 0, cancelId: 0,
-        message: `Close without sending your changes to ${from}?`, detail: 'This chapter isn’t saved anywhere else, so the changes would be gone.',
-      });
-      if (choice !== 1) { e.preventDefault(); onKeep(); }
-    });
+    watch(win);   // closing, quitting and shutting down wait until the chapter has gone back (core/close-guard)
     win.on('closed', () => trips.delete(id));
     win.loadFile(path.join(root, 'dist', 'chapter.html'));
     return { already: false };
@@ -91,6 +84,17 @@ function createChapterWindows({ BrowserWindow, Menu, ipcMain, dialog, session, r
     t.sent = text;
     t.unsent = t.text !== text;
     return { ok: true, from: t.from };
+  });
+
+  // Closing couldn't send it: say why. There's nowhere else it may be put, so it stays open.
+  ipcMain.handle('chapter:not-sent', async (e, reason) => {
+    const t = of(e);
+    if (!t) return;
+    await dialog.showMessageBox(t.win, {
+      type: 'warning', title: 'Not sent', noLink: true, buttons: ['Go Back'], defaultId: 0, cancelId: 0,
+      message: `Your changes couldn’t be sent to ${t.from}, so this window stays open.`,
+      detail: typeof reason === 'string' ? reason.slice(0, 400) : '',
+    });
   });
 
   return { open, count: () => trips.size };

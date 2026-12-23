@@ -140,6 +140,14 @@
 .markdown-body figcaption { color: var(--muted); font-size: .88em; margin-top: .5em; }
 .markdown-body [align="center"] { text-align: center; }
 .markdown-body [align="right"] { text-align: right; }
+.markdown-body [align="justify"] { text-align: justify; }
+.markdown-body [data-align="center"] { text-align: center; }
+.markdown-body [data-align="right"] { text-align: right; }
+.markdown-body [data-align="justify"] { text-align: justify; }
+/* Centred and right-aligned lists keep their bullets beside their words; code stays where code goes. */
+.markdown-body :is([align="center"], [align="right"]) :is(ul, ol), .markdown-body :is(ul, ol):is([data-align="center"], [data-align="right"]) { list-style-position: inside; padding-inline-start: 0; }
+.markdown-body :is([align="center"], [align="right"], [data-align="center"], [data-align="right"]) li > p:first-of-type { display: inline; }
+.markdown-body :is([align], [data-align]) pre { text-align: start; }
 .markdown-body img[align="right"] { float: right; margin: 0 0 1em 1.4em; }
 .markdown-body img[align="left"] { float: left; margin: 0 1.4em 1em 0; }
 

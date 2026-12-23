@@ -11,6 +11,35 @@ The original is backed up before the first save. Change what you've allowed in [
 
 While you edit, the **left side is what you type**, with its Markdown marks, and the **right side is how it will look**. The paragraph you're on sits level on both sides and is lightly marked on the right. Scrolling one side moves the other. To scroll them separately, untick **View → Scroll Both Sides Together While Editing**. Click a paragraph on the right and the cursor goes to it on the left.
 
+## Lists
+
+Start a line with `- ` or `1. `, or use the list buttons. **Enter** makes the next item, **Tab** moves it a level in and
+**Shift+Tab** back out, and Enter on an empty item ends the list.
+
+## Alignment
+
+The first four buttons on the editing bar set **left**, **center**, **right** and **justify** for the paragraph, heading, list or table the cursor is in, or for everything you've selected. Click the lit one again to take it off.
+
+Markdown has no alignment of its own, so it's saved as a small HTML wrapper that GitHub and most viewers understand:
+
+```
+<div align="center">
+
+Your text, still in Markdown.
+
+</div>
+```
+
+## Closing
+
+Closing never loses work, whether you close a tab, a window or the app, restart to update, or shut the computer down.
+
+- A file that already has a place is **saved** as it closes.
+- A new document that was never saved **asks where** to save it. Cancel, and nothing closes. Only an empty one closes without asking.
+- If saving fails (the file is read-only or gone, or another program changed it), it **stays open** and says why.
+- Work that was never saved is also copied into the app's own data folder while it's open, and comes back after a crash.
+- A dialog you've typed in asks before **Esc** or **Cancel** throws your typing away.
+
 ## Going back
 
 - **Version History** (`Ctrl+Shift+Y`) keeps earlier saves, so you can compare and restore them. It's under **Edit → Compare and History**.

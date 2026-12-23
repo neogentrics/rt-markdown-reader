@@ -55,6 +55,7 @@ export function createNotionUi(ctx) {
     say('notion-setup-msg', 'Asking Notion…');
     const res = await api.notionConnect({ key: $('notion-key').value });
     if (res.error) { say('notion-setup-msg', res.error); return; }
+    $('notion-dlg').dispatchEvent(new Event('formsaved'));
     const then = afterConnect;
     afterConnect = null;
     toast(res.workspace ? `Connected to ${res.workspace}` : 'Connected to Notion');
