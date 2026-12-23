@@ -11,6 +11,7 @@
 
 const TOOLS = [
   { id: 'edit', button: 'btn-edit', name: 'Edit', command: 'toggle-edit', fixed: 'start' },
+  { id: 'search', button: 'btn-search', name: 'Search', command: 'search' },
   { id: 'bookmark', button: 'btn-bookmark', name: 'Bookmark', command: 'bookmark' },
   { id: 'quick', button: 'btn-quick', name: 'Go to', command: 'quick-open' },
   { id: 'split', button: 'btn-split', name: 'Split view', command: 'split-toggle' },
@@ -30,7 +31,13 @@ const TOOLS = [
 const IDS = TOOLS.map((t) => t.id);
 const MOVABLE = TOOLS.filter((t) => !t.fixed).map((t) => t.id);
 const HIDEABLE = TOOLS.filter((t) => !t.kept).map((t) => t.id);
-const DEFAULT_TOOLBAR = Object.freeze({ order: [], hidden: [], small: false, labels: false });
+// What a new bar shows (3.21): Edit, Search, Read Aloud, Theme, Preferences and the apps button (and Split view, with two
+// documents). The rest stay in the menus and in Customize Toolbar. `labels: 'auto'` shows names when there is room.
+// `v` tells a bar saved since then from an older one.
+const DEFAULT_TOOLBAR = Object.freeze({
+  order: Object.freeze([]), hidden: Object.freeze(['bookmark', 'quick', 'find', 'smaller', 'larger', 'present', 'export', 'print', 'help']),
+  small: false, labels: 'auto', v: 2,
+});
 
 /** The movable buttons in the person's order. Ones they've never placed (new in an update) come where they would by default. */
 function orderOf(saved = []) {
@@ -44,11 +51,24 @@ function orderOf(saved = []) {
   return order;
 }
 
-/** A safe copy of the saved toolbar settings, whatever was in the file. */
+/**
+ * A safe copy of the saved toolbar settings, whatever was in the file. A bar saved before 3.21 that was never changed gets
+ * the new one; a changed one stays as its owner set it, so the new Search button starts hidden there.
+ */
 function cleanToolbar(input) {
   const t = input && typeof input === 'object' ? input : {};
   const list = (v, known) => (Array.isArray(v) ? [...new Set(v.filter((id) => known.includes(id)))] : []);
-  return { order: list(t.order, MOVABLE), hidden: list(t.hidden, HIDEABLE), small: t.small === true, labels: t.labels === true };
+  const labels = t.labels === true || t.labels === false ? t.labels : 'auto';
+  const clean = { order: list(t.order, MOVABLE), hidden: list(t.hidden, HIDEABLE), small: t.small === true, labels, v: 2 };
+  if (t.v === 2) return clean;
+  if (!clean.order.length && !clean.hidden.length && !clean.small && t.labels !== true) {
+    return { ...DEFAULT_TOOLBAR, order: [], hidden: [...DEFAULT_TOOLBAR.hidden] };
+  }
+  clean.labels = t.labels === true;
+  // Both old search buttons hidden means a new bar that an older version saved again: it keeps Search.
+  const oldVersionSavedNewBar = clean.hidden.includes('find') && clean.hidden.includes('quick');
+  if (!oldVersionSavedNewBar && !clean.hidden.includes('search')) clean.hidden.push('search');
+  return clean;
 }
 
 module.exports = { TOOLS, IDS, MOVABLE, DEFAULT_TOOLBAR, orderOf, cleanToolbar };

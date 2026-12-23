@@ -30,6 +30,8 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   });
   const menu = (id) => app.evaluate(({ Menu }, i) => Menu.getApplicationMenu().getMenuItemById(i).click(), id);
   const win = await app.firstWindow();
+  await win.waitForFunction(() => window.reader);      // this test uses buttons that a new bar leaves off
+  await win.evaluate(() => window.reader.setSettings({ toolbar: { v: 2, hidden: [], labels: false } }));
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
   await win.waitForSelector('.page:not([hidden]) h1');

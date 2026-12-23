@@ -42,15 +42,14 @@ export function createToolbarUi({ api, settings, openPreferences }) {
       const button = $(tool.button);
       let name = button.querySelector('.tb-name');
       if (tool.id === 'edit') continue;                 // Edit always says what it does
-      if (current.labels && !name) {
+      if (current.labels !== false && !name) {
         name = document.createElement('span');
         name.className = 'tb-name';
         name.textContent = tool.name;
         button.append(name);
-      } else if (!current.labels) name?.remove();
+      } else if (current.labels === false) name?.remove();
     }
     right.classList.toggle('compact', current.small);
-    right.classList.toggle('named', current.labels);
     if (dlg.open) paintDialog();
     later();
   }
@@ -72,10 +71,16 @@ export function createToolbarUi({ api, settings, openPreferences }) {
   function layout() {
     waiting = 0;
     for (const element of right.querySelectorAll('[data-overflow]')) element.removeAttribute('data-overflow');
-    right.classList.remove('snug');
+    right.classList.remove('snug', 'unnamed');
+    right.classList.toggle('named', current.labels !== false);
     more.hidden = true;
     closeMore();
     if (fits(TITLE_ROOM)) return;
+    if (current.labels === 'auto') {                       // names only while there is room for all of them
+      right.classList.remove('named');
+      right.classList.add('unnamed');
+      if (fits(TITLE_ROOM)) return;
+    }
     right.classList.add('snug');
     if (fits(TITLE_LEAST)) return;
     more.hidden = false;
@@ -210,7 +215,7 @@ export function createToolbarUi({ api, settings, openPreferences }) {
       return item;
     }));
     $('toolbar-small').checked = current.small;
-    $('toolbar-labels').checked = current.labels;
+    $('toolbar-labels').checked = current.labels !== false;
     if (focused) {
       const again = list.querySelector(`[data-key="${focused}"]`);
       // A button that has reached the end can't be pressed: keep the keyboard on that row.

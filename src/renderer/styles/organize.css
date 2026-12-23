@@ -123,7 +123,7 @@ mark.nmr-hl.hl-pink, .sw.hl-pink { background: #ffc9de; }
 .pi-label { color: var(--heading); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pi-label b { color: var(--accent); }
 .pi-detail { margin-left: auto; color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 55%; direction: rtl; text-align: left; }
-.kind-heading .pi-detail { direction: ltr; }
+.kind-heading .pi-detail, .kind-find .pi-detail { direction: ltr; }
 .palette-empty { color: var(--muted); padding: 14px; font-size: 13px; }
 .palette-hint { border-top: 1px solid var(--rule); padding: 8px 14px; font-size: 11.5px; color: var(--muted); }
 

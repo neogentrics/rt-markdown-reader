@@ -17,7 +17,7 @@ fs.writeFileSync(other, '# The keeper\n\nSomeone had to trim the wick.\n');
 
 let passed = 0;
 const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${name}`); };
-const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split', 'btn-find', 'btn-read', 'btn-smaller', 'btn-larger', 'btn-theme', 'btn-present', 'btn-pdf', 'btn-print', 'btn-prefs', 'btn-help', 'btn-more', 'btn-apps'];
+const ALL = ['btn-save', 'btn-edit', 'btn-search', 'btn-bookmark', 'btn-quick', 'btn-split', 'btn-find', 'btn-read', 'btn-smaller', 'btn-larger', 'btn-theme', 'btn-present', 'btn-pdf', 'btn-print', 'btn-prefs', 'btn-help', 'btn-more', 'btn-apps'];
 
 (async () => {
   const app = await electron.launch({
@@ -43,6 +43,47 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
   const box = (id) => `#toolbar-list li[data-tool="${id}"] input`;
   const shut = async () => { await win.click('#toolbar-done'); await win.waitForSelector('#toolbar-dlg', { state: 'hidden' }); await settle(); };
 
+  await step('a new bar is short: Edit, Search, Read Aloud, Theme, Preferences and the apps button, with their names', async () => {
+    await settle();
+    assert.deepEqual(await seen(), ['btn-edit', 'btn-search', 'btn-read', 'btn-theme', 'btn-prefs', 'btn-apps']);
+    assert.equal(await win.textContent('#btn-search .tb-name'), 'Search');
+    assert.ok(await win.isVisible('#btn-search .tb-name'), 'there is room for names');
+    await width(640);
+    assert.ok(!(await win.isVisible('#btn-search .tb-name')), 'and none when there isn’t');
+    assert.ok(await allInside());
+    await width(1280);
+  });
+
+  await step('Search finds words in the document, or jumps to a file or heading', async () => {
+    await win.click('#btn-search');
+    await win.waitForSelector('#palette:not([hidden])');
+    await win.keyboard.type('lamp');
+    await win.waitForFunction(() => /Find “lamp” in this document/.test(document.querySelector('.palette-item.selected')?.textContent));
+    await win.keyboard.press('Enter');
+    await win.waitForSelector('#find-bar:not([hidden])');
+    assert.equal(await win.inputValue('#find-input'), 'lamp');
+    await win.keyboard.press('Escape');
+    await win.click('#btn-search');
+    await win.keyboard.type('lighthouse');
+    await win.waitForFunction(() => /Heading/.test(document.getElementById('palette-list').textContent));
+    await win.keyboard.press('Escape');
+    await win.click('#btn-search');
+    await win.keyboard.type('zzzz');
+    await win.waitForSelector('.palette-empty');
+    await win.keyboard.press('Escape');
+  });
+
+  await step('Customize Toolbar can be reached from the theme button', async () => {
+    await win.click('#btn-theme');
+    await win.click('#btn-customize-toolbar');
+    await win.waitForSelector('#toolbar-dlg[open]');
+    await shut();
+  });
+
+  // The rest works on a full bar, without names unless a step asks for them.
+  await win.evaluate(() => window.reader.setSettings({ toolbar: { v: 2, hidden: [], labels: false } }));
+  await win.waitForSelector('#btn-print', { state: 'visible' });
+
   await step('Split view shows only with two documents open', async () => {
     const open = async () => { await app.evaluate(({ app: a }, f) => a.emit('second-instance', {}, ['x', f], '/'), other); await win.waitForSelector('#btn-split:not([hidden])'); };
     await settle();
@@ -62,7 +103,7 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
 
   await step('Read Aloud is on the toolbar, in its default place, and reads', async () => {
     await settle();
-    assert.deepEqual(await inOrder(), DEFAULT);
+    assert.deepEqual(await inOrder(), ALL);
     assert.ok((await seen()).includes('btn-read'));
     assert.ok(!(await seen()).includes('btn-more'), 'everything fits at this width');
     await win.click('#btn-read');
@@ -86,7 +127,7 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
   await step('View → Customize Toolbar hides a button at once; it stays in the menus and in Ctrl+K', async () => {
     await menu('customize-toolbar');
     await win.waitForSelector('#toolbar-dlg[open] li[data-tool="print"]');
-    assert.equal(await win.$$eval('#toolbar-list li', (l) => l.length), 15);
+    assert.equal(await win.$$eval('#toolbar-list li', (l) => l.length), 16);
     await win.click(box('print'));
     await settle();
     assert.ok(!(await seen()).includes('btn-print'));
@@ -110,9 +151,9 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
     const order = await inOrder();
     assert.ok(order.indexOf('btn-find') < order.indexOf('btn-quick'), order.join(' '));
     assert.equal(await win.evaluate(() => document.activeElement.closest('li')?.dataset.tool), 'find');
-    assert.equal((await saved()).order[1], 'find');
+    assert.equal((await saved()).order.indexOf('find'), 2);
     assert.equal(await win.getAttribute(up, 'aria-describedby'), 'toolbar-name-find', 'a screen reader says which button');
-    assert.equal(await win.isDisabled('#toolbar-list li[data-tool="bookmark"] button[aria-label="Move up"]'), true);
+    assert.equal(await win.isDisabled('#toolbar-list li[data-tool="search"] button[aria-label="Move up"]'), true);
     assert.equal(await win.$$eval('#toolbar-list li[data-tool="edit"] button, #toolbar-list li[data-tool="apps"] button', (b) => b.length), 0, 'Edit and the apps button keep their places');
     await shut();
   });
@@ -161,11 +202,11 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
 
   await step('on a screen 1024 wide, where the window opens about 820 wide, every button is still on the bar, in every look', async () => {
     for (const surface of ['solid', 'metallic', 'glass', 'crystal']) {
-      await win.evaluate((s) => window.reader.setSettings({ surface: s, toolbar: {} }), surface);
+      await win.evaluate((s) => window.reader.setSettings({ surface: s, toolbar: { v: 2, hidden: [], labels: false } }), surface);
       await win.waitForFunction((s) => document.documentElement.dataset.surface === s, surface);
       await width(819);
       await settle();
-      assert.deepEqual(await seen(), DEFAULT.filter((id) => !['btn-save', 'btn-more'].includes(id)), `${surface}: nothing in “More”`);
+      assert.deepEqual(await seen(), ALL.filter((id) => !['btn-save', 'btn-more'].includes(id)), `${surface}: nothing in “More”`);
       assert.ok(await allInside());
       assert.ok(await win.$eval('#doc-title', (t) => t.getBoundingClientRect().width >= 72), 'the title still shows');
       assert.equal(await win.$eval('#btn-prefs', (b) => b.getBoundingClientRect().height), 34, 'as tall as ever');
@@ -180,7 +221,9 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
     await menu('customize-toolbar');
     await win.click('#toolbar-reset');
     await shut();
-    assert.deepEqual(await saved(), { order: [], hidden: [], small: false, labels: false });
+    assert.deepEqual([(await saved()).hidden.includes('print'), (await saved()).labels], [true, 'auto'], 'Reset gives the short bar');
+    await win.evaluate(() => window.reader.setSettings({ toolbar: { v: 2, hidden: [], labels: false } }));
+    await settle();
     await width(560);
     assert.ok(await allInside(), 'nothing is off the edge');
     const bar = await seen();
@@ -192,7 +235,7 @@ const DEFAULT = ['btn-save', 'btn-edit', 'btn-bookmark', 'btn-quick', 'btn-split
     assert.equal(inMore.length, tools);
     await width(1280);
     assert.ok(!(await seen()).includes('btn-more'), 'and they come back when there’s room');
-    assert.deepEqual(await inOrder(), DEFAULT, 'Reset put the order back');
+    assert.deepEqual(await inOrder(), ALL, 'Reset put the order back');
   });
 
   await step('right-clicking the buttons opens Customize Toolbar, and so does Preferences', async () => {

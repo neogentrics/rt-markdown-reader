@@ -36,6 +36,8 @@ const launch = () => electron.launch({
 (async () => {
   let app = await launch();
   let win = await app.firstWindow();
+  await win.waitForFunction(() => window.reader);      // this test uses buttons that a new bar leaves off
+  await win.evaluate(() => window.reader.setSettings({ toolbar: { v: 2, hidden: [], labels: false } }));
   const errors = [];
   win.on('pageerror', (e) => errors.push(e.message));
   const stubDialogs = (a) => a.evaluate(({ dialog }, folder) => {

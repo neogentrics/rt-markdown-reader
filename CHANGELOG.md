@@ -6,6 +6,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.21.0] - 2026-12-23
+
+### Changed
+- **A shorter toolbar** ([#78](https://github.com/neogentrics/rt-markdown-reader/issues/78)). A new toolbar has Edit,
+  Search, Read Aloud, Theme, Preferences and the apps button, with their names shown when there is room. Bookmark, text
+  size, Present, Export, Print and Help stay in the menus and in Customize Toolbar. A toolbar you had changed stays as
+  you set it.
+- **One Search button.** It finds words in the document and jumps to a file or heading by name. Ctrl+F and Ctrl+K work
+  as before.
+- **Customize Toolbar** can also be opened from the theme button.
+
 ## [3.20.1] - 2026-12-23
 
 ### Fixed

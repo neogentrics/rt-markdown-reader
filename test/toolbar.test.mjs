@@ -14,7 +14,25 @@ test('toolbar: the saved settings are made safe, whatever the file says', () => 
   assert.deepEqual(sanitize({}).toolbar, DEFAULT_TOOLBAR);
   assert.deepEqual(sanitize({ toolbar: 'small' }).toolbar, DEFAULT_TOOLBAR);
   assert.deepEqual(cleanToolbar({ order: ['print', 'print', 'apps', 'edit', 'nonsense', 'find'], hidden: ['apps', 'edit', 'save', 7], small: 'yes', labels: true, extra: 1 }),
-    { order: ['print', 'find'], hidden: ['edit'], small: false, labels: true }, 'Edit can be hidden; Save and the apps button can’t');
+    { order: ['print', 'find'], hidden: ['edit', 'search'], small: false, labels: true, v: 2 }, 'Edit can be hidden; Save and the apps button can’t');
+});
+
+test('toolbar: a bar nobody changed gets the shorter one; a changed bar stays as it was set', () => {
+  const untouched = { order: [], hidden: [], small: false, labels: false };        // what every version before 3.21 saved
+  assert.deepEqual(cleanToolbar(untouched), DEFAULT_TOOLBAR);
+  assert.deepEqual(cleanToolbar(undefined), DEFAULT_TOOLBAR);
+  assert.ok(!DEFAULT_TOOLBAR.hidden.includes('search') && DEFAULT_TOOLBAR.hidden.includes('find') && DEFAULT_TOOLBAR.hidden.includes('quick'));
+  for (const mine of [{ ...untouched, hidden: ['print'] }, { ...untouched, order: ['help'] }, { ...untouched, small: true }, { ...untouched, labels: true }]) {
+    const kept = cleanToolbar(mine);
+    assert.deepEqual(kept.hidden, [...mine.hidden, 'search'], 'theirs, without the new button');
+    assert.deepEqual([kept.order, kept.small, kept.labels], [mine.order, mine.small, mine.labels]);
+    assert.deepEqual(cleanToolbar(kept), kept, 'and reading it again changes nothing');
+  }
+  const shownAll = { order: [], hidden: [], small: false, labels: false, v: 2 };
+  assert.deepEqual(cleanToolbar(shownAll), shownAll, 'everything shown, chosen in 3.21, stays everything shown');
+  // An older version on another computer drops what it doesn't know and syncs the bar back.
+  const { v, ...older } = cleanToolbar(undefined);
+  assert.ok(!cleanToolbar({ ...older, labels: false }).hidden.includes('search'), 'Search isn’t lost');
 });
 
 test('toolbar: your order is kept, and a button you’ve never placed arrives where it would by default', () => {

@@ -12,7 +12,7 @@ import { createPickerUi } from './picker-ui.js';
 import { createPalette } from './palette.js';
 import { createSplit } from './split.js';
 import { createHighlights } from './highlights.js';
-import { createFind } from './find.js';
+import { createFind, buildIndex } from './find.js';
 import { compareDocs } from './compare.js';
 import { createPublish } from './publish-ui.js';
 import { createSiteUi } from './site-ui.js';
@@ -1030,6 +1030,7 @@ api.onCommand(({ cmd, arg, to }) => {
   const target = Number.isInteger(arg) && arg >= 0 ? tabs[arg] : activeTab();
   switch (cmd) {
     case 'find': openFind(); break;
+    case 'search': palette.search(); break;
     case 'find-next': findAgain(true); break;
     case 'find-prev': findAgain(false); break;
     case 'shortcuts': if (!els.shortcuts.open) els.shortcuts.showModal(); break;
@@ -1418,6 +1419,9 @@ palette = createPalette({
   platform: () => platform,
   openPath,
   goToHeading: (id) => scrollToId(id),
+  t: (s) => uiText.t(s),
+  pageText: () => { const tab = activeTab(); return tab ? buildIndex(tab.el).text : ''; },
+  findInPage: (query) => { openFind(); els.findInput.value = query; find.search(query); },
 });
 split = createSplit({
   tabs: () => tabs,
@@ -1573,6 +1577,8 @@ $('btn-help').onclick = () => helpUi.open();
 $('btn-bookmark').onclick = () => toggleBookmark();
 $('btn-read').onclick = () => readUi.toggleSpeak();
 $('btn-quick').onclick = () => palette.open();
+$('btn-search').onclick = () => palette.search();
+$('btn-customize-toolbar').onclick = () => { $('theme-menu').hidden = true; toolbarUi.customize(); };
 $('btn-split').onclick = () => split.toggle();
 api.onError(({ message }) => toast(message));
 api.onSettings(applySettings);

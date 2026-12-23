@@ -1,6 +1,8 @@
 // Quick Open (Ctrl+K): type a few letters to jump to an open tab, bookmark, recent file, any file in the
 // open folder, (starting with #) a heading in the current document, or (starting with >) any menu
 // command. Also used as a simple picker.
+// The toolbar's Search button (3.21) opens the same box to search: words in this document, then files and headings.
+import { findOffsets } from './find.js';
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
 /**
@@ -73,7 +75,8 @@ export function createPalette(ctx) {
   let items = [];
   let shown = [];
   let selected = 0;
-  let mode = null;            // { kind: 'open' } | { kind: 'pick', resolve }
+  let mode = null;            // { kind: 'open' | 'search' } | { kind: 'pick', resolve }
+  let pageText = null;        // the document's words, read once each time the box opens to search
 
   function sourceItems() {
     const out = [];
@@ -115,8 +118,10 @@ export function createPalette(ctx) {
     const raw = input.value;
     let pool = items;
     let q = raw.trim();
-    if (mode.kind === 'open' && q.startsWith('#')) { pool = headingItems(); q = q.slice(1).trim(); }
-    else if (mode.kind === 'open' && q.startsWith('>')) { pool = commands; q = q.slice(1).trim(); }
+    const everything = mode.kind === 'search' && q && !/^[#>]/.test(q);
+    if (everything) pool = [...items, ...headingItems().map((h) => ({ ...h, detail: ctx.t('Heading') }))];
+    if (mode.kind !== 'pick' && q.startsWith('#')) { pool = headingItems(); q = q.slice(1).trim(); }
+    else if (mode.kind !== 'pick' && q.startsWith('>')) { pool = commands; q = q.slice(1).trim(); }
     shown = pool
       .map((it) => {
         const m = fuzzy(q, it.label) || (it.detail && fuzzy(q, it.detail) && { score: (fuzzy(q, it.detail).score) - 300, hits: [] });
@@ -125,8 +130,19 @@ export function createPalette(ctx) {
       .filter(Boolean)
       .sort((a, b) => (q ? b.m.score - a.m.score : 0))
       .slice(0, 60);
+    if (everything) offerFind(q);
     selected = 0;
     render();
+  }
+
+  /** Searching: when the words are on the page, finding them there comes first. */
+  function offerFind(query) {
+    pageText ??= ctx.pageText();
+    const n = findOffsets(pageText, query).length;
+    if (!n) return;
+    const label = ctx.t('Find “{0}” in this document').replace('{0}', () => query);
+    const detail = n === 1 ? ctx.t('1 place') : ctx.t('{0} places').replace('{0}', String(n));
+    shown.unshift({ it: { kind: 'find', label, detail, query }, m: { hits: [] } });
   }
 
   function render() {
@@ -159,7 +175,8 @@ export function createPalette(ctx) {
     if (!m) return;
     if (!pick) { if (m.kind === 'pick') m.resolve(null); return; }
     if (m.kind === 'pick') { m.resolve(pick); return; }
-    if (pick.kind === 'heading') ctx.goToHeading(pick.id);
+    if (pick.kind === 'find') ctx.findInPage(pick.query);
+    else if (pick.kind === 'heading') ctx.goToHeading(pick.id);
     else if (pick.kind === 'command') ctx.runCommand(pick.key);
     else ctx.openPath(pick.path);
   }
@@ -191,6 +208,14 @@ export function createPalette(ctx) {
     input.focus();
   }
 
+  function search() {
+    open();
+    mode = { kind: 'search' };
+    pageText = null;
+    hint.textContent = 'Enter to find or open · # for a heading · > for a command · ↑↓ · Esc';
+    input.placeholder = 'Search this document, your files and headings…';
+  }
+
   /** Let the user pick one of `choices` ({ label, detail, ... }). Resolves to the choice or null. */
   function pick(choices, { placeholder = 'Choose…', hint: h = '↑↓ Enter · Esc' } = {}) {
     return new Promise((resolve) => {
@@ -205,5 +230,5 @@ export function createPalette(ctx) {
     });
   }
 
-  return { open, pick, close, isOpen: () => !box.hidden };
+  return { open, search, pick, close, isOpen: () => !box.hidden };
 }
