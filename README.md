@@ -139,6 +139,9 @@ Reader** → tick **Always use this app**.
   sudo apt install ./RTMarkdownReader-<version>-linux-amd64.deb
   ```
 
+  The package is called `rt-markdown-reader` (up to 3.19.1 the `.deb` was `neo-markdown-reader`). Installing the new one
+  this way removes the old one and keeps your settings. To uninstall: `sudo apt remove rt-markdown-reader`.
+
   and the `.rpm` with:
 
   ```bash

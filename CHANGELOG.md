@@ -6,6 +6,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.19.2] - 2026-12-23
+
+### Changed
+- **The Linux `.deb` package is now called `rt-markdown-reader`**, the same as the `.rpm` (it was `neo-markdown-reader`). Installing this version over an older `.deb` removes the old package and keeps your settings. Windows, macOS, the AppImage and the `.rpm` are not affected.
+
 ## [3.19.1] - 2026-12-22
 
 ### Fixed
