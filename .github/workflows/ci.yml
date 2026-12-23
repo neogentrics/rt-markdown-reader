@@ -120,3 +120,43 @@ jobs:
             release/RTMarkdownReader-*-Setup.exe
             release/RTMarkdownReader-*-Portable.exe
           retention-days: 14
+
+  package-linux:
+    name: Package Linux (AppImage, deb, rpm)
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Tool for the Fedora package
+        run: command -v rpmbuild || (sudo apt-get update && sudo apt-get install -y rpm)
+      - run: npm run dist:linux
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux-packages
+          path: |
+            release/*.rpm
+            release/*.AppImage
+
+  fedora-check:
+    name: Install and start on a clean Fedora
+    needs: package-linux
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:latest
+      # /dev/fuse so the AppImage mounts itself the way it does on a desktop.
+      options: --device /dev/fuse --cap-add SYS_ADMIN --security-opt apparmor:unconfined
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-packages
+          path: packages
+      - name: Install the rpm and start the app
+        run: bash scripts/ci-fedora-check.sh packages

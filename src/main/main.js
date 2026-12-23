@@ -340,6 +340,8 @@ function secureStorage() {
 }
 function loadAiKeys() {
   if (aiKeysMemory) return { ...aiKeysMemory };
+  // Nothing saved: leave the system keyring alone. Asking it at all can stop a Linux desktop dead (see loadLinks).
+  if (!fs.existsSync(aiKeysFile()) && !fs.existsSync(legacyAiKeyFile())) return {};
   if (!secureStorage()) return {};
   let keys = {};
   try {
@@ -1304,7 +1306,9 @@ const linksFile = () => path.join(app.getPath('userData'), 'links.bin');
 
 function loadLinks() {
   if (linksMemory) return { ...linksMemory };
-  if (!secureStorage()) return {};
+  // Nothing saved: leave the system keyring alone. This runs at launch, and on Fedora 45 the call can wait for ever
+  // on a keyring prompt that never comes, so the window never opens.
+  if (!fs.existsSync(linksFile()) || !secureStorage()) return {};
   try {
     const saved = JSON.parse(safeStorage.decryptString(fs.readFileSync(linksFile())));
     return saved && typeof saved === 'object' ? saved : {};
@@ -1375,7 +1379,7 @@ async function appsStatus(look = 'quiet') {
   await Promise.all(apps.filter((a) => a.linked && a.running).map(async (a) => {
     try { a.line = (await linkServer.statusOf(a.id, running.find((r) => r.id === a.id))).line; } catch { /* nothing to show */ }
   }));
-  return { on, safe: secureStorage(), apps, updates: updates.state, dot: suite.dotOf({ on, apps }) };
+  return { on, safe: !on || secureStorage(), apps, updates: updates.state, dot: suite.dotOf({ on, apps }) };   // the keyring only matters with linking on
 }
 
 let exportingAudio = () => false;       // set where audio exports are kept
@@ -1628,6 +1632,7 @@ let automationMemory = null;      // on a computer with no safe place for keys, 
 
 function loadSecrets() {
   if (automationMemory) return automationMemory;
+  if (!fs.existsSync(automationFile())) return (automationMemory = {});
   try { automationMemory = JSON.parse(safeStorage.decryptString(fs.readFileSync(automationFile()))); } catch { automationMemory = {}; }
   return automationMemory;
 }

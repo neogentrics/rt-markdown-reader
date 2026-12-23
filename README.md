@@ -38,7 +38,7 @@ Markdown Reader until version 3.4.1.
 
 | Windows | macOS | Linux |
 |---|---|---|
-| [Installer or portable `.exe`](https://github.com/neogentrics/rt-markdown-reader/releases/latest) | [`.dmg` for Apple silicon or Intel](https://github.com/neogentrics/rt-markdown-reader/releases/latest) | [`AppImage` or `.deb`](https://github.com/neogentrics/rt-markdown-reader/releases/latest) |
+| [Installer or portable `.exe`](https://github.com/neogentrics/rt-markdown-reader/releases/latest) | [`.dmg` for Apple silicon or Intel](https://github.com/neogentrics/rt-markdown-reader/releases/latest) | [`AppImage`, `.deb` or `.rpm`](https://github.com/neogentrics/rt-markdown-reader/releases/latest) |
 
 The builds aren't code-signed yet, so Windows may show a SmartScreen warning the first time. See [Install](#install-windows).
 
@@ -129,16 +129,23 @@ Reader** → tick **Always use this app**.
 
 **Mac and Linux** builds are on the same Releases page:
 - Mac: `…-mac-arm64.dmg` for Apple silicon (M1 and later), `…-mac-x64.dmg` for Intel Macs.
-- Linux: `…-linux-x86_64.AppImage` (runs anywhere) or `…-linux-amd64.deb` (Debian, Ubuntu and related).
+- Linux: `…-linux-x86_64.AppImage` (runs anywhere), `…-linux-amd64.deb` (Debian, Ubuntu and related) or
+  `…-linux-x86_64.rpm` (Fedora).
   Install the `.deb` with:
 
   ```bash
   sudo apt install ./RTMarkdownReader-<version>-linux-amd64.deb
   ```
 
+  and the `.rpm` with:
+
+  ```bash
+  sudo dnf install ./RTMarkdownReader-<version>-linux-x86_64.rpm
+  ```
+
 **Updates:** from version 1.1 on, the installed app checks for new versions by itself, downloads them in the
 background and offers *Restart to update* in a small card at the bottom of the window, with a **Later** button
-(a dot stays on the Help button). The portable `.exe` and the Mac build tell you when a new
+(a dot stays on the Help button). The portable `.exe`, the Mac build and the `.deb` and `.rpm` installs tell you when a new
 version is out and link to the download. *(Coming from 1.0? Install 1.1 once by hand; after that it's automatic.)*
 
 **Which version do I have?** *Help → About RT Markdown Reader* shows the version, what's new in it, the app's
@@ -834,7 +841,7 @@ npm run test:e2e       # launches the real app and drives it (reading, tabs, edi
 npm run test:preview   # File Explorer preview renderer tests (.NET 8 SDK)
 npm run dist:win       # Windows installer (with the Explorer preview) + portable .exe → release/
 npm run dist:mac       # macOS .dmg for Apple silicon and Intel (run on a Mac)        → release/
-npm run dist:linux     # Linux AppImage + .deb                                         → release/
+npm run dist:linux     # Linux AppImage, .deb, .rpm                                        → release/
 npm run icons          # regenerate build/icon.png + icon.ico from build/icon.svg (needs Playwright)
 ```
 

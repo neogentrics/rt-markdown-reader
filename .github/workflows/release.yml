@@ -23,7 +23,7 @@ jobs:
         include:
           - { name: windows, os: windows-latest, script: dist:win,   files: "release/RTMarkdownReader-*-Setup.exe\nrelease/RTMarkdownReader-*-Setup.exe.blockmap\nrelease/RTMarkdownReader-*-Portable.exe\nrelease/latest.yml" }
           - { name: macos,   os: macos-latest,   script: dist:mac,   files: 'release/*.dmg' }
-          - { name: linux,   os: ubuntu-latest,  script: dist:linux, files: "release/*.AppImage\nrelease/*.deb\nrelease/latest-linux.yml" }
+          - { name: linux,   os: ubuntu-latest,  script: dist:linux, files: "release/*.AppImage\nrelease/*.deb\nrelease/*.rpm\nrelease/latest-linux.yml" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -32,6 +32,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - name: Tool for the Fedora package
+        if: matrix.name == 'linux'
+        run: command -v rpmbuild || (sudo apt-get update && sudo apt-get install -y rpm)
       - uses: actions/setup-dotnet@v6
         if: matrix.name == 'windows'
         with:
