@@ -1,8 +1,8 @@
 // The tab strip: reaching tabs that don't fit (arrows and a list of all of them), and dragging a tab to reorder it, into
 // another window, or out into a new one.
 //
-// Dragging follows the mouse itself (pointer events), not the browser's drag-and-drop: on Windows, a real mouse dragging
-// a tab never got the "drag over" or "drop" events, so nothing could be reordered and every drag tore the tab off.
+// Dragging follows the pointer itself (pointer events), not the browser's drag-and-drop. That way one clear line shows
+// where the tab will land, holding it at either end scrolls the strip, and it can be dropped into another window.
 
 const DRAG_START = 5;          // pixels before a press becomes a drag, so a click is still a click
 const EDGE = 36;               // this close to either end of the strip, a drag scrolls it

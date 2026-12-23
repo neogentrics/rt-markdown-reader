@@ -11,7 +11,7 @@ For colour blindness, turn on **Colour-safe colours** in [Preferences → Appear
 - **Outline:** `Ctrl+B` shows the document's headings. Click one to jump to it.
 - **Go to a file or heading:** `Ctrl+K`.
 - **Find:** `Ctrl+F`, type what you're looking for, then press `Enter`. `Enter` goes to the next match and `Shift+Enter` to the one before. `Esc` closes it.
-- **Tabs:** every file opens in a tab. Right-click a tab for more choices.
+- **Tabs:** every file opens in a tab. Drag a tab to reorder it (a line shows where it will land), onto another window to move it there, or away from the window to give it one of its own. When there are more tabs than fit, use the arrows, the mouse wheel, or the ⌄ button, which lists them all. Right-click a tab for more choices, including **Move to Another Window**. On Linux with Wayland, that right-click choice is the way to move a tab between windows.
 - **Split view:** `Ctrl+\` shows two documents side by side. Its toolbar button appears once two documents are open.
 
 ## Highlights and notes
