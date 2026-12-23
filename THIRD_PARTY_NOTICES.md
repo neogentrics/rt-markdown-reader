@@ -105,3 +105,27 @@ Six typefaces ship with the shared theme (recon-theme) and are used under the SI
 | Inter | OFL-1.1 | Copyright 2016 The Inter Project Authors | https://github.com/rsms/inter |
 | Literata | OFL-1.1 | Copyright 2017 The Literata Project Authors | https://github.com/googlefonts/literata |
 | JetBrains Mono | OFL-1.1 | Copyright 2020 The JetBrains Mono Project Authors | https://github.com/JetBrains/JetBrainsMono |
+
+## Built-in Git (used only when Git is not installed)
+
+| Package | Version | Licence | Author |
+|---|---|---|---|
+| isomorphic-git | 1.45.16 | MIT | William Hilton |
+| async-lock | 1.5.0 | MIT | Rogier Schouten |
+| clean-git-ref | 2.0.1 | Apache-2.0 | Eli White |
+| crc-32 | 1.2.2 | Apache-2.0 | SheetJS |
+| decompress-response | 6.0.0 | MIT | Sindre Sorhus |
+| diff3 | 0.0.3 | MIT | Tyler Wanek |
+| ignore | 5.3.2 | MIT | kael |
+| mimic-response | 3.1.0 | MIT | Sindre Sorhus |
+| minimist | 1.2.8 | MIT | James Halliday |
+| minimisted | 2.0.1 | MIT | Yoshiya Hinosawa |
+| once | 1.4.0 | ISC | Isaac Z. Schlueter |
+| pako | 1.0.11 | MIT and Zlib | pako contributors |
+| pify | 4.0.1 | MIT | Sindre Sorhus |
+| simple-concat | 1.0.1 | MIT | Feross Aboukhadijeh |
+| simple-get | 4.0.1 | MIT | Feross Aboukhadijeh |
+| wrappy | 1.0.2 | ISC | Isaac Z. Schlueter |
+
+Each package's licence file is kept with it inside the app where the package has one. The Apache License 2.0 is at
+<https://www.apache.org/licenses/LICENSE-2.0>.

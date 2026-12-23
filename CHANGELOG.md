@@ -8,6 +8,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### Added
 - **A Fedora package (.rpm).** Installing it brings Git along for the Git panel.
+- **The Git panel works without Git installed.** Changes, comparing and committing are done by the app itself when the computer has no Git; an installed Git is still used when there is one.
 
 ### Changed
 - **The AppImage no longer needs libfuse2** to be installed first.

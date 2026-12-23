@@ -340,7 +340,7 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
   await app.close();
 
   // ------------------------------------------------------------------ Git is not installed
-  await step('when Git is not installed, a repository’s folder says so in one line and offers where to get it; a plain folder says nothing', async () => {
+  await step('with no Git installed, the built-in one marks changes; a repository it can’t handle says Git is needed; a plain folder says nothing', async () => {
     const app2 = await launch({ NMR_NO_GIT: '1' });
     const w2 = await app2.firstWindow();
     await w2.waitForSelector('#welcome-open');                                     // the page has started
@@ -361,11 +361,18 @@ process.exit(process.argv[2] === 'gpg' ? 1 : 0);`);
     };
     await openIn(book);
     await w2.waitForSelector('#git-box:not([hidden])');
-    assert.equal(await w2.textContent('#git-note'), 'This folder uses Git, but Git isn’t installed on this computer. Install it from git-scm.com to see changes here.');
+    await w2.waitForSelector('.git-mark', { state: 'attached' });                                     // the built-in Git marks what changed
+    assert.equal(await w2.isVisible('#git-get'), false);
+    const linked = path.join(tmp, 'linked');                                     // a linked worktree: that one is left to Git
+    fs.mkdirSync(linked);
+    fs.writeFileSync(path.join(linked, '.git'), `gitdir: ${path.join(tmp, 'elsewhere')}\n`);
+    fs.writeFileSync(path.join(linked, 'page.md'), '# Page\n');
+    await openIn(linked);
+    await w2.waitForFunction(() => !document.getElementById('git-get').hidden);
+    assert.equal(await w2.textContent('#git-note'), 'This folder’s repository needs Git, which isn’t installed on this computer. Install it from git-scm.com to see changes here.');
     assert.equal(await w2.locator('.git-mark').count(), 0);
     assert.equal(await w2.locator('.git-form').isVisible(), false);
     await w2.click('#git-get');
-    await w2.waitForFunction(() => true);
     assert.deepEqual(await app2.evaluate(() => global.__opened), ['https://git-scm.com/downloads']);
     await openIn(plain);
     await w2.waitForFunction(() => document.getElementById('git-box').hidden);

@@ -221,6 +221,7 @@
     "electron-updater": "^6.8.11",
     "fflate": "^0.8.4",
     "ignore": "^7.0.17",
+    "isomorphic-git": "^1.45.16",
     "lamejs": "^1.2.1"
   },
   "desktopName": "neo-markdown-reader.desktop",

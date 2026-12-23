@@ -42,6 +42,7 @@ const { compareVersions } = require('./version');
 const { Editing } = require('./editing');
 const { scanFolder, searchFolder } = require('./folders');
 const gitLib = require('./git');
+const liteGit = require('./git-lite.js');
 const themes = require('./themes');
 const { AnnotationStore } = require('./annotations');
 const flashcards = require('./flashcards');
@@ -1186,12 +1187,14 @@ async function openRecentFolder(state, root) {
 
 // ---------------------------------------------------------------- Git in the Files panel (3.16)
 // Only the folder the person opened in this window is ever looked at, and only when it is (inside) a Git repository.
-// Everything Git is run through ./git.js, which switches off whatever a repository's own settings could run.
+// Everything Git is run through ./git.js, which switches off whatever a repository's own settings could run;
+// with no Git installed, ./git-lite.js does the same work inside the app and runs nothing.
 let gitRunner = null;
+let builtInGit = null;
 function getGit() {
   if (gitRunner) return gitRunner;
   const exe = process.env.NMR_NO_GIT ? null : gitLib.findGit();          // NMR_NO_GIT: tests pretend Git isn't installed
-  if (!exe) return null;
+  if (!exe) return (builtInGit ||= liteGit.createLiteGit());            // no Git on this computer: the built-in one, until there is
   gitRunner = gitLib.createGit({ exe, tmp: app.getPath('temp') });
   return gitRunner;
 }
@@ -1203,9 +1206,7 @@ async function gitStatus(st) {
   if (!settings.get().gitMarks) return { state: 'off' };
   const root = st.folder.root;
   if (!gitLib.looksLikeRepo(root)) return { state: 'none' };               // no .git here or above: nothing is run
-  const g = getGit();
-  if (!g) return { state: 'no-git' };
-  const res = await g.status(root);
+  const res = await getGit().status(root);
   if (st.folder?.root !== root) return { state: 'off' };                   // the window moved to another folder meanwhile
   st.folder.git = res;
   const { toplevel, ...rest } = res;
@@ -1215,7 +1216,7 @@ async function gitStatus(st) {
 async function gitCommit(st, req) {
   if (!st?.folder || !req || typeof req !== 'object' || !Array.isArray(req.paths) || !isStr(req.message, 20000)) return { ok: false, reason: 'invalid' };
   const g = getGit();
-  if (!g || !settings.get().gitMarks) return { ok: false, reason: 'off' };
+  if (!settings.get().gitMarks) return { ok: false, reason: 'off' };
   const root = st.folder.root;
   const now = await g.status(root);                                         // decide from what is true now, not from what the window showed
   if (now.state !== 'ok') return { ok: false, reason: 'not-ready' };
@@ -1234,7 +1235,6 @@ async function gitCommit(st, req) {
 async function gitOriginal(st, p) {
   if (!st?.folder || !isStr(p, 4096)) return { ok: false, reason: 'invalid' };
   const g = getGit();
-  if (!g) return { ok: false, reason: 'off' };
   const now = await g.status(st.folder.root);
   const entry = now.state === 'ok' ? now.files.find((f) => f.path === p) : null;
   if (!entry) return { ok: false, reason: 'not-changed' };
