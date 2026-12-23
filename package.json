@@ -13,7 +13,7 @@
     "test": "node --require ./test/helpers/clean-temp.cjs --test \"test/*.test.mjs\"",
     "dist:win": "npm run build:renderer && npm run build:preview && electron-builder --win nsis portable --x64 --publish never",
     "dist:mac": "npm run build:renderer && electron-builder --mac dmg --arm64 --x64 --publish never",
-    "dist:linux": "npm run build:renderer && electron-builder --linux AppImage deb --publish never",
+    "dist:linux": "npm run build:renderer && electron-builder --linux AppImage deb rpm --publish never",
     "dev": "node scripts/build-renderer.mjs && electron . samples/showcase.md",
     "icons": "node scripts/make-icons.mjs",
     "test:e2e": "node scripts/build-renderer.mjs && node scripts/run-e2e.mjs",
@@ -115,7 +115,8 @@
       "category": "Office",
       "target": [
         "AppImage",
-        "deb"
+        "deb",
+        "rpm"
       ],
       "artifactName": "RTMarkdownReader-${version}-linux-${arch}.${ext}",
       "maintainer": "Recon Towers Dev Department <author@neogentrics.com>",
@@ -136,7 +137,21 @@
     ],
     "deb": {
       "artifactName": "RTMarkdownReader-${version}-linux-${arch}.${ext}",
-      "packageCategory": "text"
+      "packageCategory": "text",
+      "fpm": [
+        "--deb-recommends=git"
+      ]
+    },
+    "rpm": {
+      "packageName": "rt-markdown-reader",
+      "artifactName": "RTMarkdownReader-${version}-linux-${arch}.${ext}",
+      "fpm": [
+        "--rpm-rpmbuild-define=_build_id_links none",
+        "--depends=git-core"
+      ]
+    },
+    "toolsets": {
+      "appimage": "1.0.3"
     }
   },
   "devDependencies": {

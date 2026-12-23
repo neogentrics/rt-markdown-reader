@@ -6,6 +6,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+### Added
+- **A Fedora package (.rpm).** Installing it brings Git along for the Git panel.
+
+### Changed
+- **The AppImage no longer needs libfuse2** to be installed first.
+
 ## [3.18.0] - 2026-12-22
 
 ### Added
