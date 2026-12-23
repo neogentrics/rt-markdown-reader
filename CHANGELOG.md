@@ -6,11 +6,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
-## [Unreleased]
-
 ### Fixed
 - **Numbered lists:** pressing Enter twice to make room under a question now puts the later numbers back, and what you
   type there is its own paragraph ([#91](https://github.com/neogentrics/rt-markdown-reader/issues/91)).
+- **The start screen’s card now takes the chosen look** (Metallic, Glass, Crystal and the others) instead of staying flat. ([#90](https://github.com/neogentrics/rt-markdown-reader/issues/90))
 
 ## [3.20.0] - 2026-12-23
 

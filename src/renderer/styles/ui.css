@@ -118,8 +118,10 @@ body.toc-hidden .sidebar, body:not(.has-doc) .sidebar { margin-left: -281px; }
 
 /* ---------- welcome */
 .welcome { min-height: 100%; display: grid; place-items: center; }
-.welcome-card {
-  width: min(520px, 100%); text-align: center; background: var(--page); border-radius: 18px; padding: 44px 40px 32px;
+/* The card carries the class "palette" so that the shared looks dress it as they do a panel (#90): they name that class
+   and not this one, and their files are not edited here. */
+.welcome-card.palette {
+  width: min(520px, 100%); text-align: center; background: var(--page); border: 1px solid transparent; border-radius: 18px; padding: 44px 40px 32px;
   box-shadow: var(--page-shadow);
 }
 .welcome-logo { width: 84px; height: 84px; filter: drop-shadow(0 8px 18px rgba(59, 91, 219, .35)); }
