@@ -37,6 +37,8 @@ contextBridge.exposeInMainWorld('reader', {
   // tabs & windows
   syncTabs: invoke('tabs:sync'),
   detachTab: invoke('tab:detach'),
+  tabDrag: invoke('tab:drag'),
+  closeIfEmpty: invoke('window:close-if-empty'),
   tabContextMenu: invoke('tab:context-menu'),
   closeWindow: invoke('window:close'),
   // shell & clipboard
@@ -256,6 +258,8 @@ contextBridge.exposeInMainWorld('reader', {
   pathForFile: (file) => { try { return webUtils.getPathForFile(file); } catch { return ''; } },
   // events from the main process
   onOpenTab: on('tab:open'),
+  onTabReceive: on('tab:receive'),
+  onTabDragOver: on('tab:drag-over'),
   onFocusPath: on('tab:focus-path'),
   onDocumentChanged: on('doc:changed'),
   onError: on('doc:error'),

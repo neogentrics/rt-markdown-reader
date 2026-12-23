@@ -204,6 +204,34 @@ function applyMenuBarSetting(win) {
   win.setMenuBarVisibility(show);
 }
 
+// ---------------------------------------------------------------- moving a tab between windows
+// Wayland tells an app neither where its windows are nor where the pointer is outside them; there, a tab moves to another
+// window from its right-click menu instead.
+const noPositions = process.platform === 'linux' && !!process.env.WAYLAND_DISPLAY;
+/** Where the pointer is, in screen points. Tests drive a pretend mouse, so they say where it is themselves. */
+const pointerAt = (given) => (process.env.NMR_FAKE_POINTER ? given : screen.getCursorScreenPoint());
+/** The window under a screen point, other than the one the tab is from; the one used last when they overlap. */
+function windowAt(point, from) {
+  if (noPositions) return null;
+  const under = liveStates().filter((s) => {
+    if (s === from || !s.win.isVisible() || s.win.isMinimized()) return false;
+    const b = s.win.getBounds();
+    return point.x >= b.x && point.x < b.x + b.width && point.y >= b.y && point.y < b.y + b.height;
+  });
+  return under.sort((a, b) => (b.focusedAt || 0) - (a.focusedAt || 0))[0] || null;
+}
+function pageXY(state, point) {
+  const b = state.win.getContentBounds();
+  const zoom = state.win.webContents.getZoomFactor() || 1;
+  return { x: (point.x - b.x) / zoom, y: (point.y - b.y) / zoom };
+}
+let hovered = null;                                  // the window showing where another's tab would land
+function hoverTab(target, point) {
+  if (hovered && hovered !== target && !hovered.win.isDestroyed()) hovered.win.webContents.send('tab:drag-over', null);
+  hovered = target;
+  if (target) target.win.webContents.send('tab:drag-over', pageXY(target, point));
+}
+
 // ---------------------------------------------------------------- windows
 /**
  * @param {{ tabs?: {path:string, scroll?:number}[], active?: number, bounds?: object, at?: {x:number,y:number}, folder?: string|null }} opts
@@ -255,7 +283,7 @@ function createWindow(opts = {}) {
 
   if (base.maximized && !opts.at) win.maximize();
   win.once('ready-to-show', () => win.show());
-  win.on('focus', () => { lastFocusedId = id; });
+  win.on('focus', () => { lastFocusedId = id; state.focusedAt = Date.now(); });
 
   // Document content may never navigate the app window or open windows of its own.
   win.webContents.on('will-navigate', (e, url) => { e.preventDefault(); handleUnmanagedLink(url); });
@@ -1118,10 +1146,24 @@ function showEditContextMenu(win, params) {
   if (items.length) Menu.buildFromTemplate(i18n.translateMenu(items, t)).popup({ window: win });
 }
 
+/** "Move to Another Window", when there is one: the way that also works where windows can't be found by the pointer. */
+function otherWindowItems(state, index) {
+  const others = liveStates().filter((s) => s !== state);
+  if (!others.length) return [];
+  return [{
+    label: 'Move to Another Window',
+    submenu: others.map((s, i) => ({
+      label: s.win.getTitle().replace(/ — RT Markdown Reader$/, '').replace(/&/g, '&&') || `Window ${i + 1}`,
+      click: () => state.win.webContents.send('menu:command', { cmd: 'move-tab-to', arg: index, to: s.win.webContents.id }),
+    })),
+  }];
+}
+
 function showTabContextMenu(state, { index, count, path: tabPath }) {
   const send = (cmd) => () => state.win.webContents.send('menu:command', { cmd, arg: index });
   Menu.buildFromTemplate([
     { label: 'Move to New Window', enabled: count > 1, click: send('move-tab-to-window') },
+    ...otherWindowItems(state, index),
     { label: 'Duplicate', click: send('duplicate-tab') },
     { label: 'Open to the Side', enabled: count > 1, click: send('open-side') },
     { label: 'Compare with…', enabled: count > 1, click: send('compare-tabs') },
@@ -1970,12 +2012,41 @@ function registerIpc() {
     snapshot(st);
     persistSession();
   });
-  ipcMain.handle('tab:detach', (e, payload) => {
+  // A tab moving out of a window: into another one (the one under the pointer, or the one chosen), else into a new one.
+  ipcMain.handle('tab:detach', async (e, payload) => {
     const st = stateFor(e);
     if (!st || !isStr(payload?.path, 4096) || !isViewablePath(payload.path)) return false;
     const at = Number.isFinite(payload.screenX) && Number.isFinite(payload.screenY) ? { x: payload.screenX, y: payload.screenY } : null;
-    createWindow({ tabs: [{ path: payload.path, scroll: Number(payload.scroll) || 0 }], at });
-    return true;
+    const scroll = Number(payload.scroll) || 0;
+    const point = at && pointerAt(at);
+    const target = Number.isInteger(payload.to) ? liveStates().find((s) => s !== st && s.win.webContents.id === payload.to)
+      : point && windowAt(point, st);
+    hoverTab(null);
+    if (target) {
+      try {
+        const doc = await loadDoc(payload.path);
+        sendDoc(target, 'tab:receive', { ...doc, moveScroll: scroll, drop: point ? pageXY(target, point) : null });
+        focusState(target);
+        return 'moved';
+      } catch (err) {
+        st.win.webContents.send('doc:error', { message: errorMessage(err, payload.path) });
+        return false;
+      }
+    }
+    if (payload.only) return false;                 // a window's only tab stays unless it has a window to join
+    createWindow({ tabs: [{ path: payload.path, scroll }], at });
+    return 'new';
+  });
+  ipcMain.handle('tab:drag', (e, payload) => {
+    const st = stateFor(e);
+    if (!st) return;
+    const given = payload && Number.isFinite(payload.screenX) && Number.isFinite(payload.screenY) ? { x: payload.screenX, y: payload.screenY } : null;
+    const point = given && pointerAt(given);
+    hoverTab(point ? windowAt(point, st) : null, point);
+  });
+  ipcMain.handle('window:close-if-empty', (e) => {
+    const st = stateFor(e);
+    if (st && !st.folder && liveStates().length > 1) st.win.close();
   });
   ipcMain.handle('tab:context-menu', (e, info) => {
     const st = stateFor(e);

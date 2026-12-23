@@ -3,6 +3,7 @@
 import { createRenderer } from './markdown.js';
 import { createEditMode } from './editmode.js';
 import { createSidebar } from './sidebar.js';
+import { createTabStrip } from './tabs-ui.js';
 import { createGitUi, GIT_MARKS } from './git-ui.js';
 import { toneOf, buildThemePicker } from './theme-picker.js';
 import { createPickerUi } from './picker-ui.js';
@@ -201,7 +202,6 @@ function makeTabButton(tab) {
   const btn = document.createElement('div');
   btn.className = 'tab';
   btn.setAttribute('role', 'tab');
-  btn.draggable = true;
   btn.innerHTML = '<svg class="tab-icon" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg><span class="tab-label"></span><span class="tab-close" aria-hidden="true" title="Close tab (Ctrl+W)"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></span>';
   btn.tabIndex = -1;
   btn.addEventListener('mousedown', (e) => { if (e.button === 0 && !e.target.closest('.tab-close')) activate(tab.id); });
@@ -212,7 +212,6 @@ function makeTabButton(tab) {
     if (!tab.doc.path) { toast('Save this document first (Ctrl+S)'); return; }
     api.tabContextMenu({ index: tabIndex(tab.id), count: tabs.length, path: tab.doc.path });
   });
-  wireTabDrag(btn, tab);
   return btn;
 }
 
@@ -340,13 +339,19 @@ function moveTab(id, toIndex) {
   syncSoon();
 }
 
-async function detachTab(id, at = {}) {
+/**
+ * Move a tab out of this window: into the window under `at` (or the window `to`), else into a new one. A window's only tab
+ * can join another window, which closes this one; on its own it has nowhere new to go.
+ */
+async function detachTab(id, at = {}, to = null) {
   const tab = tabs.find((t) => t.id === id);
-  if (!tab || tabs.length < 2) return;
+  if (!tab) return;
   if (tab.editing || !tab.doc.path) { toast('Finish editing (click Done) before moving this tab to another window'); return; }
   const scroll = currentScroll(tab);
-  const ok = await api.detachTab({ path: tab.doc.path, scroll, screenX: at.x, screenY: at.y });
-  if (ok && (await closeTab(id))) closedTabs.pop();
+  const moved = await api.detachTab({ path: tab.doc.path, scroll, screenX: at.x, screenY: at.y, to, only: tabs.length < 2 });
+  if (!moved || !(await closeTab(id))) return;
+  closedTabs.pop();
+  if (moved === 'moved' && !tabs.length) api.closeIfEmpty();
 }
 
 /** Show the chrome (title, outline, footer, back) for the active tab, or the welcome screen. */
@@ -789,60 +794,19 @@ async function copyRich() {
   toast(sel && !sel.isCollapsed ? 'Copied selection as formatted text' : 'Copied the whole document as formatted text');
 }
 
-// ================================================================ tab drag: reorder, or drag out to a new window
-let dragTabId = null;
-let dropHandled = false;
-function wireTabDrag(btn, tab) {
-  btn.addEventListener('dragstart', (e) => {
-    dragTabId = tab.id;
-    dropHandled = false;
-    e.dataTransfer.effectAllowed = 'move';
-    e.dataTransfer.setData('application/x-nmr-tab', String(tab.id));
-    btn.classList.add('dragging');
-  });
-  btn.addEventListener('dragend', (e) => {
-    btn.classList.remove('dragging');
-    clearDropMarker();
-    const outside = e.screenX < window.screenX || e.screenX > window.screenX + window.outerWidth
-      || e.screenY < window.screenY || e.screenY > window.screenY + window.outerHeight;
-    if (!dropHandled && outside && tabs.length > 1) detachTab(tab.id, { x: e.screenX, y: e.screenY });
-    dragTabId = null;
-  });
-}
-function dropIndexFor(clientX) {
-  const btns = [...els.tabs.children];
-  for (let i = 0; i < btns.length; i++) {
-    const r = btns[i].getBoundingClientRect();
-    if (clientX < r.left + r.width / 2) return i;
-  }
-  return btns.length;
-}
-function clearDropMarker() { els.tabs.querySelectorAll('.drop-before,.drop-after').forEach((n) => n.classList.remove('drop-before', 'drop-after')); }
-els.tabs.addEventListener('dragover', (e) => {
-  if (dragTabId == null) return;
-  e.preventDefault();
-  e.dataTransfer.dropEffect = 'move';
-  clearDropMarker();
-  const i = dropIndexFor(e.clientX);
-  const btns = els.tabs.children;
-  if (btns[i]) btns[i].classList.add('drop-before'); else btns[btns.length - 1]?.classList.add('drop-after');
+// ================================================================ the tab strip: overflow and dragging (tabs-ui.js)
+const tabStrip = createTabStrip({
+  strip: $('tabstrip'), list: els.tabs, addButton: $('tab-add'), api,
+  getTabs: () => tabs, activeId: () => activeId, activate, moveTab, dropOut: detachTab,
 });
-els.tabs.addEventListener('drop', (e) => {
-  if (dragTabId == null) return;
-  e.preventDefault();
-  dropHandled = true;
-  moveTab(dragTabId, dropIndexFor(e.clientX));
-  clearDropMarker();
+api.onTabDragOver((point) => tabStrip.dragOver(point));
+// A tab moved here from another window.
+api.onTabReceive(async (doc) => {
+  const { drop, moveScroll, ...rest } = doc;
+  const index = tabStrip.indexForDrop(drop);
+  tabStrip.dragOver(null);
+  await openInTab(rest, { index, scroll: moveScroll });
 });
-// A tab dropped anywhere else inside the window just stays put.
-document.addEventListener('drop', () => { if (dragTabId != null) dropHandled = true; });
-
-// Mouse wheel scrolls the tab strip sideways when there are more tabs than fit.
-els.tabs.addEventListener('wheel', (e) => {
-  if (els.tabs.scrollWidth <= els.tabs.clientWidth) return;
-  e.preventDefault();
-  els.tabs.scrollLeft += e.deltaY || e.deltaX;
-}, { passive: false });
 
 // ================================================================ welcome / recent
 function renderRecent(recent) {
@@ -957,7 +921,7 @@ api.onLinkDocument(async ({ from, name, content, pictures }) => {
   toast(`Sent from ${from}`);
 });
 
-api.onCommand(({ cmd, arg }) => {
+api.onCommand(({ cmd, arg, to }) => {
   const target = Number.isInteger(arg) && arg >= 0 ? tabs[arg] : activeTab();
   switch (cmd) {
     case 'find': openFind(); break;
@@ -980,7 +944,8 @@ api.onCommand(({ cmd, arg }) => {
     case 'close-tab': if (target) closeTab(target.id); else api.closeWindow(); break;
     case 'reopen-closed-tab': reopenClosedTab(); break;
     case 'duplicate-tab': if (target?.doc.path) openInTab(target.doc, { duplicate: true, index: tabIndex(target.id) + 1, scroll: currentScroll(target) }); break;
-    case 'move-tab-to-window': if (target) detachTab(target.id); break;
+    case 'move-tab-to-window': if (target && tabs.length > 1) detachTab(target.id); break;
+    case 'move-tab-to': if (target) detachTab(target.id, {}, to); break;
     case 'close-other-tabs': if (target) closeTabsInOrder([...tabs].filter((t) => t.id !== target.id)); break;
     case 'close-tabs-right': if (target) closeTabsInOrder(tabs.slice(tabIndex(target.id) + 1)); break;
     // editing
