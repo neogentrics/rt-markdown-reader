@@ -19,14 +19,14 @@ test('theme: the shared files here are exactly what theme.lock says, taken in at
   assert.match(lock.tag, /^v\d+\.\d+\.\d+$/);
   assert.match(lock.commit, /^[0-9a-f]{40}$/);
   const files = Object.keys(lock.pieces.theme.files);
-  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'theme.css', 'themes.json']) assert.ok(files.includes(name), name);
+  for (const name of ['backdrop.css', 'brand.js', 'buttons.css', 'carbon.css', 'crystal-colors.json', 'crystal.css', 'crystal.json', 'fonts-folder.mjs', 'fonts-user.js', 'fonts.css', 'fonts.json', 'glass.css', 'holographic.css', 'look-check.js', 'looks.css', 'looks.json', 'matte.css', 'metallic.css', 'neon.css', 'picker.css', 'picker.js', 'retro.css', 'settings.css', 'theme.css', 'themes.json']) assert.ok(files.includes(name), name);
   // The six families of font, each with its licence beside it.
   const families = ['atkinson-hyperlegible-next', 'inter', 'jetbrains-mono', 'lexend', 'literata', 'opendyslexic'];
   for (const family of families) {
     assert.ok(files.includes(`fonts/${family}/LICENSE.txt`), `${family} keeps its licence`);
     assert.ok(files.some((name) => name.startsWith(`fonts/${family}/`) && name.endsWith('.woff2')), family);
   }
-  assert.equal(files.length, 22 + families.length * 4, 'the 22 files above and four for each family: nothing else came in');
+  assert.equal(files.length, 25 + families.length * 4, 'the 25 files above and four for each family: nothing else came in');
 });
 
 test('theme: an edited, missing or added file is caught', () => {
@@ -48,10 +48,13 @@ test('theme: an edited, missing or added file is caught', () => {
 test('theme: the app loads the shared copy, in order, and has no other copy beside it', () => {
   const app = [...read('src/renderer/styles/app.css').matchAll(/@import '([^']+)';/g)].map((m) => m[1]);
   const at = (name) => app.indexOf(`../shared/theme/${name}.css`);
-  assert.ok(at('theme') >= 0 && at('theme') < at('glass') && at('glass') < at('metallic'), 'theme, then glass, then metallic');
-  assert.ok(at('fonts') === at('theme') + 1, 'the fonts come right after the theme');
-  assert.ok(at('carbon') < at('backdrop') && at('backdrop') < at('picker') && at('picker') < at('buttons'), 'the looks, then the backdrop, the picker and, last, the shared buttons');
-  assert.ok(app.indexOf('./ui.css') > at('theme') && app.indexOf('./ui.css') < at('glass'), 'the app’s own base styles sit between the themes and the looks');
+  assert.ok(at('theme') >= 0 && at('fonts') === at('theme') + 1, 'the themes, then the fonts');
+  assert.ok(app.indexOf('./ui.css') > at('fonts'), 'then the app\u2019s own styles');
+  assert.equal(at('looks'), app.length - 1, 'then every look in one line, last');
+  assert.deepEqual(app.filter((f) => f.startsWith('../shared/theme/')), ['theme', 'fonts', 'looks'].map((n) => `../shared/theme/${n}.css`), 'no look is linked a second way');
+  const looks = [...read('src/renderer/shared/theme/looks.css').matchAll(/^@import url\("([^"]+)\.css"\);/gm)].map((m) => m[1]);
+  const order = (name) => looks.indexOf(name);
+  assert.ok(order('glass') >= 0 && order('glass') < order('metallic') && order('carbon') < order('backdrop') && order('backdrop') < order('picker') && order('picker') < order('buttons'), 'the looks, then the backdrop, the picker and, last, the shared buttons');
   assert.match(read('src/renderer/styles/export.css'), /@import '\.\.\/shared\/theme\/theme\.css';/);
   assert.match(read('src/renderer/theme-ui.js'), /from '\.\/shared\/theme\/brand\.js';/);
   // A new file under an old name would be loaded by nobody the lock checks.

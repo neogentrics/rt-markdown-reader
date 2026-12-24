@@ -893,6 +893,8 @@ function rebuildMenu() {
         { type: 'separator' },
         { id: 'toggle-outline', label: 'Sidebar', type: 'checkbox', checked: s.showToc, accelerator: 'CmdOrCtrl+B', click: () => setSetting({ showToc: !settings.get().showToc }) },
         { id: 'scroll-together', label: 'Scroll Both Sides Together While Editing', type: 'checkbox', checked: s.scrollTogether, click: () => setSetting({ scrollTogether: !settings.get().scrollTogether }) },
+        { id: 'suggest-marks', label: 'Suggest Formatting Marks While Typing', type: 'checkbox', checked: s.suggestMarks, click: () => setSetting({ suggestMarks: !settings.get().suggestMarks }) },
+        { id: 'suggest-words', label: 'Suggest Words While Typing', type: 'checkbox', checked: s.suggestWords, click: () => setSetting({ suggestWords: !settings.get().suggestWords }) },
         {
           label: 'Panels',
           submenu: [
@@ -2114,7 +2116,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'surface', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });

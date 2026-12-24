@@ -57,6 +57,13 @@ Closing never loses work, whether you close a tab, a window or the app, restart 
 - **File → New from Template** starts a meeting note, README, checklist or report.
 - **File → This Document → Import Word Document…** brings in a `.docx`.
 
+## Suggestions while you type
+
+- Type `#`, `==`, `*` or `[` and a short list shows what each one makes, such as a heading, a highlight, bold words or a link.
+- After a few letters of a word, the list offers words from your document first, then from an English dictionary. After a whole word, only your document’s longer words are offered.
+- **Arrows** choose, **Tab** accepts, **Escape** closes the list. **Enter** always makes a new line.
+- Each of the two can be switched off under **View**, or in [Preferences → Editing](#do=preferences:editing).
+
 ## Writing patterns
 
 **View → Writing Patterns** points out habits in what you've written: repeated words and phrases, sentences that start the same way or run to very even lengths, stock phrases, a few overused sentence shapes, and the phrases on your never-write list. Each is listed with its reason and marked in the text. It knows English only, runs on your computer, and sends nothing anywhere.

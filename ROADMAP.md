@@ -54,8 +54,9 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.19](#v319--fedora-and-supported-systems) | Fedora, Git without Git, supported systems | ✅ Released 2026-12-22 ([3.19.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.19.0)) |
 | [v3.20](#v320--closing-never-loses-work-and-alignment) | Closing never loses work, alignment | ✅ Released 2026-12-23 ([3.20.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.20.0)) |
 | [v3.21](#v321--a-shorter-toolbar) | A shorter toolbar, with one Search button | ✅ Released 2026-12-23 ([3.21.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.21.0)) |
-| [v3.22](#v322--whats-new) | A What’s new window after an update | 🔨 Being released |
-| [v3.23](#v323--add-on-gallery) | Add-on gallery | Planned |
+| [v3.22](#v322--whats-new) | A What’s new window after an update | ✅ Released 2026-12-24 ([3.22.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.22.0)) |
+| [v3.23](#v323--suggestions-while-you-type) | Suggestions while you type | 🔨 Being released |
+| [v3.24](#v324--add-on-gallery) | Add-on gallery | Planned |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
@@ -456,7 +457,14 @@ Takes in the shared theme `v0.7.0`.
 |---|:-:|---|
 | What’s new window | S | After an update, what changed, once. Also under Help. The window is shared with the other apps through `recon-core`. |
 
-## v3.23 — Add-on gallery
+## v3.23 — Suggestions while you type
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Formatting marks | S | Typing #, ==, * or [ says in plain words what each one makes. |
+| Word completion | M | From the document’s own words, then an English dictionary. Tab accepts; Enter always makes a new line. |
+
+## v3.24 — Add-on gallery
 
 | Feature | Size | Details |
 |---|:-:|---|

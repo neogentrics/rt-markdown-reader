@@ -161,7 +161,7 @@
     </aside>
 
     <section class="editor-pane" id="editor-pane" hidden aria-label="Editor">
-      <div class="fmt-bar" id="fmt-bar" role="toolbar" aria-label="Formatting">
+      <div class="fmt-bar tabstrip" id="fmt-bar" role="toolbar" aria-label="Formatting">
         <div class="seg fmt-align" role="group" aria-label="Alignment">
           <button type="button" data-cmd="align-left" title="Align left" aria-label="Align left" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 10h10M4 14h16M4 18h10"/></svg></button>
           <button type="button" data-cmd="align-center" title="Center" aria-label="Center" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 10h10M4 14h16M7 18h10"/></svg></button>
@@ -201,11 +201,11 @@
         <button class="link-btn" id="disk-load">Load that version</button>
         <button class="link-btn" id="disk-keep">Keep mine</button>
       </div>
-      <div class="editors" id="editors"></div>
+      <div class="editors" id="editors" data-look-plain></div>
     </section>
 
     <main class="desk" id="desk">
-      <section class="welcome screen" id="welcome">
+      <section class="welcome" id="welcome">
         <div class="welcome-card palette">
           <img class="welcome-logo" src="icon.png" alt="">
           <h1>RT Markdown Reader</h1>
@@ -277,7 +277,7 @@
     </aside>
   </div>
 
-  <div class="palette-wrap" id="palette" hidden>
+  <div class="palette-wrap" id="palette" data-look-plain hidden>
     <div class="palette" role="dialog" aria-label="Quick open">
       <input id="palette-input" type="text" spellcheck="false" autocomplete="off" role="combobox" aria-label="Go to file or heading" aria-controls="palette-list" aria-expanded="true" aria-autocomplete="list">
       <ul id="palette-list" role="listbox" aria-label="Matches"></ul>
@@ -742,7 +742,7 @@ Term
     </div>
   </dialog>
 
-  <div class="present" id="present" hidden tabindex="-1" role="dialog" aria-label="Presentation">
+  <div class="present screen" id="present" hidden tabindex="-1" role="dialog" aria-label="Presentation">
     <div class="present-stage" id="present-stage"><article class="markdown-body present-slide" id="present-slide"></article></div>
     <div class="present-progress"><div id="present-progress"></div></div>
     <div class="present-ui"><span id="present-count"></span><span class="present-hint">← → to move · R to read aloud · Esc to leave</span><button class="tb-btn sm" id="present-close" title="Leave presentation (Esc)" aria-label="Leave presentation"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -1012,6 +1012,9 @@ Term
           <div class="prefs-actions"><button type="button" class="link-btn" data-run="dictate-remove">Remove Dictation Download…</button></div>
         </section>
         <section class="prefs-pane" data-pane="editing" hidden>
+          <label class="check"><input type="checkbox" id="pref-suggest-marks"> Show what a mark does as you type it (#, ==, *, [)</label>
+          <label class="check"><input type="checkbox" id="pref-suggest-words"> Suggest how to finish the word you are typing</label>
+          <p class="hint-text">Words come from your document and an English dictionary. Tab accepts a suggestion; Enter always makes a new line.</p>
           <label class="check"><input type="checkbox" id="pref-wiki"> Insert standard Markdown links instead of [[wiki links]]</label>
           <label class="check"><input type="checkbox" id="pref-run"> Allow running code blocks (the app always asks first)</label>
           <div class="prefs-actions"><button type="button" class="link-btn" data-run="grants">Editing Permissions…</button><button type="button" class="link-btn" data-run="open-backups">Open Backups Folder</button></div>

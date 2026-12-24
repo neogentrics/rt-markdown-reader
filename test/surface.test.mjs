@@ -60,14 +60,16 @@ test('the Glass stylesheet steps aside in the same cases, and for less transpare
     const line = css.split('\n').find((l) => l.trim().startsWith(`${name}:`));
     assert.match(line || '', /oklch\(from var\(--g-ink\) [^/]+\/ clamp\(/, `${name} comes from the text's lightness, within limits`);
   }
-  assert.match(fs.readFileSync(new URL('../src/renderer/styles/app.css', import.meta.url), 'utf8'), /@import '\.\.\/shared\/theme\/glass\.css';/);
+  assert.match(fs.readFileSync(new URL('../src/renderer/shared/theme/looks.css', import.meta.url), 'utf8'), /@import url\("glass\.css"\);/);
 });
 
 test('buttons.css loads after the app’s own styles and every look, and our own button names carry .tb-btn so it finds them', () => {
   const app = fs.readFileSync(new URL('../src/renderer/styles/app.css', import.meta.url), 'utf8');
   const imports = [...app.matchAll(/^@import '([^']+)';/gm)].map((m) => m[1]);
-  assert.equal(imports.at(-1), '../shared/theme/buttons.css');
-  assert.ok(imports.includes('../shared/theme/crystal.css'));
+  assert.equal(imports.at(-1), '../shared/theme/looks.css');
+  const looks = [...fs.readFileSync(new URL('../src/renderer/shared/theme/looks.css', import.meta.url), 'utf8').matchAll(/^@import url\("([^"]+)"\);/gm)].map((m) => m[1]);
+  assert.equal(looks.at(-1), 'buttons.css');
+  assert.ok(looks.includes('crystal.css'));
   const html = fs.readFileSync(new URL('../src/renderer/index.html', import.meta.url), 'utf8');
   const buttons = (from, to) => html.slice(html.indexOf(from), html.indexOf(to, html.indexOf(from))).match(/<button[^>]*>/g);
   // Alignment is one choice of four: a segmented control, which buttons.css colours by its .active button instead.

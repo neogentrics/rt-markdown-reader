@@ -14,6 +14,8 @@ const ORDER = [
   "whats-new.e2e.cjs",
   "editing.e2e.cjs",
   "edit-follow.e2e.cjs",
+  "suggest.e2e.cjs",
+  "looks-parts.e2e.cjs",
   "organize.e2e.cjs",
   "publish.e2e.cjs",
   "site.e2e.cjs",

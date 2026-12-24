@@ -118,6 +118,7 @@ const uiText = createUiTranslator();
 
 // ---------------------------------------------------------------- what's new, once after an update (core/whats-new)
 const whatsNew = window.RTWhatsNew.create({ openOnline: () => window.reader.openUpdatePage() });
+$('whatsNew').classList.add('shortcuts');                     // the name the looks know a dialog by
 let whatsNewVersion = '';
 const whatsNewHeading = () => uiText.t(`What’s new in RT Markdown Reader ${whatsNewVersion}`);
 /** `onStart`: only if there is something not yet seen. Returns whether the window opened. */
@@ -1361,6 +1362,7 @@ editMode = createEditMode({
   onTyping: (tab) => { keepDraftsSoon(); writingUi?.typing(tab); },
   keepDrafts,
   scrollTogether: () => settings?.scrollTogether !== false,
+  suggest: () => ({ marks: settings?.suggestMarks !== false, words: settings?.suggestWords !== false, say: (s) => uiText.t(s) }),
   citeTargets: () => citeUi.targets(),
   linkTargets: (tab) => ({ files: sidebar?.allFiles() || [], style: settings.wikiLinks === 'markdown' ? 'markdown' : 'wiki', from: tab.doc.path || '' }),
 });

@@ -382,3 +382,19 @@ At each paragraph	En cada párrafo	À chaque paragraphe	Bei jedem Absatz
 The natural voices can take a breath before they begin and sigh at the end, like a person reading to you. Headings are never given one.	Las voces naturales pueden tomar aire antes de empezar y suspirar al final, como una persona que le lee. Los títulos nunca llevan ninguna.	Les voix naturelles peuvent respirer avant de commencer et soupirer à la fin, comme une personne qui vous lit un texte. Les titres n’en reçoivent jamais.	Die natürlichen Stimmen können vor dem Beginn Luft holen und am Ende seufzen, wie ein Mensch, der Ihnen vorliest. Überschriften bekommen nie einen Atemzug.
 Metallic	Metálico	Métallique	Metallisch
 Crystal	Cristal tallado	Cristal	Kristall
+Show what a mark does as you type it (#, ==, *, [)	Mostrar qué hace una marca al escribirla (#, ==, *, [)	Montrer ce que fait une marque quand vous la tapez (#, ==, *, [)	Beim Tippen zeigen, was ein Zeichen bewirkt (#, ==, *, [)
+Suggest how to finish the word you are typing	Sugerir cómo terminar la palabra que está escribiendo	Proposer la fin du mot que vous tapez	Vorschlagen, wie das getippte Wort endet
+Words come from your document and an English dictionary. Tab accepts a suggestion; Enter always makes a new line.	Las palabras salen de su documento y de un diccionario inglés. Tab acepta una sugerencia; Intro siempre crea una línea nueva.	Les mots viennent de votre document et d’un dictionnaire anglais. Tab accepte une suggestion ; Entrée crée toujours une nouvelle ligne.	Die Wörter stammen aus Ihrem Dokument und einem englischen Wörterbuch. Tab übernimmt einen Vorschlag; die Eingabetaste beginnt immer eine neue Zeile.
+Title, the biggest heading	Título, el encabezado más grande	Titre, le plus grand	Titel, die größte Überschrift
+Section heading	Encabezado de sección	Titre de section	Abschnittsüberschrift
+Smaller heading	Encabezado más pequeño	Titre plus petit	Kleinere Überschrift
+Small heading	Encabezado pequeño	Petit titre	Kleine Überschrift
+Highlight the words	Resaltar las palabras	Surligner les mots	Wörter hervorheben
+Bold	Negrita	Gras	Fett
+Italic	Cursiva	Italique	Kursiv
+Bold and italic	Negrita y cursiva	Gras et italique	Fett und kursiv
+A bulleted list	Una lista con viñetas	Une liste à puces	Eine Aufzählung
+A picture	Una imagen	Une image	Ein Bild
+A link to a web page	Un enlace a una página web	Un lien vers une page web	Ein Link zu einer Webseite
+A link to another document	Un enlace a otro documento	Un lien vers un autre document	Ein Link zu einem anderen Dokument
+A task with a box to tick	Una tarea con una casilla para marcar	Une tâche avec une case à cocher	Eine Aufgabe zum Abhaken

@@ -38,6 +38,8 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
     $('pref-quality').value = reading.quality;
     $('pref-warmth').value = String(reading.warmth);
     $('pref-breathing').value = reading.breathing;
+    $('pref-suggest-marks').checked = s.suggestMarks !== false;
+    $('pref-suggest-words').checked = s.suggestWords !== false;
     $('pref-wiki').checked = s.wikiLinks === 'markdown';
     $('pref-run').checked = s.runCode !== 'off';
   }
@@ -90,6 +92,8 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
   $('pref-restore').addEventListener('change', () => api.setSettings({ restoreSession: $('pref-restore').checked }));
   $('pref-git').addEventListener('change', () => api.setSettings({ gitMarks: $('pref-git').checked }));
   $('pref-menubar').addEventListener('change', () => api.setSettings({ showMenuBar: $('pref-menubar').checked }));
+  $('pref-suggest-marks').addEventListener('change', () => api.setSettings({ suggestMarks: $('pref-suggest-marks').checked }));
+  $('pref-suggest-words').addEventListener('change', () => api.setSettings({ suggestWords: $('pref-suggest-words').checked }));
   $('pref-wiki').addEventListener('change', () => run('wiki-style'));
   $('pref-run').addEventListener('change', () => run('allow-run'));
   $('pref-smaller').onclick = () => api.setSettings({ fontScale: settings().fontScale - 0.1 });

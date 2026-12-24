@@ -20,11 +20,12 @@
 /* ---------- editor pane (left) beside the live preview (right) */
 .editor-pane {
   flex: 1 1 50%; min-width: 320px; display: flex; flex-direction: column; min-height: 0;
-  border-right: 1px solid var(--chrome-border); background: var(--page);
+  border-right: 1px solid var(--chrome-border);
 }
 body.editing .desk { flex: 1 1 50%; padding: 24px 20px 80px; }
 body.editing .page { padding: 48px clamp(14px, 7%, 52px) 64px; }   /* side margins give way first in a narrow pane */
-.editors { flex: 1; min-height: 0; position: relative; }
+/* What you write stays plain in every look, as the page's words do. */
+.editors { flex: 1; min-height: 0; position: relative; background: var(--page); }
 .editors > .editor-host { position: absolute; inset: 0; }
 .editors > .editor-host[hidden] { display: none; }
 
@@ -32,6 +33,8 @@ body.editing .page { padding: 48px clamp(14px, 7%, 52px) 64px; }   /* side margi
   display: flex; align-items: center; flex-wrap: wrap; gap: 2px; padding: 6px 10px;
   border-bottom: 1px solid var(--chrome-border); background: var(--chrome);
 }
+/* The looks know a format bar by the tab strip's name: take the look, not the tab strip's place at the top. */
+.fmt-bar.tabstrip { position: static; height: auto; z-index: auto; align-items: center; gap: 2px; padding: 6px 10px; background: var(--tabstrip-fill); }
 .fmt-bar button {
   min-width: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent;
   color: var(--text-soft); font: 600 13px var(--font-sans); cursor: pointer; display: grid; place-items: center;
