@@ -80,7 +80,7 @@ RT Press's:
 - Any program running as this person can write there, so read each file as a stranger's: pass over one that doesn't fit,
   and never delete it. Saving a theme under the same name replaces it, and never writes over another theme's file.
 
-RT Press and RT Audio Studio 1.8 use this folder. RT Markdown Reader doesn't yet.
+RT Press and RT Audio Studio 1.8 use this folder, and RT Markdown Reader from 3.25.
 
 ## Talking to an app
 
@@ -250,7 +250,7 @@ Returns `{ "applied": true }`, or `{ "applied": false }` when nothing was taken.
 - Each app that has this offers *Change theme, look and colour-safe together with linked apps* in
   *Preferences → Appearance*, on by default. Off means it neither sends nor follows.
 
-RT Audio Studio 1.8 has it. RT Markdown Reader doesn't yet, and answers `unknown_method`.
+RT Audio Studio 1.8 and RT Markdown Reader 3.25 have it.
 
 ### `unlink`
 
