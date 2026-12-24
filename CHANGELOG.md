@@ -23,6 +23,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Renaming a document lost its highlights and notes, its earlier versions and its bookmark.
 - The language name on a code block sat under the Run button.
 - The app's own links in the Theme menu touched the heading below them.
+- Under Neon Glow, a squeezed toolbar name sat on the button's lit rim.
 
 ## [3.25.2] - 2026-12-24
 

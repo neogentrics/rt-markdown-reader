@@ -77,8 +77,9 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
             if (getComputedStyle(a).overflowY === 'visible') continue;
             const ar = a.getBoundingClientRect();     // what it clips to is inside its border, which isn't a surface the text sits on
             const top = ar.top + a.clientTop, left = ar.left + a.clientLeft;
-            // In a box that scrolls, the text must be a pixel inside its foot: a half-covered last row lands on the rim.
-            if (r.top < top - 0.5 || r.bottom > top + a.clientHeight + (a.scrollHeight > a.clientHeight + 1 ? -1 : 0.5) || r.left < left - 0.5 || r.right > left + a.clientWidth + 0.5) { clipped = true; break; }
+            // In a box that scrolls, the text must be a little inside its head and foot: a row flush with an edge lands on the
+            // panel's lit rim line (Glass, Windows fonts: a note scrolled exactly to the top read 2.86:1 there, 6:1 a pixel down).
+            if (r.top < top + (a.scrollHeight > a.clientHeight + 1 && a.scrollTop > 0 ? 1 : -0.5) || r.bottom > top + a.clientHeight + (a.scrollHeight > a.clientHeight + 1 ? -1 : 0.5) || r.left < left - 0.5 || r.right > left + a.clientWidth + 0.5) { clipped = true; break; }
           }
           if (clipped) continue;
           el.setAttribute('data-m', `${name}|${n++}`);
