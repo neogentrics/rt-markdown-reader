@@ -2145,7 +2145,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });

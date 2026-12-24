@@ -1,0 +1,120 @@
+en	es	fr	de
+File	Archivo	Fichier	Datei
+Home	Inicio	Accueil	Start
+Insert	Insertar	Insertion	Einfügen
+Review	Revisar	Révision	Überprüfen
+Paragraph	Párrafo	Paragraphe	Absatz
+Styles	Estilos	Styles	Formatvorlagen
+Speak	Voz	Voix	Sprache
+Sources	Fuentes	Sources	Quellen
+Writing	Escritura	Écriture	Schreiben
+AI	IA	IA	KI
+Follow	Seguir	Suivre	Folgen
+Show	Mostrar	Afficher	Anzeigen
+View	Ver	Affichage	Ansicht
+Open a Markdown file.	Abra un archivo Markdown.	Ouvrez un fichier Markdown.	Öffnen Sie eine Markdown-Datei.
+Start a new document.	Empiece un documento nuevo.	Commencez un nouveau document.	Beginnen Sie ein neues Dokument.
+Browse and search every Markdown file in a folder.	Explore y busque en todos los archivos Markdown de una carpeta.	Parcourez et fouillez tous les fichiers Markdown d’un dossier.	Alle Markdown-Dateien eines Ordners durchsehen und durchsuchen.
+From Server	Desde un servidor	Depuis un serveur	Vom Server
+Open a file from a server you have added.	Abra un archivo de un servidor que haya añadido.	Ouvrez un fichier d’un serveur que vous avez ajouté.	Öffnen Sie eine Datei von einem hinzugefügten Server.
+Save the changes to this document.	Guarde los cambios de este documento.	Enregistrez les modifications de ce document.	Speichern Sie die Änderungen an diesem Dokument.
+Save a copy under another name.	Guarde una copia con otro nombre.	Enregistrez une copie sous un autre nom.	Speichern Sie eine Kopie unter anderem Namen.
+PDF	PDF	PDF	PDF
+Lay the document out and save it as a PDF.	Maquete el documento y guárdelo como PDF.	Mettez le document en page et enregistrez-le en PDF.	Gestalten Sie das Dokument und speichern Sie es als PDF.
+Save as a Word document.	Guardar como documento de Word.	Enregistrer en document Word.	Als Word-Dokument speichern.
+Save as a single web page.	Guardar como una sola página web.	Enregistrer en une seule page web.	Als einzelne Webseite speichern.
+E-book	Libro electrónico	Livre numérique	E-Book
+Save as an EPUB e-book.	Guardar como libro electrónico EPUB.	Enregistrer en livre numérique EPUB.	Als EPUB-E-Book speichern.
+PowerPoint	PowerPoint	PowerPoint	PowerPoint
+Save as a PowerPoint presentation.	Guardar como presentación de PowerPoint.	Enregistrer en présentation PowerPoint.	Als PowerPoint-Präsentation speichern.
+Slides	Diapositivas	Diapositives	Folien
+Save as slides that play in a web browser.	Guardar como diapositivas que se ven en un navegador.	Enregistrer en diapositives lisibles dans un navigateur.	Als Folien speichern, die im Browser laufen.
+Save the words without any formatting.	Guardar el texto sin ningún formato.	Enregistrer le texte sans aucune mise en forme.	Nur den Text ohne Formatierung speichern.
+Make a website from a folder of documents.	Cree un sitio web a partir de una carpeta de documentos.	Créez un site web à partir d’un dossier de documents.	Erstellen Sie eine Website aus einem Ordner mit Dokumenten.
+Record the document being read aloud.	Grabe la lectura en voz alta del documento.	Enregistrez la lecture à voix haute du document.	Nehmen Sie das vorgelesene Dokument auf.
+Print this document.	Imprima este documento.	Imprimez ce document.	Drucken Sie dieses Dokument.
+Linked App	Aplicación vinculada	Application liée	Verknüpfte App
+Send to another Recon Towers app.	Enviar a otra aplicación de Recon Towers.	Envoyer vers une autre application Recon Towers.	An eine andere Recon-Towers-App senden.
+Publish this document to your blog.	Publique este documento en su blog.	Publiez ce document sur votre blog.	Veröffentlichen Sie dieses Dokument in Ihrem Blog.
+Discord	Discord	Discord	Discord
+Post this document to a Discord channel.	Publique este documento en un canal de Discord.	Publiez ce document dans un salon Discord.	Senden Sie dieses Dokument in einen Discord-Kanal.
+Change the document, or go back to reading it.	Modifique el documento o vuelva a leerlo.	Modifiez le document ou revenez à la lecture.	Ändern Sie das Dokument oder kehren Sie zum Lesen zurück.
+Take back the last change.	Deshaga el último cambio.	Annulez la dernière modification.	Die letzte Änderung zurücknehmen.
+Put back what you just undid.	Recupere lo que acaba de deshacer.	Rétablissez ce que vous venez d’annuler.	Das eben Zurückgenommene wiederherstellen.
+Make the selected words bold.	Poner en negrita las palabras seleccionadas.	Mettre en gras les mots sélectionnés.	Die markierten Wörter fett setzen.
+Make the selected words italic.	Poner en cursiva las palabras seleccionadas.	Mettre en italique les mots sélectionnés.	Die markierten Wörter kursiv setzen.
+Strikethrough	Tachado	Barré	Durchgestrichen
+Draw a line through the selected words.	Tachar las palabras seleccionadas.	Barrer les mots sélectionnés.	Die markierten Wörter durchstreichen.
+Inline code	Código en línea	Code en ligne	Code im Text
+Show the selected words as code.	Mostrar las palabras seleccionadas como código.	Afficher les mots sélectionnés comme du code.	Die markierten Wörter als Code anzeigen.
+Line the text up on the left.	Alinear el texto a la izquierda.	Aligner le texte à gauche.	Den Text links ausrichten.
+Center the text.	Centrar el texto.	Centrer le texte.	Den Text zentrieren.
+Line the text up on the right.	Alinear el texto a la derecha.	Aligner le texte à droite.	Den Text rechts ausrichten.
+Line the text up on both sides.	Alinear el texto a ambos lados.	Aligner le texte des deux côtés.	Den Text an beiden Seiten ausrichten.
+Start or end a list with bullets.	Empezar o terminar una lista con viñetas.	Commencer ou terminer une liste à puces.	Eine Liste mit Aufzählungszeichen beginnen oder beenden.
+Start or end a numbered list.	Empezar o terminar una lista numerada.	Commencer ou terminer une liste numérotée.	Eine nummerierte Liste beginnen oder beenden.
+Start or end a list with tick boxes.	Empezar o terminar una lista con casillas.	Commencer ou terminer une liste à cocher.	Eine Liste mit Kästchen beginnen oder beenden.
+The largest heading.	El título más grande.	Le plus grand titre.	Die größte Überschrift.
+A section heading.	Un título de sección.	Un titre de section.	Eine Abschnittsüberschrift.
+A smaller heading.	Un título más pequeño.	Un titre plus petit.	Eine kleinere Überschrift.
+Set the paragraph apart as a quotation.	Destacar el párrafo como una cita.	Présenter le paragraphe comme une citation.	Den Absatz als Zitat absetzen.
+Search this document and your files.	Busque en este documento y en sus archivos.	Cherchez dans ce document et dans vos fichiers.	Dieses Dokument und Ihre Dateien durchsuchen.
+Find words in this document.	Busque palabras en este documento.	Cherchez des mots dans ce document.	Wörter in diesem Dokument suchen.
+Dictate	Dictar	Dicter	Diktieren
+Type by speaking.	Escriba hablando.	Écrivez en parlant.	Schreiben Sie, indem Sie sprechen.
+Add a link.	Añadir un enlace.	Ajouter un lien.	Einen Link einfügen.
+Add a picture.	Añadir una imagen.	Ajouter une image.	Ein Bild einfügen.
+Table	Tabla	Tableau	Tabelle
+Add a table, or edit the one you are in.	Añada una tabla o edite la tabla en la que está.	Ajoutez un tableau ou modifiez celui où vous êtes.	Eine Tabelle einfügen oder die aktuelle bearbeiten.
+Add a block of code.	Añadir un bloque de código.	Ajouter un bloc de code.	Einen Codeblock einfügen.
+Add a line across the page.	Añadir una línea de lado a lado.	Ajouter un trait en travers de la page.	Eine Linie über die Seite einfügen.
+Keep your sources and cite them.	Guarde sus fuentes y cítelas.	Conservez vos sources et citez-les.	Quellen sammeln und zitieren.
+Mark habits in the writing, such as repeated words.	Marcar hábitos del texto, como las palabras repetidas.	Signaler les habitudes d’écriture, comme les mots répétés.	Schreibgewohnheiten markieren, etwa wiederholte Wörter.
+Never Write	Nunca escribir	À ne jamais écrire	Nie schreiben
+Keep a list of phrases you want marked.	Tenga una lista de expresiones que quiera marcar.	Tenez une liste d’expressions à signaler.	Eine Liste von Wendungen führen, die markiert werden sollen.
+Highlight the selected words.	Resaltar las palabras seleccionadas.	Surligner les mots sélectionnés.	Die markierten Wörter hervorheben.
+Check Links	Comprobar enlaces	Vérifier les liens	Links prüfen
+Find links that lead nowhere.	Encuentre enlaces que no llevan a ninguna parte.	Trouvez les liens qui ne mènent nulle part.	Links finden, die ins Leere führen.
+Pronunciation	Pronunciación	Prononciation	Aussprache
+Teach read aloud how to say a word.	Enseñe a la lectura en voz alta a decir una palabra.	Apprenez à la lecture à voix haute à dire un mot.	Dem Vorlesen die Aussprache eines Wortes beibringen.
+With Saved	Con lo guardado	Avec la version enregistrée	Mit Gespeichertem
+See what you have changed since the last save.	Vea lo que ha cambiado desde la última vez que guardó.	Voyez ce que vous avez modifié depuis le dernier enregistrement.	Sehen, was Sie seit dem letzten Speichern geändert haben.
+With a File	Con un archivo	Avec un fichier	Mit einer Datei
+Put this document beside another and mark what differs.	Ponga este documento junto a otro y marque las diferencias.	Placez ce document à côté d’un autre et signalez les différences.	Dieses Dokument neben ein anderes stellen und Unterschiede markieren.
+Ask your AI model to proofread the selected words.	Pida a su modelo de IA que corrija las palabras seleccionadas.	Demandez à votre modèle d’IA de relire les mots sélectionnés.	Ihr KI-Modell bitten, die markierten Wörter Korrektur zu lesen.
+Ask your AI model to rewrite the selected words.	Pida a su modelo de IA que reescriba las palabras seleccionadas.	Demandez à votre modèle d’IA de réécrire les mots sélectionnés.	Ihr KI-Modell bitten, die markierten Wörter umzuschreiben.
+Ask your AI model to shorten the selected words.	Pida a su modelo de IA que acorte las palabras seleccionadas.	Demandez à votre modèle d’IA de raccourcir les mots sélectionnés.	Ihr KI-Modell bitten, die markierten Wörter zu kürzen.
+Ask your AI model to translate the selected words.	Pida a su modelo de IA que traduzca las palabras seleccionadas.	Demandez à votre modèle d’IA de traduire les mots sélectionnés.	Ihr KI-Modell bitten, die markierten Wörter zu übersetzen.
+Summarize	Resumir	Résumer	Zusammenfassen
+Ask your AI model to sum the document up.	Pida a su modelo de IA que resuma el documento.	Demandez à votre modèle d’IA de résumer le document.	Ihr KI-Modell bitten, das Dokument zusammenzufassen.
+Explain	Explicar	Expliquer	Erklären
+Ask your AI model to explain the document.	Pida a su modelo de IA que explique el documento.	Demandez à votre modèle d’IA d’expliquer le document.	Ihr KI-Modell bitten, das Dokument zu erklären.
+Play	Reproducir	Lire	Abspielen
+Read the document aloud.	Leer el documento en voz alta.	Lire le document à voix haute.	Das Dokument vorlesen.
+Keep this document in your bookmarks.	Guardar este documento en sus marcadores.	Garder ce document dans vos favoris.	Dieses Dokument in den Lesezeichen behalten.
+Show the headings of this document.	Mostrar los títulos de este documento.	Afficher les titres de ce document.	Die Überschriften dieses Dokuments anzeigen.
+Show the document as slides.	Mostrar el documento como diapositivas.	Afficher le document en diapositives.	Das Dokument als Folien zeigen.
+Put two documents side by side.	Poner dos documentos uno al lado del otro.	Placer deux documents côte à côte.	Zwei Dokumente nebeneinander stellen.
+Focus	Concentración	Concentration	Fokus
+Dim everything but the part you are reading.	Atenuar todo menos la parte que está leyendo.	Estomper tout sauf le passage que vous lisez.	Alles außer der gelesenen Stelle abdunkeln.
+Fold All	Plegar todo	Tout replier	Alle einklappen
+Close every section down to its heading.	Plegar cada sección hasta su título.	Réduire chaque section à son titre.	Jeden Abschnitt bis auf die Überschrift einklappen.
+Unfold All	Desplegar todo	Tout déplier	Alle ausklappen
+Open every section again.	Volver a abrir todas las secciones.	Rouvrir toutes les sections.	Alle Abschnitte wieder öffnen.
+A narrow column of text.	Una columna de texto estrecha.	Une colonne de texte étroite.	Eine schmale Textspalte.
+The usual width.	El ancho habitual.	La largeur habituelle.	Die übliche Breite.
+A wide column of text.	Una columna de texto ancha.	Une colonne de texte large.	Eine breite Textspalte.
+Use the whole window.	Usar toda la ventana.	Utiliser toute la fenêtre.	Das ganze Fenster nutzen.
+Show the files of the open folder.	Mostrar los archivos de la carpeta abierta.	Afficher les fichiers du dossier ouvert.	Die Dateien des geöffneten Ordners anzeigen.
+Show your highlights and notes.	Mostrar sus resaltados y notas.	Afficher vos surlignages et notes.	Ihre Markierungen und Notizen anzeigen.
+Show the documents you have opened.	Mostrar los documentos que ha abierto.	Afficher les documents que vous avez ouverts.	Die geöffneten Dokumente anzeigen.
+Show the tick boxes from your documents.	Mostrar las casillas de sus documentos.	Afficher les cases à cocher de vos documents.	Die Kästchen aus Ihren Dokumenten anzeigen.
+See how your documents link to each other.	Vea cómo se enlazan sus documentos.	Voyez comment vos documents se relient.	Sehen, wie Ihre Dokumente verlinkt sind.
+Jump to a file or a heading.	Saltar a un archivo o a un título.	Aller à un fichier ou à un titre.	Zu einer Datei oder Überschrift springen.
+All Commands	Todos los comandos	Toutes les commandes	Alle Befehle
+Find any command by name.	Encuentre cualquier comando por su nombre.	Trouvez n’importe quelle commande par son nom.	Jeden Befehl nach Namen finden.
+Make the text smaller.	Reducir el texto.	Réduire le texte.	Den Text verkleinern.
+Make the text larger.	Ampliar el texto.	Agrandir le texte.	Den Text vergrößern.
+Layout	Disposición	Présentation	Layout
+Classic	Clásica	Classique	Klassisch
+Ribbon	Cinta	Ruban	Menüband

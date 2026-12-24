@@ -14,6 +14,8 @@ const DEFAULTS = Object.freeze({
   theme: 'system',        // system, or the id of a theme in the shared list (themes.json)
   font: 'sans',           // one of FONTS
   surface: 'solid',       // one of LOOKS
+  layout: 'classic',      // or 'ribbon'; Classic stays the default until the owner has tried the ribbon
+  ribbon: 'full',         // how much of the ribbon shows: full, minimised or hidden
   crystal: false,         // Crystal's blue version, with the Crystal look
   toolbar: DEFAULT_TOOLBAR,   // the buttons on the right: their order, the hidden ones, small, names beside icons (3.14)
   colorSafe: false,       // colours that stay apart with colour blindness
@@ -200,6 +202,8 @@ function sanitize(input) {
   else if (themes.resolve(input.theme)) s.theme = themes.resolve(input.theme);
   if (READING_FONTS.includes(input.font) || (typeof input.font === 'string' && USER_FONT.test(input.font))) s.font = input.font;
   if (LOOKS.includes(input.surface)) s.surface = input.surface;
+  if (['classic', 'ribbon'].includes(input.layout)) s.layout = input.layout;
+  if (['full', 'minimised', 'hidden'].includes(input.ribbon)) s.ribbon = input.ribbon;
   s.toolbar = cleanToolbar(input.toolbar);
   if (WIDTHS.includes(input.pageWidth)) s.pageWidth = input.pageWidth;
   for (const k of ['showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks', 'crystal']) if (typeof input[k] === 'boolean') s[k] = input[k];

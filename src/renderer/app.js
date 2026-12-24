@@ -1079,6 +1079,7 @@ api.onCommand(({ cmd, arg, to }) => {
     case 'grants': editMode.showGrants(); break;
     // organizing (v1.3)
     case 'quick-open': palette.open(); break;
+    case 'open-folder': api.openFolder(); break;
     case 'find-in-folder': sidebar.findInFolder(); break;
     case 'replace-in-folder': sidebar.replaceInFolder(); break;
     case 'panel-history': showSidebar(); sidebar.show('history'); break;
