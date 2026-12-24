@@ -8,7 +8,7 @@ const { spawn } = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const { fileURLToPath, pathToFileURL } = require('node:url');
-const { Settings, FONTS, FONT_NAMES, cleanAccelerator } = require('./settings');
+const { Settings, FONTS, FONT_NAMES, cleanAccelerator, LOOKS } = require('./settings');
 const { PronunciationStore } = require('./pronounce');
 const { WritingMemory } = require('./writing-memory');
 const { PhraseStore, fileIn: phraseFile } = require('./writing/phrase-store');
@@ -49,6 +49,7 @@ const { scanFolder, searchFolder } = require('./folders');
 const gitLib = require('./git');
 const liteGit = require('./git-lite.js');
 const themes = require('./themes');
+const sharedThemes = require('./shared-themes');
 const { AnnotationStore } = require('./annotations');
 const flashcards = require('./flashcards');
 const bibliography = require('./bibliography');
@@ -660,8 +661,39 @@ function broadcastSettings() {
 }
 
 function setSetting(patch) {
+  const before = JSON.stringify(lookOf(settings.get()));
   settings.update(patch);
   broadcastSettings();
+  if (JSON.stringify(lookOf(settings.get())) !== before) shareLook();
+}
+
+// Linked apps change theme, look and colour-safe together (docs/app-link.md, "appearance").
+const lookOf = (s) => ({ theme: s.theme, surface: s.surface, crystal: s.crystal, colorSafe: s.colorSafe });
+let lookTimer = null;
+
+function shareLook() {
+  clearTimeout(lookTimer);
+  lookTimer = setTimeout(() => {                       // a moment, so clicking through looks sends the last one
+    if (!linkServer || !settings.get().shareLook) return;
+    const look = lookOf(settings.get());
+    if (look.theme.startsWith('addon:')) delete look.theme;          // the other app hasn't got an add-on's theme
+    linkServer.shareAppearance(look).catch(() => {});
+  }, 250);
+}
+
+/** A linked app's look. Only values this app knows are taken, and they're never passed on. */
+function takeLook(from) {
+  if (!settings.get().shareLook) return false;
+  const patch = {};
+  if (from.theme === 'system') patch.theme = 'system';
+  else if (themes.resolve(from.theme)) patch.theme = themes.resolve(from.theme);
+  if (LOOKS.includes(from.surface)) patch.surface = from.surface;
+  for (const k of ['crystal', 'colorSafe']) if (typeof from[k] === 'boolean') patch[k] = from[k];
+  if (!Object.keys(patch).length) return false;
+  clearTimeout(lookTimer);
+  settings.update(patch);
+  broadcastSettings();
+  return true;
 }
 
 /** Send a command to the focused window's page (tab actions, find, etc.). */
@@ -1754,7 +1786,7 @@ async function applyLink() {
     folder: appLink.sharedFolder({ home: app.getPath('home') }),
     dataDir: app.getPath('userData'),
     version: app.getVersion(),
-    load: loadLinks, save: saveLinks, ask: askToLink, open: openFromLink, status: statusForLink,
+    load: loadLinks, save: saveLinks, ask: askToLink, open: openFromLink, status: statusForLink, appearance: takeLook,
   });
   await server.start();
   linkServer = server;
@@ -2133,6 +2165,9 @@ function registerIpc() {
   ipcMain.handle('fonts:read', async (_e, id) => (await addedFonts()).read(id));
   ipcMain.handle('fonts:write', async (_e, meta, bytes) => (await addedFonts()).write(meta, new Uint8Array(bytes)));
   ipcMain.handle('fonts:remove', async (_e, id) => (await addedFonts()).remove(id));
+  const themeFolder = () => path.join(linkFolder(), 'themes');
+  ipcMain.handle('themes:shared', () => sharedThemes.list(themeFolder()));
+  ipcMain.handle('themes:shared-save', (_e, name) => sharedThemes.save(themeFolder(), name, settings.get().brand || {}));
   ipcMain.handle('brand:stylesheet', async () => {
     const file = settings.get().brand.stylesheet;
     if (!file) return { path: '', css: '' };
@@ -2145,7 +2180,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'shareLook', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });

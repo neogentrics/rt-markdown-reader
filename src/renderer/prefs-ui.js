@@ -32,6 +32,8 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
     $('pref-surface').value = s.surface;
     $('pref-layout').value = s.layout;
     $('pref-colorsafe').checked = !!s.colorSafe;
+    $('pref-sharelook').checked = s.shareLook !== false;
+    $('pref-sharelook-row').hidden = !s.appLink;             // it does nothing while App Link is off
     $('pref-width').value = s.pageWidth;
     $('pref-rate').value = String(s.readAloud?.rate ?? 1);
     const reading = cleanReading(s.readAloud);
@@ -90,6 +92,7 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
     $(id).addEventListener('change', () => api.setSettings({ [key]: $(id).value }));
   }
   $('pref-colorsafe').addEventListener('change', () => api.setSettings({ colorSafe: $('pref-colorsafe').checked }));
+  $('pref-sharelook').addEventListener('change', () => api.setSettings({ shareLook: $('pref-sharelook').checked }));
   $('pref-restore').addEventListener('change', () => api.setSettings({ restoreSession: $('pref-restore').checked }));
   $('pref-git').addEventListener('change', () => api.setSettings({ gitMarks: $('pref-git').checked }));
   $('pref-menubar').addEventListener('change', () => api.setSettings({ showMenuBar: $('pref-menubar').checked }));

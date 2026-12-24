@@ -38,6 +38,7 @@ const DEFAULTS = Object.freeze({
   exportOptions: null,    // last choices in the PDF designer (see EXPORT_DEFAULTS)
   claudeConnector: false, // the Claude connector (3.4): off until you turn it on
   appLink: false,         // App Link (3.6): off until you turn it on
+  shareLook: true,        // change theme, look and colour-safe together with linked apps
   tutorial: 'todo',       // todo | done — shown when the app starts until it's finished or declined, including after updating from an older version
   tutorialStep: 0,        // where to resume
   ai: null,               // AI assist: { enabled, provider, models, quick, localUrl } — off by default; API keys are stored separately, encrypted
@@ -206,7 +207,7 @@ function sanitize(input) {
   if (['full', 'minimised', 'hidden'].includes(input.ribbon)) s.ribbon = input.ribbon;
   s.toolbar = cleanToolbar(input.toolbar);
   if (WIDTHS.includes(input.pageWidth)) s.pageWidth = input.pageWidth;
-  for (const k of ['showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'colorSafe', 'gitMarks', 'crystal']) if (typeof input[k] === 'boolean') s[k] = input[k];
+  for (const k of ['showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'claudeConnector', 'appLink', 'shareLook', 'colorSafe', 'gitMarks', 'crystal']) if (typeof input[k] === 'boolean') s[k] = input[k];
   const scale = Number(input.fontScale);
   if (Number.isFinite(scale)) s.fontScale = Math.min(1.8, Math.max(0.7, Math.round(scale * 100) / 100));
   if (Array.isArray(input.recent)) s.recent = input.recent.filter(isPath).slice(0, MAX_RECENT);
@@ -293,4 +294,4 @@ class Settings {
   }
 }
 
-module.exports = { Settings, sanitize, FONTS, FONT_NAMES, DEFAULTS, EXPORT_DEFAULTS, BRAND_DEFAULTS, cleanExportOptions, cleanBrand, cleanFont, cleanAccelerator, cleanShortcuts };
+module.exports = { Settings, sanitize, FONTS, FONT_NAMES, DEFAULTS, EXPORT_DEFAULTS, BRAND_DEFAULTS, LOOKS, cleanExportOptions, cleanBrand, cleanFont, cleanAccelerator, cleanShortcuts };

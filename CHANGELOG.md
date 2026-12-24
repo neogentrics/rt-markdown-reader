@@ -10,10 +10,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ### In short
 - **A ribbon, if you like one.** Preferences → Appearance → Layout → Ribbon puts the commands under tabs. Classic stays as it is.
+- **One look across your apps.** Linked apps change theme together, and themes you save are offered in all of them.
 
 ### Added
 - **Ribbon layout** (the shared ribbon of `recon-theme` 0.10.0): File, Home, Insert, Review, Read and View tabs. It can be
   folded to its tabs (`Ctrl+F1`) or hidden. Classic is the default.
+- **Linked apps follow each other’s look**: theme, look and colour-safe (`appearance` in `docs/app-link.md`), with a switch
+  in Preferences → Appearance to turn it off.
+- **Themes of your own**, saved by name in Customize Theme and shared with the other Recon Towers apps.
 
 ## [3.24.0] - 2026-12-24
 

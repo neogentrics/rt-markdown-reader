@@ -721,6 +721,10 @@ Term
   <dialog class="shortcuts theme-dlg" id="theme-dlg" aria-labelledby="theme-dlg-h">
     <h3 id="theme-dlg-h">Customize theme</h3>
     <p class="grants-intro">Your accent colour and fonts apply to every theme, and to PDFs, Word documents and web pages you export.</p>
+    <div class="pop-label">Your saved themes</div>
+    <p class="hint-text">Shared with your other Recon Towers apps on this computer.</p>
+    <div class="saved-themes" id="saved-themes"></div>
+    <div class="sheet-row"><input type="text" id="saved-theme-name" maxlength="60" placeholder="Name this theme" aria-label="Name this theme" spellcheck="false"><button type="button" class="link-btn" id="saved-theme-save">Save</button></div>
     <div class="pop-label">Accent colour</div>
     <div class="accent-row"><div class="accent-swatches" id="accent-swatches"></div><label class="accent-pick" title="Pick any colour"><input type="color" id="accent-custom" aria-label="Custom accent colour"> Custom</label></div>
     <div class="pop-label">Panel colour</div>
@@ -994,6 +998,7 @@ Term
           <label class="field">Theme<select id="pref-theme"></select></label>
           <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option><option value="crystal">Crystal</option><option value="neon">Neon Glow</option><option value="matte">Matte</option><option value="retro">Retro CRT</option><option value="holographic">Holographic</option><option value="carbon">Carbon</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>
+          <label class="check" id="pref-sharelook-row" hidden><input type="checkbox" id="pref-sharelook"> Change theme, look and colour-safe together with linked apps</label>
           <p class="hint-text">For colour blindness. Compare, charts and highlights use colours that stay different with all three main kinds, in any theme.</p>
           <label class="field">Typeface<select id="pref-font"><option value="sans">Sans-serif (modern)</option><option value="serif">Serif (book)</option><option value="mono">Monospace</option><option value="inter">Inter</option><option value="literata">Literata</option><option value="jetbrains-mono">JetBrains Mono</option><option value="times">Times New Roman</option><option value="georgia">Georgia</option><option value="century">Century Schoolbook</option><option value="garamond">Garamond</option><option value="palatino">Palatino Linotype</option><option value="cambria">Cambria</option><option value="arial">Arial</option><option value="calibri">Calibri</option><option value="verdana">Verdana</option><option value="tahoma">Tahoma</option><option value="gothic">Century Gothic</option><option value="trebuchet">Trebuchet MS</option><option value="courier">Courier New</option><optgroup label="Easier to read"><option value="atkinson-hyperlegible-next">Atkinson Hyperlegible Next</option><option value="lexend">Lexend</option><option value="opendyslexic">OpenDyslexic</option></optgroup><option value="theme">The theme’s own</option></select></label>
           <label class="field">Page width<select id="pref-width"><option value="narrow">Narrow</option><option value="normal">Normal</option><option value="wide">Wide</option><option value="full">Full Window</option></select></label>

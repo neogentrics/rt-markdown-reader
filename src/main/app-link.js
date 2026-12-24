@@ -104,9 +104,10 @@ class AppLink {
    * @param {(asker: { id, name }) => Promise<boolean>} o.ask
    * @param {(doc: { from, name, text, path, attachments, kind }) => Promise<void>} o.open
    * @param {() => ({ state, line }|null)} [o.status]  what the app is doing, for a linked app: a short line, never any writing
+   * @param {(look: object) => boolean} [o.appearance]  a linked app’s theme, look and colour-safe; true when any was taken
    */
-  constructor({ folder, dataDir, version, load, save, ask, open, status = null, platform = process.platform }) {
-    Object.assign(this, { folder, dataDir, version, load, save, ask, open, status, platform });
+  constructor({ folder, dataDir, version, load, save, ask, open, status = null, appearance = null, platform = process.platform }) {
+    Object.assign(this, { folder, dataDir, version, load, save, ask, open, status, appearance, platform });
     this.server = null;
     this.asking = false;
     this.declined = new Map();
@@ -171,6 +172,7 @@ class AppLink {
     if (method === 'status') return this.statusRequest(params);
     if (method === 'open_document') return this.openRequest(params);
     if (method === 'unlink') return this.unlinkRequest(params);
+    if (method === 'appearance' && this.appearance) return this.appearanceRequest(params);
     throw new LinkError('unknown_method', 'RT Markdown Reader doesn’t have that method.');
   }
 
@@ -206,6 +208,19 @@ class AppLink {
     const key = crypto.randomBytes(32).toString('hex');
     this.save({ ...this.load(), [id]: { name: shown, key } });
     return { key, app: APP_ID, name: APP_NAME };
+  }
+
+  appearanceRequest(params) {
+    this.caller(params);
+    const { theme, surface, crystal, colorSafe } = params;
+    return { applied: this.appearance({ theme, surface, crystal, colorSafe }) === true };
+  }
+
+  /** Tell the linked apps that are running how this one looks now. One that can’t follow is passed over. */
+  async shareAppearance(look) {
+    const links = this.load();
+    const running = (await this.found()).filter((a) => Object.hasOwn(links, a.id));
+    await Promise.all(running.map((a) => call(a.endpoint, 'appearance', { app: APP_ID, key: links[a.id].key, ...look }).catch(() => null)));
   }
 
   async openRequest(params) {
