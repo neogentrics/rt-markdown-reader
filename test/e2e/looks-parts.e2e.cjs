@@ -31,6 +31,9 @@ fs.writeFileSync(path.join(kb, 'notes.md'), '# Notes\n\nA note about [[story]].\
     dialog.showMessageBoxSync = () => 1;
   }, kb);
   await win.waitForSelector('#welcome-open');
+  // What the computer asks for, both set: the Mac that builds this has Reduce Transparency on, where looks are rightly flat.
+  const cdp = await app.context().newCDPSession(win);
+  await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-transparency', value: 'no-preference' }, { name: 'prefers-contrast', value: 'no-preference' }] });
   const menu = (id) => app.evaluate(({ Menu }, item) => Menu.getApplicationMenu().getMenuItemById(item).click(), id);
   const left = [];
   const look = async (screen) => {
