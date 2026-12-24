@@ -245,7 +245,8 @@ kbd {
 #ribbon-host .rt-rib-end .tb-name { display: inline; }
 
 /* ---------- themes of your own, shared between apps */
-.saved-themes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.saved-themes { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.saved-themes + .sheet-row { margin-top: 10px; }
 .saved-theme { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow-wrap: anywhere; padding: 4px 10px; border: 1px solid var(--chrome-border); border-radius: 999px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .saved-theme span { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1px solid var(--chrome-border); }
 #saved-theme-name { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--chrome-border); border-radius: 8px; background: var(--page); color: var(--text); font: inherit; }

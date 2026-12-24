@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.25.2] - 2026-12-24
+
+### In short
+- **Easier to read:** code comments are darker in light themes, and in Customize Theme the name box no longer covers the line above it.
+
+### Fixed
+- Comments in code blocks were faint in the light themes, most of all in Sepia.
+- The outline of the theme name box in Customize Theme crossed the text above it.
+
 ## [3.25.1] - 2026-12-24
 
 ### In short
