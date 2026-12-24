@@ -12,6 +12,8 @@ All of this is in [Preferences](#do=preferences).
   icon. Anything you hide stays in the menus and in `Ctrl+K` (type `>` and its name). Save always shows when there's
   something to save. When the window is too narrow, the buttons that don't fit move into **More** (»). The tutorial shows a
   hidden button while it needs it. **Reset Toolbar** puts everything back. The **Recon Towers Apps** button always stays, at the far right.
+- **Classic or Ribbon:** under Appearance, **Layout**. Classic is the toolbar; Ribbon puts the commands under tabs, as in a
+  word processor. `Ctrl+F1` folds the ribbon down to its tabs, and the button at its right hides it.
 - **Add-ons:** under Appearance. They add code-block types, export formats and themes. **Browse Add-ons…** shows the
   gallery, read from the Reader’s page on GitHub only when you ask; you see what each add-on does before it is installed.
 - **Keyboard shortcuts:** under Shortcuts, where you can change any of them.

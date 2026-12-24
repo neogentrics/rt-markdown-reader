@@ -13,7 +13,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- toolbar */
 .toolbar {
-  position: fixed; inset: 0 0 auto 0; height: 52px; z-index: 20;
+  position: fixed; inset: 0 0 auto 0; height: 52px; z-index: 20;     /* the ribbon sets --bar-h to its own height */
   /* Equal sides keep the title in the middle of the window. A long title takes room from the wider side. */
   display: grid; grid-template-columns: 1fr minmax(0, auto) 1fr; align-items: center; gap: 4px; padding: 0 10px;
   background: var(--toolbar-fill); border-bottom: 1px solid var(--chrome-border);
@@ -63,7 +63,7 @@ body.has-doc .toolbar::after { opacity: 1; }
 
 /* ---------- find bar */
 .find-bar {
-  position: fixed; top: 60px; right: 18px; z-index: 25; display: flex; align-items: center; gap: 4px;
+  position: fixed; top: calc(var(--bar-h, 52px) + 8px); right: 18px; z-index: 25; display: flex; align-items: center; gap: 4px;
   padding: 6px 6px 6px 12px; background: var(--page); border: 1px solid var(--chrome-border); border-radius: 12px;
   box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .35);
 }
@@ -76,7 +76,7 @@ body.has-doc .toolbar::after { opacity: 1; }
 :root[data-theme="contrast"] ::highlight(nmr-find-current) { background-color: Highlight; color: HighlightText; }
 
 /* ---------- layout */
-.layout { position: absolute; inset: 52px 0 0 0; display: flex; }
+.layout { position: absolute; inset: var(--bar-h, 52px) 0 0 0; display: flex; }
 .sidebar {
   width: 280px; flex: none; display: flex; flex-direction: column; border-right: 1px solid var(--chrome-border);
   background: var(--sidebar-fill); transition: margin-left .22s ease; min-height: 0;
@@ -236,3 +236,10 @@ kbd {
 }
 /* 2. Over Glass's brighter glows the Git box's quiet hint in the side panel falls just short of 4.5:1 (dark theme: 4.21). */
 :root[data-surface="glass"]:not([data-theme="contrast"]) .sidebar .git-hint:not(.git-why) { color: var(--text-soft); }
+
+/* ---------- the ribbon (Preferences → Appearance → Layout) */
+.toolbar.has-ribbon { display: block; height: auto; padding: 0 6px; }
+.toolbar.has-ribbon > :not(#ribbon-host) { display: none !important; }
+.toolbar.has-ribbon #btn-customize-toolbar { display: none; }          /* it arranges the Classic buttons */
+#ribbon-host .rt-rib-end { align-items: center; }
+#ribbon-host .rt-rib-end .tb-name { display: inline; }

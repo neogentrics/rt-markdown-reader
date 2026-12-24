@@ -56,7 +56,8 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.21](#v321--a-shorter-toolbar) | A shorter toolbar, with one Search button | ✅ Released 2026-12-23 ([3.21.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.21.0)) |
 | [v3.22](#v322--whats-new) | A What’s new window after an update | ✅ Released 2026-12-24 ([3.22.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.22.0)) |
 | [v3.23](#v323--suggestions-while-you-type) | Suggestions while you type | ✅ Released 2026-12-24 ([3.23.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.23.0)) |
-| [v3.24](#v324--add-on-gallery) | Add-on gallery | 🔨 Being built |
+| [v3.24](#v324--add-on-gallery) | Add-on gallery | ✅ Released 2026-12-24 ([3.24.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.24.0)) |
+| [v3.25](#v325--ribbon-and-shared-looks) | A ribbon, and one look with the other apps | 🔨 Being built |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
@@ -469,6 +470,14 @@ Takes in the shared theme `v0.7.0`.
 | Feature | Size | Details |
 |---|:-:|---|
 | Add-on gallery | M | Browse add-ons and install them from inside the app, each one still approved by you. |
+
+## v3.25 — Ribbon and shared looks
+
+| Feature | Size | Details |
+|---|:-:|---|
+| Ribbon layout | M | Preferences offers Classic or Ribbon. The ribbon is the shared one in `recon-theme`. |
+| Follow linked apps’ look | S | Linked apps change theme, look and colour-safe together, with a switch to turn it off (`appearance` in [app-link.md](docs/app-link.md)). |
+| Shared themes | S | A theme of your own saved in one Recon Towers app is offered in the others. |
 
 ## v4.0 — Book projects
 

@@ -38,6 +38,7 @@ const ORDER = [
   "read.e2e.cjs",
   "yours.e2e.cjs",
   "gallery.e2e.cjs",
+  "ribbon.e2e.cjs",
   "sync.e2e.cjs",
   "voices.e2e.cjs",
   "listen.e2e.cjs",

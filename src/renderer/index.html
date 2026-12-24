@@ -9,6 +9,7 @@
 </head>
 <body>
   <header class="toolbar" id="toolbar">
+    <div id="ribbon-host" hidden></div>
     <div class="tb-group tb-left">
     <button class="tb-btn" id="btn-toc" title="Toggle outline (Ctrl+B)" aria-label="Toggle outline"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg></button>
     <button class="tb-btn" id="btn-back" title="Back (Alt+←)" aria-label="Back" disabled><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
@@ -989,7 +990,7 @@ Term
           <div class="prefs-actions"><button type="button" class="link-btn" data-run="check-updates">Check for Updates…</button><button type="button" class="link-btn" data-run="releases-page">Releases Page</button></div>
         </section>
         <section class="prefs-pane" data-pane="appearance" hidden>
-          <label class="field" id="pref-layout-row" hidden>Layout<select id="pref-layout"><option value="classic">Classic</option><option value="ribbon">Ribbon</option></select></label>
+          <label class="field" id="pref-layout-row">Layout<select id="pref-layout"><option value="classic">Classic</option><option value="ribbon">Ribbon</option></select></label>
           <label class="field">Theme<select id="pref-theme"></select></label>
           <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option><option value="crystal">Crystal</option><option value="neon">Neon Glow</option><option value="matte">Matte</option><option value="retro">Retro CRT</option><option value="holographic">Holographic</option><option value="carbon">Carbon</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>

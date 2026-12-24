@@ -73,6 +73,9 @@
        less see-through, or the Blue theme's can't be read there. */
     &:where([data-app="story-tracker"]) .comments, &:where([data-app="story-tracker"]) .page-footer { background-color: color-mix(in srgb, var(--page) 80%, transparent); }
 
+    /* the same for a status bar in Blue, along the bottom, where the desk is brightest */
+    &[data-theme="blue"] .tabstrip, &[data-theme="blue"]:where([data-app="story-tracker"]) .format-bar { background-color: color-mix(in srgb, var(--page) 74%, transparent); }
+
     /* its buttons: small panes of their own. (No blur of their own: the bar they sit on is already frosted.) */
     .tb-btn:not(.tb-primary, :disabled),
     &:where([data-app="story-tracker"]) :where(.room-header, .library-bar) :where(.bar-button:not(.in-menu), .bar-primary):not(:disabled),
@@ -119,9 +122,16 @@
     }
 
     /* the quieter words on what floats over the window, a shade stronger, as the other looks have them (backdrop.css) */
-    --g-muted: color-mix(in oklab, var(--muted) 55%, var(--text));
-    --g-soft: color-mix(in oklab, var(--text-soft) 70%, var(--text));
-    --g-link: color-mix(in oklab, var(--link, var(--accent)) 78%, var(--text));
+    /* worked out again in each bar, which has colours of its own: up to v0.8.0 a menu inside a dark bar got the page's dark words */
+    &, .toolbar, .tabstrip, .sidebar, &:where([data-app="story-tracker"]) :where(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments) {
+      --g-muted: color-mix(in oklab, var(--muted) 55%, var(--text));
+      --g-soft: color-mix(in oklab, var(--text-soft) 70%, var(--text));
+      --g-link: color-mix(in oklab, var(--link, var(--accent)) 78%, var(--text));
+      --g-bar-muted: color-mix(in oklab, var(--muted) 25%, var(--text));
+    }
+    /* the quiet words on the bars themselves, which the desk shines through */
+    :where(.toolbar, .tabstrip, .sidebar) > :where(:not(.toolbar, .tabstrip, .sidebar)),
+    &:where([data-app="story-tracker"]) :where(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments) > :where(:not(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments)) { --muted: var(--g-bar-muted); }
     dialog.shortcuts, .popover, .find-bar, .palette, .look-card,
     &:where([data-app="story-tracker"]) :where(.dialog, .home-card, .popup-menu, .more-menu, .column-menu, .mention-pop, .record-picker, .page-find) { --muted: var(--g-muted); --text-soft: var(--g-soft); --link: var(--g-link); }
 

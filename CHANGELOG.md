@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.25.0] - 2026-12-24
+
+### In short
+- **A ribbon, if you like one.** Preferences → Appearance → Layout → Ribbon puts the commands under tabs. Classic stays as it is.
+
+### Added
+- **Ribbon layout** (the shared ribbon of `recon-theme` 0.10.0): File, Home, Insert, Review, Read and View tabs. It can be
+  folded to its tabs (`Ctrl+F1`) or hidden. Classic is the default.
+
 ## [3.24.0] - 2026-12-24
 
 ### In short

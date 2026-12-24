@@ -27,6 +27,10 @@ export function createToolbarUi({ api, settings, openPreferences }) {
   // ---------------------------------------------------------------- the bar
   function apply(saved) {
     current = cleanToolbar(saved);
+    if (bar.classList.contains('has-ribbon')) {       // the ribbon holds these buttons while it's on
+      for (const tool of TOOLS) { const element = elementOf(tool); element.removeAttribute('data-off'); element.removeAttribute('data-overflow'); }
+      return;
+    }
     const order = orderOf(current.order);
     // Move only what's out of place: this runs after every settings change, and moving a button, even to where it
     // already is, would take the keyboard off it (pressing "Larger" is itself a settings change).
@@ -70,6 +74,7 @@ export function createToolbarUi({ api, settings, openPreferences }) {
    */
   function layout() {
     waiting = 0;
+    if (bar.classList.contains('has-ribbon')) return;
     for (const element of right.querySelectorAll('[data-overflow]')) element.removeAttribute('data-overflow');
     right.classList.remove('snug', 'unnamed');
     right.classList.toggle('named', current.labels !== false);

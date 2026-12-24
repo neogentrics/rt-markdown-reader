@@ -52,9 +52,9 @@ export const RIBBON_TABS = [
       fmt('redo', 'Redo', 'Put back what you just undid.'),
     ] },
     { label: 'Text', items: [
-      fmt('bold', 'Bold', 'Make the selected words bold.', { glyph: 'B', glyphStyle: 'bold', toggle: true }),
-      fmt('italic', 'Italic', 'Make the selected words italic.', { glyph: 'I', glyphStyle: 'italic', toggle: true }),
-      fmt('strike', 'Strikethrough', 'Draw a line through the selected words.', { glyph: 'S', glyphStyle: 'strike', toggle: true }),
+      fmt('bold', 'Bold', 'Make the selected words bold.', { glyph: 'B', glyphStyle: 'bold' }),
+      fmt('italic', 'Italic', 'Make the selected words italic.', { glyph: 'I', glyphStyle: 'italic' }),
+      fmt('strike', 'Strikethrough', 'Draw a line through the selected words.', { glyph: 'S', glyphStyle: 'strike' }),
       fmt('code', 'Inline code', 'Show the selected words as code.'),
     ] },
     { label: 'Paragraph', items: [
@@ -170,7 +170,6 @@ export function forSharedRibbon(say = (s) => s, tabs = RIBBON_TABS) {
         id: itemId(t, item), label: say(item.label), tip: say(item.hint),
         ...(item.glyph ? { glyph: item.glyph, glyphStyle: item.glyphStyle } : {}),
         ...(item.act ? { act: item.act, show: 'big' } : {}),
-        ...(item.fmt && item.toggle ? { toggle: true } : {}),
       })),
     })),
   }));

@@ -31,7 +31,6 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
     $('pref-font').value = s.font;
     $('pref-surface').value = s.surface;
     $('pref-layout').value = s.layout;
-    $('pref-layout-row').hidden = !window.RTRibbon;          // the ribbon is a shared part of the theme module
     $('pref-colorsafe').checked = !!s.colorSafe;
     $('pref-width').value = s.pageWidth;
     $('pref-rate').value = String(s.readAloud?.rate ?? 1);
