@@ -2,6 +2,7 @@
 const { app, BrowserWindow, ClipboardItem, Menu, clipboard, dialog, ipcMain, nativeTheme, net, powerMonitor, protocol, safeStorage, screen, session, shell, utilityProcess } = require('electron');
 const { createCloseGuard } = require('./core/close-guard/close-guard');
 const { createDrafts } = require('./core/close-guard/drafts');
+const { due } = require('./core/whats-new-notes/notes');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -965,6 +966,7 @@ function rebuildMenu() {
       submenu: [
         cmd('help-center', 'Help Center', 'F1'),
         cmd('tutorial', 'Tutorial'),
+        cmd('whats-new', 'What’s New'),
         cmd('shortcuts', 'Keyboard Shortcuts'),
         cmd('command-palette', 'Find a Command…', 'CmdOrCtrl+Shift+K'),
         moved(cmd('ai-guide', 'Connecting an AI Service')),
@@ -2118,6 +2120,16 @@ function registerIpc() {
   });
   ipcMain.handle('recent:clear', () => { settings.update({ recent: [] }); app.clearRecentDocuments(); broadcastSettings(); });
   ipcMain.handle('update:install', () => updater.installNow());
+  // What's new (core/whats-new): the versions not yet seen, once after an update; this version's from Help at any time.
+  // NMR_NO_TOUR (tests and automated runs) keeps windows from opening by themselves at start-up, this one included.
+  ipcMain.handle('whats-new:notes', (_e, { onStart } = {}) => {
+    let changelog = '';
+    try { changelog = fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'); } catch { /* nothing to show */ }
+    const current = app.getVersion();
+    const { notes, remember } = due({ changelog, current, seen: settings.get().seenVersion, fresh: settings.fresh, onStart: onStart === true });
+    if (remember) settings.update({ seenVersion: remember });
+    return { version: current, notes: onStart && process.env.NMR_NO_TOUR ? null : notes };
+  });
   // Later on the update notice lasts until the app is next started, in every window: remember it here and tell the others.
   ipcMain.handle('update:later', (e, version) => {
     if (typeof version !== 'string' || version.length > 64) return;
