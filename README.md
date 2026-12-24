@@ -519,6 +519,9 @@ Double-click it to put it back.
   - **export formats** (in *File → Export*): for example, an outline (OPML) for mind-map apps;
   - **colour themes** (in *Preferences → Appearance*), built on the light or dark theme.
 
+  **Browse Add-ons…** (new in 3.24) lists the add-ons in this repository's gallery. The list is read from GitHub
+  only when you ask for it, and each download is checked against it.
+
   Before an add-on is installed, the app shows what it will add, and nothing is installed until you agree.
   Its code runs in the same sealed sandbox as ▶ Run: it can't use the internet, read your files or change your
   documents. What it draws is cleaned like any document, and it can't load anything from the web. Themes are
