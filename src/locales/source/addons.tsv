@@ -44,3 +44,12 @@ Add-on installed	Complemento instalado	Module installé	Add-on installiert
 Add-on removed	Complemento eliminado	Module supprimé	Add-on entfernt
 Turn on {0}	Activar {0}	Activer {0}	{0} einschalten
 Theme “{0}” would be hard to read: {1} on {2} has a contrast of {3}:1 (at least 4.5:1 is needed).	El tema “{0}” sería difícil de leer: {1} sobre {2} tiene un contraste de {3}:1 (se necesita al menos 4,5:1).	Le thème « {0} » serait difficile à lire : {1} sur {2} a un contraste de {3}:1 (au moins 4,5:1 est nécessaire).	Das Design „{0}“ wäre schwer lesbar: {1} auf {2} hat einen Kontrast von {3}:1 (mindestens 4,5:1 ist nötig).
+Browse Add-ons…	Buscar complementos…	Parcourir les modules…	Add-ons durchsuchen…
+Add-on gallery	Galería de complementos	Galerie de modules	Add-on-Galerie
+The list comes from the Reader’s page on GitHub, and only when you ask for it.	La lista viene de la página del Reader en GitHub, y solo cuando usted la pide.	La liste vient de la page du Reader sur GitHub, et seulement quand vous la demandez.	Die Liste kommt von der Seite des Readers auf GitHub, und nur wenn Sie danach fragen.
+Looking in the gallery…	Buscando en la galería…	Recherche dans la galerie…	Die Galerie wird durchsucht…
+The gallery has no add-ons yet.	La galería todavía no tiene complementos.	La galerie n’a pas encore de modules.	Die Galerie hat noch keine Add-ons.
+The gallery couldn’t be reached. Check your connection and try again.	No se pudo acceder a la galería. Compruebe su conexión e inténtelo de nuevo.	La galerie est inaccessible. Vérifiez votre connexion et réessayez.	Die Galerie ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.
+The gallery’s list can’t be read. Update the Reader, or try again later.	No se puede leer la lista de la galería. Actualice el Reader o inténtelo más tarde.	La liste de la galerie est illisible. Mettez le Reader à jour ou réessayez plus tard.	Die Liste der Galerie ist nicht lesbar. Aktualisieren Sie den Reader oder versuchen Sie es später.
+That download didn’t match the gallery’s list, so it wasn’t installed.	La descarga no coincidía con la lista de la galería, así que no se instaló.	Le téléchargement ne correspondait pas à la liste de la galerie ; il n’a pas été installé.	Der Download passte nicht zur Liste der Galerie und wurde nicht installiert.
+Installed	Instalado	Installé	Installiert

@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "addons": [
+    {
+      "id": "neo-extras",
+      "name": "Neo Extras",
+      "version": "1.0.0",
+      "author": "Recon Towers Dev Department",
+      "description": "A sample add-on: timeline blocks, an outline export (OPML) and the Solar theme.",
+      "file": "packages/neo-extras-1.0.0.nmraddon",
+      "size": 2081,
+      "sha256": "3693de036ce15d52e6e3086fe4c6204a19d7d5f56f6337fc98dc7bf7b15ae139"
+    }
+  ]
+}

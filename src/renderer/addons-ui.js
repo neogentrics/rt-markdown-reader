@@ -117,16 +117,48 @@ export function createAddonsUi(ctx) {
       list.appendChild(row);
     }
   }
+  // ---------------------------------------------------------------- the gallery
+  const galleryBox = $('addons-gallery');
+  const galleryList = $('addons-gallery-list');
+  const galleryState = $('addons-gallery-state');
+  const OFFER = { new: 'Install', update: 'Update', installed: 'Installed' };
+  async function browse() {
+    galleryBox.hidden = false;
+    galleryList.replaceChildren();
+    galleryState.textContent = 'Looking in the gallery…';
+    const res = await api.addonsGallery();
+    galleryState.textContent = res.error || (res.addons.length ? '' : 'The gallery has no add-ons yet.');
+    for (const a of res.addons || []) {
+      const row = document.createElement('div');
+      row.className = 'gallery-row';
+      row.dataset.id = a.id;
+      row.innerHTML = `<div class="addon-head"><div class="addon-name"><b translate="no">${esc(a.name)}</b> <span class="addon-ver" translate="no">${esc(a.version)}</span>${a.author ? ` <span class="addon-by">· <span translate="no">${esc(a.author)}</span></span>` : ''}</div></div>`
+        + (a.description ? `<p class="addon-desc" translate="no">${esc(a.description)}</p>` : '');
+      const get = document.createElement('button');
+      get.type = 'button';
+      get.className = 'link-btn';
+      get.textContent = OFFER[a.status];
+      get.disabled = a.status === 'installed';
+      get.setAttribute('aria-label', `${OFFER[a.status]} ${a.name}`);
+      get.onclick = async () => { await installed(await api.addonsGalleryInstall(a.id)); if (galleryBox.isConnected && !galleryBox.hidden) browse(); };
+      row.firstElementChild.appendChild(get);
+      galleryList.appendChild(row);
+    }
+  }
+
+  async function installed(res) {
+    if (res?.error) toast(res.error);
+    else if (res?.ok) { info = await api.addonsList(); paint(); cache.clear(); ctx.rerenderAll(); toast('Add-on installed'); }
+  }
+
   async function open() {
     info = await api.addonsList();
+    galleryBox.hidden = true;
     paint();
     if (!dlg.open) dlg.showModal();
   }
-  $('addons-install').onclick = async () => {
-    const res = await api.addonsInstall();
-    if (res?.error) toast(res.error);
-    else if (res?.ok) { info = await api.addonsList(); paint(); cache.clear(); ctx.rerenderAll(); toast('Add-on installed'); }
-  };
+  $('addons-install').onclick = async () => installed(await api.addonsInstall());
+  $('addons-browse').onclick = () => browse();
   $('addons-close').onclick = () => dlg.close();
   $('addons-done').onclick = () => dlg.close();
 
