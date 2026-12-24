@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.23.0] - 2026-12-24
+
+### In short
+- **Help with the marks.** Type `#`, `==`, `*` or `[` while editing and a short list says what each one does.
+- **Words finish themselves.** After a few letters, choose the word with Tab. Enter still just makes a new line.
+
+### Added
+- **Suggestions while typing in Edit view** ([#75](https://github.com/neogentrics/rt-markdown-reader/issues/75)).
+  Typing `#`, `==`, `*` or `[` shows what it makes, in plain words. A word you are typing can be finished from the
+  words already in your document, then from an English dictionary. Arrows choose, Tab accepts, Escape closes, and Enter
+  always makes a new line. Each kind has its own switch, under **View** and in **Preferences → Editing**.
+
 ## [3.22.0] - 2026-12-23
 
 ### In short

@@ -198,6 +198,7 @@ export function createEditMode(ctx) {
       onPasted: (kind) => ctx.toast(kind === 'table' ? 'Pasted as a table' : 'Pasted as Markdown — Ctrl+Shift+V pastes plain text'),
       linkTargets: () => ctx.linkTargets(tab),
       citeTargets: ctx.citeTargets,
+      suggest: ctx.suggest,
     });
     show(tab);
     tab.editor.focus();

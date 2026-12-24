@@ -1361,6 +1361,7 @@ editMode = createEditMode({
   onTyping: (tab) => { keepDraftsSoon(); writingUi?.typing(tab); },
   keepDrafts,
   scrollTogether: () => settings?.scrollTogether !== false,
+  suggest: () => ({ marks: settings?.suggestMarks !== false, words: settings?.suggestWords !== false, say: (s) => uiText.t(s) }),
   citeTargets: () => citeUi.targets(),
   linkTargets: (tab) => ({ files: sidebar?.allFiles() || [], style: settings.wikiLinks === 'markdown' ? 'markdown' : 'wiki', from: tab.doc.path || '' }),
 });

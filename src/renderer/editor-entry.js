@@ -9,7 +9,8 @@ import { yamlFrontmatter } from '@codemirror/lang-yaml';
 import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching, syntaxTree } from '@codemirror/language';
 import { highlightSpans } from './editor-highlight.js';
 import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
-import { autocompletion, completionKeymap } from '@codemirror/autocomplete';
+import { autocompletion } from '@codemirror/autocomplete';
+import { markSuggestions, wordSuggestions, suggestKeys } from './suggest.js';
 import { tags as t } from '@lezer/highlight';
 import { findTable } from './tables.js';
 import { convertPaste } from './paste.js';
@@ -79,6 +80,11 @@ const theme = EditorView.theme({
   '.cm-panels': { background: 'var(--chrome)', color: 'var(--text)', borderColor: 'var(--chrome-border)' },
   '.cm-panel input, .cm-panel button': { font: 'inherit' },
   '.cm-placeholder': { color: 'var(--muted)' },
+  // Pop-up lists (documents, sources, suggestions): solid, in the theme's colors.
+  '.cm-tooltip': { background: 'var(--page)', color: 'var(--text)', border: '1px solid var(--chrome-border)', borderRadius: '8px', boxShadow: '0 6px 22px rgba(0, 0, 0, .22)' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li': { padding: '3px 10px' },
+  '.cm-tooltip.cm-tooltip-autocomplete > ul > li[aria-selected]': { background: 'var(--sel)', color: 'var(--text)', boxShadow: 'inset 3px 0 0 var(--accent)' },
+  '.cm-completionDetail': { marginLeft: '1.2em', fontStyle: 'normal', fontFamily: 'var(--font-sans, system-ui)' },
 });
 
 // ---------------------------------------------------------------- Writing patterns marks
@@ -336,9 +342,10 @@ function citeCompletions(citeTargets) {
  * @param {HTMLElement} parent
  * @param {{ doc: string, onChange: (text: string) => void, onScroll: () => void, onCursor: () => void,
  *           onImages?: (files: File[], pos: number) => void, onPasted?: (kind: string) => void,
- *           linkTargets?: () => { files: { path: string, rel: string, name: string }[], style: 'wiki'|'markdown', from: string } }} opts
+ *           linkTargets?: () => { files: { path: string, rel: string, name: string }[], style: 'wiki'|'markdown', from: string },
+ *           suggest?: () => { marks: boolean, words: boolean, say: (s: string) => string } }} opts
  */
-function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted, linkTargets, citeTargets }) {
+function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted, linkTargets, citeTargets, suggest = () => ({ marks: false, words: false, say: (s) => s }) }) {
   let plainNext = 0;                 // Ctrl+Shift+V: paste as plain text
   const view = new EditorView({
     parent,
@@ -361,8 +368,9 @@ function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted,
         syntaxHighlighting(highlight),
         theme,
         placeholder('Start writing in Markdown…'),
-        autocompletion({ override: [wikiCompletions(linkTargets), citeCompletions(citeTargets)], activateOnTyping: true, icons: false }),
-        Prec.highest(keymap.of([                          // after autocompletion, which takes Enter and Tab first
+        autocompletion({ override: [wikiCompletions(linkTargets), citeCompletions(citeTargets), markSuggestions(suggest), wordSuggestions(suggest)], activateOnTyping: true, icons: false, defaultKeymap: false }),
+        Prec.highest(keymap.of([                          // the pop-up list takes these first
+          ...suggestKeys,
           { key: 'Enter', run: listEnter },
           { key: 'Tab', run: (v) => listTab(v, 1), shift: (v) => listTab(v, -1) },
         ])),
@@ -373,7 +381,6 @@ function create(parent, { doc, onChange, onScroll, onCursor, onImages, onPasted,
           { key: 'Mod-k', run: COMMANDS.link },
           { key: 'Mod-Shift-x', run: COMMANDS.strike },
           { key: 'Mod-`', run: COMMANDS.code },
-          ...completionKeymap,
           ...defaultKeymap,
           ...historyKeymap,
           ...searchKeymap,

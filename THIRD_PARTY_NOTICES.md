@@ -28,6 +28,7 @@ application (`resources/app.asar/dist/app.js.LEGAL.txt` and the Electron `LICENS
 | CodeMirror 6 (`codemirror`, `@codemirror/*`, `@lezer/*`) | 6.x | MIT | https://codemirror.net |
 | diff (jsdiff) | 9.0.0 | BSD-3-Clause | https://github.com/kpdecker/jsdiff |
 | pdf-lib (with `@pdf-lib/standard-fonts`, `@pdf-lib/upng`, `pako`) | 1.17.1 | MIT (pako: MIT AND Zlib) | https://pdf-lib.js.org |
+| SCOWL word lists (through `wordlist-english`, MIT; the lists keep their own notices, below) | 1.2.1 | Permissive (see below) | http://wordlist.aspell.net/ |
 | docx | 9.15.1 | MIT | https://docx.js.org |
 | fflate | 0.8.3 | MIT | https://github.com/101arrowz/fflate |
 | ignore | 7.0.17 | MIT | https://github.com/kaelzhang/node-ignore |
@@ -69,6 +70,23 @@ by the reader, from Supertone's published repository
 including its use restrictions (Attachment A). A copy of that license is downloaded with the model.
 
 Flashcard scheduling is based on Algorithm SM-2, (C) Copyright SuperMemo World, 1991. https://www.supermemo.com
+
+## English word lists
+
+The words suggested while typing come from SCOWL, levels 10 to 40. The collective work is Copyright 2000-2016 by Kevin
+Atkinson, and parts are Copyright 1993 by Geoff Kuenning and Copyright 2016 by Benjamin Titze:
+
+> Permission to use, copy, modify, distribute and sell these word lists, the associated scripts, the output created from
+> the scripts, and its documentation for any purpose is hereby granted without fee, provided that the above copyright
+> notice appears in all copies and that both that copyright notice and this permission notice appear in supporting
+> documentation. Kevin Atkinson makes no representations about the suitability of this array for any purpose. It is
+> provided "as is" without express or implied warranty.
+
+The parts from the Ispell distribution (Geoff Kuenning) may be redistributed and used, with or without modification,
+provided that redistributions keep the copyright notice and disclaimer, modifications are marked, and the author's name
+is not used to endorse products derived from them; they are provided "as is", without warranty. The other sources of
+these levels (Moby Words, 12Dicts, ENABLE and Brian Kelk's frequency list) are in the public domain. Inflections were
+made with WordNet 1.6, Copyright 1997 by Princeton University, used under Princeton's permissive WordNet license.
 
 ## Toolbar icons
 
