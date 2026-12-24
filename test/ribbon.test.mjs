@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RIBBON_TABS, ribbonItems, usable, activate } from '../src/renderer/ribbon-layout.js';
+import { RIBBON_TABS, ribbonItems, forSharedRibbon, usable, activate } from '../src/renderer/ribbon-layout.js';
 
 const read = (p) => readFileSync(new URL(`../src/${p}`, import.meta.url), 'utf8');
 const app = read('renderer/app.js');
@@ -77,3 +77,15 @@ test('pressing an item calls the right handler', () => {
   for (const item of [items.find((i) => i.cmd === 'save'), items.find((i) => i.fmt === 'bold'), items.find((i) => i.press === '#btn-open')]) activate(item, on);
   assert.deepEqual(did, [['cmd', 'save'], ['fmt', 'bold'], ['press', '#btn-open']]);
 });
+
+test('the shared ribbon gets an id of its own for every item and group', () => {
+  const tabs = forSharedRibbon((s) => `«${s}»`);
+  const ids = tabs.flatMap((t) => t.groups.flatMap((g) => g.items.map((i) => i.id)));
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(ids, items.map((i) => i.id), 'so what it runs can be found again');
+  const groups = tabs.flatMap((t) => t.groups.map((g) => g.id));
+  assert.equal(new Set(groups).size, groups.length);
+  for (const t of tabs) for (const g of t.groups) for (const i of g.items) assert.ok(i.label.startsWith('«') && i.tip.startsWith('«'), i.id);
+  assert.equal(items.find((i) => i.cmd === 'save' && i.tab === 'home').id, 'home.save');
+});
+

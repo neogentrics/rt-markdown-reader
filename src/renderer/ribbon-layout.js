@@ -8,7 +8,7 @@
 // needs: 'doc' wants a document open; 'edit' wants the document open for editing.
 
 const cmd = (name, label, hint, more = {}) => ({ cmd: name, label, hint, ...more });
-const fmt = (name, label, hint) => ({ fmt: name, label, hint, needs: 'edit' });
+const fmt = (name, label, hint, more = {}) => ({ fmt: name, label, hint, needs: 'edit', ...more });
 const press = (selector, label, hint, more = {}) => ({ press: selector, label, hint, ...more });
 const doc = { needs: 'doc' };
 const width = (value, label, hint) => press(`#theme-menu [data-key="pageWidth"] [data-value="${value}"]`, label, hint);
@@ -52,9 +52,9 @@ export const RIBBON_TABS = [
       fmt('redo', 'Redo', 'Put back what you just undid.'),
     ] },
     { label: 'Text', items: [
-      fmt('bold', 'Bold', 'Make the selected words bold.'),
-      fmt('italic', 'Italic', 'Make the selected words italic.'),
-      fmt('strike', 'Strikethrough', 'Draw a line through the selected words.'),
+      fmt('bold', 'Bold', 'Make the selected words bold.', { glyph: 'B', glyphStyle: 'bold', toggle: true }),
+      fmt('italic', 'Italic', 'Make the selected words italic.', { glyph: 'I', glyphStyle: 'italic', toggle: true }),
+      fmt('strike', 'Strikethrough', 'Draw a line through the selected words.', { glyph: 'S', glyphStyle: 'strike', toggle: true }),
       fmt('code', 'Inline code', 'Show the selected words as code.'),
     ] },
     { label: 'Paragraph', items: [
@@ -113,7 +113,7 @@ export const RIBBON_TABS = [
   ] },
 
   { id: 'read', label: 'Read', groups: [
-    { label: 'Read aloud', items: [cmd('read-aloud', 'Play', 'Read the document aloud.', { needs: 'doc', meaning: 'play' })] },
+    { label: 'Read aloud', items: [cmd('read-aloud', 'Play', 'Read the document aloud.', { needs: 'doc', act: 'play' }), press('#speak-stop', 'Stop', 'Stop reading aloud.', { needs: 'speaking', act: 'stop' })] },
     { label: 'Follow', items: [
       press('#btn-bookmark', 'Bookmark', 'Keep this document in your bookmarks.', doc),
       cmd('panel-outline', 'Outline', 'Show the headings of this document.', doc),
@@ -152,11 +152,32 @@ export const RIBBON_TABS = [
   ] },
 ];
 
-/** Every item once, with the tab and group it is in. */
-export const ribbonItems = (tabs = RIBBON_TABS) => tabs.flatMap((t) => t.groups.flatMap((g) => g.items.map((item) => ({ tab: t.id, group: g.label, ...item }))));
+/** Every item, with the tab and group it is in and an id of its own (a command can be on two tabs). */
+export const ribbonItems = (tabs = RIBBON_TABS) => tabs.flatMap((t) => t.groups.flatMap((g) => g.items.map((item) => ({ id: itemId(t, item), tab: t.id, group: g.label, ...item }))));
+
+const itemId = (tab, item) => `${tab.id}.${item.cmd || item.fmt || item.press.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '')}`;
+const slug = (label) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+
+/** The list as the shared ribbon takes it (recon-theme's ribbon.js): ids, names and pop-up lines in the reader's language. */
+export function forSharedRibbon(say = (s) => s, tabs = RIBBON_TABS) {
+  return tabs.map((t) => ({
+    id: t.id,
+    label: say(t.label),
+    groups: t.groups.map((g) => ({
+      id: `${t.id}.${slug(g.label)}`,
+      label: say(g.label),
+      items: g.items.map((item) => ({
+        id: itemId(t, item), label: say(item.label), tip: say(item.hint),
+        ...(item.glyph ? { glyph: item.glyph, glyphStyle: item.glyphStyle } : {}),
+        ...(item.act ? { act: item.act, show: 'big' } : {}),
+        ...(item.fmt && item.toggle ? { toggle: true } : {}),
+      })),
+    })),
+  }));
+}
 
 /** Whether an item can be used now. */
-export const usable = (item, { hasDoc = false, editing = false } = {}) => (item.needs === 'edit' ? editing : item.needs === 'doc' ? hasDoc : true);
+export const usable = (item, { hasDoc = false, editing = false, speaking = false } = {}) => (item.needs === 'edit' ? editing : item.needs === 'doc' ? hasDoc : item.needs === 'speaking' ? speaking : true);
 
 /** Do what an item says. `run` is the app's command handler; `press` presses a button on the page. */
 export function activate(item, { run, format, press: pressIt }) {
