@@ -300,7 +300,7 @@ delete env.ELECTRON_RUN_AS_NODE;
     await win.emulateMedia({ reducedMotion: 'reduce' });
     await win.evaluate(fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8'));
     await card('Stock phrases').first().locator('.wp-quote').click();
-    for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'contrast', 'blue', 'red', 'yellow']) {
+    for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'plum', 'contrast', 'blue', 'red', 'yellow']) {
       await win.evaluate((t) => window.reader.setSettings({ theme: t }), theme);
       await win.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
       const bad = await win.evaluate(async () => (await window.axe.run(document.getElementById('writing-panel'), { resultTypes: ['violations'] }))

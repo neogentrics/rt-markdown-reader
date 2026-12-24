@@ -903,8 +903,10 @@ Term
     <label class="check"><input type="checkbox" id="claude-on"> Let Claude work with my documents</label>
     <ul class="claude-list">
       <li>Claude can read documents open in a tab or in the open folder, and see your highlights and notes.</li>
-      <li>It can’t change anything: it suggests a change, and you accept or reject it here.</li>
-      <li>Password-locked documents are never shared.</li>
+      <li>In the open folder it can create, move, rename, highlight, bookmark and export. It never deletes and never writes over a file.</li>
+      <li>To change a document’s words it suggests a change, and you accept or reject it here. Moving a file also updates the links to it.</li>
+      <li>It can start the app’s commands, such as send to another of your apps, publish or print. Publishing, posting and printing wait for your click here.</li>
+      <li>Password-locked documents are never shared. Settings, keys, permissions, add-ons and running code stay with you.</li>
       <li>It works only while this app is open and this is on.</li>
     </ul>
     <div class="claude-add"><button type="button" class="big-btn sm" id="claude-add-desktop">Add to Claude Desktop</button><button type="button" class="big-btn sm" id="claude-add-code">Add to Claude Code</button></div>
@@ -995,6 +997,7 @@ Term
         <section class="prefs-pane" data-pane="appearance" hidden>
           <label class="field" id="pref-layout-row">Layout<select id="pref-layout"><option value="classic">Classic</option><option value="ribbon">Ribbon</option></select></label>
           <label class="field">Theme<select id="pref-theme"></select></label>
+          <label class="field">Light or dark<select id="pref-mode"><option value="light">Light</option><option value="dark">Dark</option><option value="auto">Auto (follow the system)</option></select></label>
           <label class="field">Look<select id="pref-surface"><option value="solid">Solid</option><option value="metallic">Metallic</option><option value="glass">Glass</option><option value="crystal">Crystal</option><option value="neon">Neon Glow</option><option value="matte">Matte</option><option value="retro">Retro CRT</option><option value="holographic">Holographic</option><option value="carbon">Carbon</option></select></label>
           <label class="check"><input type="checkbox" id="pref-colorsafe"> Colour-safe colours</label>
           <label class="check" id="pref-sharelook-row" hidden><input type="checkbox" id="pref-sharelook"> Change theme, look and colour-safe together with linked apps</label>

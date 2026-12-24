@@ -18,7 +18,7 @@ const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-metallic-'));
 const doc = path.join(tmp, 'story.md');
 fs.writeFileSync(doc, '# The lighthouse\n\nThe keeper climbed the stairs every night. The lamp was old, but it still turned.\n\n## Morning\n\nShips passed the rocks safely.\n\n## Evening\n\nNobody thanked the lamp.\n');
-const THEMES = ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow'];   // High Contrast is checked for being flat, below
+const THEMES = ['light', 'sepia', 'mist', 'dark', 'forest', 'plum', 'blue', 'red', 'yellow'];   // High Contrast is checked for being flat, below
 
 const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 

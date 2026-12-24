@@ -165,9 +165,9 @@
 }
 
 /* ---- High Contrast has no greys and no colours: black, with a white line round it */
-:root:root[data-theme="contrast"] :is(.rt-util, .rt-act) { background: var(--page); color: var(--text); border-color: var(--text); }
-:root:root[data-theme="contrast"] .rt-x { border-color: var(--text); }
-:root:root[data-theme="contrast"] :is(.rt-util:hover, .rt-x:hover, .rt-x:focus-visible) { background: var(--text); color: var(--page); border-color: var(--text); box-shadow: none; }
+:root:root[data-theme|="contrast"] :is(.rt-util, .rt-act) { background: var(--page); color: var(--text); border-color: var(--text); }
+:root:root[data-theme|="contrast"] .rt-x { border-color: var(--text); }
+:root:root[data-theme|="contrast"] :is(.rt-util:hover, .rt-x:hover, .rt-x:focus-visible) { background: var(--text); color: var(--page); border-color: var(--text); box-shadow: none; }
 
 @media (forced-colors: active) {
   .rt-rb[aria-pressed="true"], .rt-rib-tab[aria-selected="true"], .rt-prefs-nav button[aria-current="true"] { outline: 2px solid Highlight; outline-offset: -2px; }

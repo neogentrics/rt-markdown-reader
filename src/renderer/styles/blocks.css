@@ -21,7 +21,7 @@
 :root[data-tone="dark"] {
   --chart-2: #38d9a9; --chart-3: #ffc078; --chart-4: #f783ac; --chart-5: #b197fc; --chart-6: #66d9e8; --chart-7: #ff8787; --chart-8: #a9e34b;
 }
-:root[data-theme="contrast"] { --chart-ink: var(--text); --chart-grid: var(--text-soft); }
+:root[data-theme|="contrast"] { --chart-ink: var(--text); --chart-grid: var(--text-soft); }
 :root[data-colors="safe"] {
   --chart-1: #0072b2; --chart-2: #e69f00; --chart-3: #009e73; --chart-4: #cc79a7; --chart-5: #56b4e9; --chart-6: #d55e00; --chart-7: #7a5c00; --chart-8: #000000;
 }

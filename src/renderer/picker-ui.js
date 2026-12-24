@@ -17,16 +17,15 @@ const OWN = [
 ];
 const fonts = { ...shippedFonts, defaults: [...shippedFonts.defaults, ...OWN.map(([id, label, stack]) => ({ id, label, stack }))] };
 
-const FIRST_CHOICE = { id: 'system', label: 'Auto' };
 const TEXT = { fontsHint: 'The typeface for reading. The first ones are fonts that come with your computer; the ones under “Easier to read” come with the app.' };
 
 /** @param {{ api: any, host: HTMLElement, settings: () => any }} options */
 export function createPickerUi({ api, host, settings }) {
   const userFonts = createUserFonts({ storage: api.fonts });
-  const choiceOf = (s) => ({ theme: s.theme || 'system', look: s.surface || 'solid', crystal: !!s.crystal, font: s.font || 'sans' });
+  const choiceOf = (s) => ({ theme: s.theme || 'light', mode: s.mode || undefined, look: s.surface || 'solid', crystal: !!s.crystal, font: s.font || 'sans' });
   const picker = mountPicker(host, {
-    themes, looks, fonts, userFonts, auto: FIRST_CHOICE, text: TEXT, choice: choiceOf(settings()),
-    onChange: (c) => api.setSettings({ theme: c.theme, surface: c.look, crystal: !!c.crystal, font: c.font }),
+    themes, looks, fonts, userFonts, text: TEXT, choice: choiceOf(settings()),
+    onChange: (c) => api.setSettings({ theme: c.theme, mode: c.mode, surface: c.look, crystal: !!c.crystal, font: c.font }),
   });
 
   /** Put the saved typeface and Crystal's blue version on the page (the theme and the look are set by the app). */

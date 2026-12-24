@@ -82,7 +82,7 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 | **Hands-on tutorial** *(new in 3.4)* | A guided tour with a practice document, offered the first time you open the app, and again from *Help → Tutorial* |
 | **Help Center** *(new in 3.4)* | Press `F1` for guides, common questions and quick links, with buttons that take you straight to the setting |
 | **Preferences** *(new in 3.4)* | Every setting in one window (`Ctrl+,`), so the menus stay short |
-| **Work with Claude** *(new in 3.4)* | Claude Desktop and Claude Code can read your documents and suggest changes you approve, and AI assist can use your Claude Code sign-in with no API key |
+| **Work with Claude** *(new in 3.4)* | Claude Desktop and Claude Code can read, organise and export your documents (never deleting) and suggest changes you approve, and AI assist can use your Claude Code sign-in with no API key |
 | **Opens your files** | Double-click, *Open with*, drag and drop, `Ctrl+O`, recent files, Windows jump list |
 | **Your AI, your choice** *(new in 3.3)* | AI assist with Claude, ChatGPT, Gemini, Mistral or OpenRouter, each with your own key, or with a private model on your own computer (Ollama, LM Studio) that needs no key and no internet; a quicker model for writing help, and a check before anything large is sent ([details](#your-ai-your-choice)) |
 | **Natural voices** *(3.2)* | Read aloud in ten natural-sounding voices that run on your computer, offline, in 31 languages; downloaded once, only when you ask ([details](#natural-voices)) |
@@ -348,10 +348,13 @@ Open a folder (*File → Open Folder…*) and its documents start working togeth
 - **Connect Claude** (*Preferences → AI and Claude*): turn it on, then click **Add to Claude Desktop** or
   **Add to Claude Code**. Claude can then list your open documents, read them, search your open folder, and see
   your highlights and notes.
-- **Changes stay yours.** Claude can't write to a file. It suggests a change, and you see it marked up in the app
-  to accept or reject. Accepting asks for edit permission as usual, and keeps a backup and a History copy.
-- **What Claude can't reach:** password-locked documents, and anything that isn't open in a tab or in the open
-  folder. It works only while the app is open and the connector is on.
+- **The app’s jobs** *(since 3.26)*: in the open folder Claude can create, move and rename documents (their links,
+  highlights and versions follow), highlight, bookmark, export, read earlier versions, report links, tasks and tags,
+  and start the app’s commands. It never deletes and never writes over a file.
+- **Your words stay yours.** To change what a document says, Claude suggests a change, and you see it marked up in the
+  app to accept or reject. Accepting asks for edit permission as usual, and keeps a backup and a History copy.
+- **What Claude can't reach:** password-locked documents, anything that isn't open in a tab or in the open folder,
+  and your settings, keys, permissions and add-ons. It works only while the app is open and the connector is on.
 - **AI assist through Claude Code:** in *AI Assist Settings…*, choose *Claude Code (your sign-in, no key)*. Requests
   use your Claude plan, and Claude Code runs with every tool switched off, so it can only write text back.
 - ***File → Open Folder in Claude Code*** opens a terminal in the document's folder, running Claude Code.

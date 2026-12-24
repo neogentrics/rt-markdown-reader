@@ -1289,6 +1289,7 @@ function applySettings(s) {
   const prevTone = root.dataset.tone;
   root.dataset.theme = s.resolvedTheme || 'light';
   root.dataset.tone = toneOf(root.dataset.theme);
+  root.dataset.mode = s.mode || root.dataset.tone;
   pickerUi?.apply(s);
   root.dataset.surface = s.surface;
   root.dataset.colors = s.colorSafe ? 'safe' : 'normal';
@@ -1404,15 +1405,50 @@ notesUi = createNotesUi({
   api, activeTab, openAtLine, openPath, toast,
   folder: () => sidebar.folder(),
   setTagFilter: (t) => sidebar.setTagFilter(t),
-  async retargetTab(tab, doc) {
-    tab.doc = { ...doc, position: 0 };
-    tab.history = [];
-    if (!tab.editing) await refreshTab(tab, tab.doc);
-    else { tab.doc.content = tab.savedText ?? doc.content; updateTabButton(tab); if (tab.id === activeId) showActiveDoc(); }
-    updateTabButton(tab);
-    sidebar.markActive();
-    syncSoon();
-  },
+  retargetTab,
+});
+
+/** A tab whose document now lives somewhere else. */
+async function retargetTab(tab, doc) {
+  tab.doc = { ...doc, position: 0 };
+  tab.history = [];
+  if (!tab.editing) await refreshTab(tab, tab.doc);
+  else { tab.doc.content = tab.savedText ?? doc.content; updateTabButton(tab); if (tab.id === activeId) showActiveDoc(); }
+  updateTabButton(tab);
+  sidebar.markActive();
+  syncSoon();
+}
+
+// ---- Claude: the page's part of what the connector does (issue 113)
+const claudeTabAt = (p) => tabs.find((t) => t.doc.path && t.doc.path.toLowerCase() === p.toLowerCase());
+async function claudeTabFor(p) {
+  for (let i = 0; i < 100 && !claudeTabAt(p); i++) await new Promise((r) => setTimeout(r, 100));
+  return claudeTabAt(p);
+}
+api.onClaudeAsk(async ({ id, what, path: p, format, pairs }) => {
+  let result = { ok: true };
+  try {
+    if (what === 'unsaved') result = tabs.filter((t) => t.doc.path && editMode.hasUnsaved(t)).map((t) => t.doc.path);
+    else if (what === 'moved') {
+      for (const [from, to] of pairs) {
+        const tab = claudeTabAt(from);
+        if (!tab) continue;
+        const res = await api.readDoc(to);
+        if (res.doc) await retargetTab(tab, res.doc);
+      }
+    } else {
+      const tab = await claudeTabFor(p);
+      if (!tab) result = { error: 'The document didn’t open.' };
+      else {
+        activate(tab.id);
+        if (what === 'export') {
+          const res = await publish.run(format);
+          result = res?.ok ? { ok: true, path: res.path } : { error: res?.error || 'The export didn’t finish.' };
+        }
+      }
+    }
+  } catch (err) { result = { error: err.message }; }
+  api.claudeDone(id, result);
 });
 historyUi = createHistoryUi({
   api, activeTab, toast, openCompare,
@@ -1630,13 +1666,14 @@ api.onUpdateLater((version) => updateNotice.setLater(version));
 // Buttons move into More or come back as the window changes size or the person hides them: the dot follows Help.
 new MutationObserver(() => updateNotice.refresh()).observe(document.querySelector('.toolbar'), { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-off', 'data-overflow'] });
 
-api.init().then(async ({ settings: s, platform: p, startup, update, updateLater }) => {
+api.init().then(async ({ settings: s, platform: p, startup, update, updateLater, themeReplaced }) => {
   setUpForms();
   platform = p;
   document.documentElement.dataset.platform = platform;
   applySettings(s);
   if (updateLater) updateNotice.setLater(updateLater);
   showUpdate(update);
+  if (themeReplaced) toast(`${themeReplaced.from} is now ${themeReplaced.to}. You can change it under Theme.`);
   if (startup.folder) sidebar.setFolder(startup.folder);
   const failed = [];
   for (const t of startup.tabs) {

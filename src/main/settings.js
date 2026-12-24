@@ -11,7 +11,8 @@ const { VERSION } = require('./core/whats-new-notes/notes');
 const path = require('node:path');
 
 const DEFAULTS = Object.freeze({
-  theme: 'system',        // system, or the id of a theme in the shared list (themes.json)
+  theme: 'light',         // the id of a theme in the shared list (themes.json), or an add-on's
+  mode: 'auto',           // light, dark, or auto (what the computer uses): which of the theme's two versions shows
   font: 'sans',           // one of FONTS
   surface: 'solid',       // one of LOOKS
   layout: 'classic',      // or 'ribbon'; Classic stays the default until the owner has tried the ribbon
@@ -199,8 +200,13 @@ function sanitize(input) {
   s.shortcuts = {};
   s.ai = cleanAiSettings(null);
   if (!input || typeof input !== 'object') return s;
-  if (input.theme === 'system' || /^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) s.theme = input.theme;
-  else if (themes.resolve(input.theme)) s.theme = themes.resolve(input.theme);
+  // "system" is how Follow System was saved before the colours and light or dark were chosen apart.
+  if (input.theme === 'system' || input.theme === 'auto') s.mode = 'auto';
+  else if (/^addon:[a-z0-9][a-z0-9-]{1,39}:[a-z0-9][a-z0-9-]{1,39}$/.test(input.theme || '')) { s.theme = input.theme; s.mode = ''; }
+  else if (themes.resolve(input.theme)) {
+    s.theme = themes.resolve(input.theme);
+    s.mode = input.mode === 'auto' ? 'auto' : themes.toneOf(s.theme);
+  }
   if (READING_FONTS.includes(input.font) || (typeof input.font === 'string' && USER_FONT.test(input.font))) s.font = input.font;
   if (LOOKS.includes(input.surface)) s.surface = input.surface;
   if (['classic', 'ribbon'].includes(input.layout)) s.layout = input.layout;
@@ -259,14 +265,23 @@ class Settings {
   constructor(dir) {
     this.file = path.join(dir, 'settings.json');
     this.fresh = !fs.existsSync(this.file);   // a first run, not an update (What's new stays shut)
-    try { this.data = sanitize(JSON.parse(fs.readFileSync(this.file, 'utf8'))); } catch { this.data = sanitize(null); }
+    let saved = null;
+    try { saved = JSON.parse(fs.readFileSync(this.file, 'utf8')); } catch { /* none yet, or unreadable */ }
+    this.data = sanitize(saved);
     this._timer = null;
+    this.replaced = themes.replaced(saved?.theme);      // said once: the new name is saved straight away
+    if (this.replaced) this.save();
   }
   get() { return structuredClone(this.data); }
+  /** The theme that was replaced since the last run, the first time it is asked for. */
+  takeReplaced() { const r = this.replaced; this.replaced = null; return r; }
   update(patch) {
     // readAloud has several parts, and each part of a change only names the ones it changes.
     const readAloud = patch.readAloud && typeof patch.readAloud === 'object' ? { ...this.data.readAloud, ...patch.readAloud } : this.data.readAloud;
-    this.data = sanitize({ ...this.data, ...patch, readAloud });
+    const next = { ...this.data, ...patch, readAloud };
+    if ('theme' in patch && !('mode' in patch)) delete next.mode;          // choosing one theme turns Auto off
+    else if (patch.mode === 'light' || patch.mode === 'dark') next.theme = themes.inTone(next.theme, patch.mode);
+    this.data = sanitize(next);
     this.save();
     this.onChange?.();          // sync (3.1) listens for changes made on this computer
     return this.get();

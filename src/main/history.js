@@ -130,6 +130,20 @@ class HistoryStore {
     return zlib.gunzipSync(await fs.promises.readFile(path.join(docDir, `${id}.gz`)));
   }
 
+  /** A document that moved keeps its earlier versions. Versions already kept at the new name are left as they are. */
+  move(from, to) {
+    return this.serial(async () => {
+      const old = this.docDir(from);
+      const next = this.docDir(to);
+      if (old === next) return;
+      const idx = await this.readIndex(old);
+      if (!idx || (await this.readIndex(next))) return;
+      try { await fs.promises.rmdir(next); } catch { /* not there, or not empty: the rename below says which */ }
+      await fs.promises.rename(old, next);
+      await this.writeIndex(next, { ...idx, path: path.resolve(to) });
+    });
+  }
+
   /** Apply the retention rules across every document. */
   async prune() {
     let docs = [];

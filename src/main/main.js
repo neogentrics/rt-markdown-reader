@@ -27,6 +27,7 @@ const { CodeSandbox, registerScheme, runnableLang, TIMEOUT: RUN_TIMEOUT } = requ
 const ai = require('./ai');
 const providers = require('./ai-providers');
 const connector = require('./connector');
+const claudePlaces = require('./claude-places');
 const appLink = require('./app-link');
 const installedApps = require('./installed');
 const suite = require('./suite-apps');
@@ -160,7 +161,7 @@ const addonOn = (id) => !!addonStore?.get(id) && !addonStore.get(id).error && !s
 function resolvedTheme() {
   const t = settings.get().theme;
   if (t.startsWith('addon:')) return addonTheme()?.theme.tone === 'dark' ? 'dark' : 'light';   // an add-on's colours go over this
-  return t === 'system' ? (nativeTheme.shouldUseDarkColors ? 'dark' : 'light') : t;
+  return settings.get().mode === 'auto' ? themes.inTone(t, nativeTheme.shouldUseDarkColors ? 'dark' : 'light') : t;
 }
 
 function rendererSettings() {
@@ -576,6 +577,7 @@ const EXPORT_FORMATS = {
 
 /** Ask where to save an export of the active tab's document. */
 async function exportTarget(state, format) {
+  if (state.claudeExport?.format === format) { const { to } = state.claudeExport; state.claudeExport = null; return to; }
   const f = EXPORT_FORMATS[format];
   const current = state.tabs[state.active]?.path;
   const base = current ? path.basename(current).replace(/\.[^.]+$/, '') : 'document';
@@ -604,6 +606,7 @@ async function runExport(state, payload) {
   if (format === 'pdf' && payload.options) setSetting({ exportOptions: payload.options });
   const saved = settings.get().exportOptions;
   const options = { ...saved, paper: publish.resolvePaper(saved.paper, app.getLocaleCountryCode()) };
+  const forClaude = state.claudeExport?.format === format;       // a new file, never over one, and no window opens to show it
   const filePath = await exportTarget(state, format);
   if (!filePath) return { ok: false, canceled: true };
   try {
@@ -642,8 +645,8 @@ async function runExport(state, payload) {
       if (typeof payload.text !== 'string') return { ok: false, error: 'Nothing to export' };
       data = payload.text.replace(/\r?\n/g, process.platform === 'win32' ? '\r\n' : '\n');
     }
-    await fs.promises.writeFile(filePath, data);
-    if (!process.env.NMR_NO_REVEAL) shell.showItemInFolder(filePath);
+    await fs.promises.writeFile(filePath, data, forClaude ? { flag: 'wx' } : undefined);
+    if (!process.env.NMR_NO_REVEAL && !forClaude) shell.showItemInFolder(filePath);
     return { ok: true, path: filePath, ...extra };
   } catch (err) {
     return { ok: false, error: errorMessage(err, filePath) };
@@ -668,7 +671,7 @@ function setSetting(patch) {
 }
 
 // Linked apps change theme, look and colour-safe together (docs/app-link.md, "appearance").
-const lookOf = (s) => ({ theme: s.theme, surface: s.surface, crystal: s.crystal, colorSafe: s.colorSafe });
+const lookOf = (s) => ({ theme: s.theme, mode: s.mode, surface: s.surface, crystal: s.crystal, colorSafe: s.colorSafe });
 let lookTimer = null;
 
 function shareLook() {
@@ -676,7 +679,9 @@ function shareLook() {
   lookTimer = setTimeout(() => {                       // a moment, so clicking through looks sends the last one
     if (!linkServer || !settings.get().shareLook) return;
     const look = lookOf(settings.get());
-    if (look.theme.startsWith('addon:')) delete look.theme;          // the other app hasn't got an add-on's theme
+    if (look.theme.startsWith('addon:')) { delete look.theme; delete look.mode; }          // the other app hasn't got an add-on's theme
+    // An app from before light or dark was its own choice knows Auto only as "system", which means these colours.
+    else if (look.mode === 'auto' && themes.familyOf(look.theme)?.id === themes.familyOf(themes.DEFAULT_THEME).id) look.theme = 'system';
     linkServer.shareAppearance(look).catch(() => {});
   }, 250);
 }
@@ -686,7 +691,10 @@ function takeLook(from) {
   if (!settings.get().shareLook) return false;
   const patch = {};
   if (from.theme === 'system') patch.theme = 'system';
-  else if (themes.resolve(from.theme)) patch.theme = themes.resolve(from.theme);
+  else if (themes.resolve(from.theme)) {
+    patch.theme = themes.resolve(from.theme);
+    if (from.mode === 'auto') patch.mode = 'auto';
+  }
   if (LOOKS.includes(from.surface)) patch.surface = from.surface;
   for (const k of ['crystal', 'colorSafe']) if (typeof from[k] === 'boolean') patch[k] = from[k];
   if (!Object.keys(patch).length) return false;
@@ -737,6 +745,11 @@ function rebuildMenu() {
     : [{ label: 'No recent files', enabled: false }];
   const radio = (label, key, value) => ({ label, type: 'radio', checked: s[key] === value, click: () => setSetting({ [key]: value }) });
   const cmd = (id, label, accelerator, extra = {}) => ({ id, label, accelerator, click: () => command(id), ...extra });
+  // A set of colours keeps the light, dark or auto that is already chosen (an add-on's theme has none: the colours' own light one).
+  const familyItem = (now, f) => ({
+    label: f.label, type: 'radio', checked: themes.familyOf(now.theme)?.id === f.id,
+    click: () => { const mode = settings.get().mode || 'light'; setSetting({ theme: f[mode === 'dark' ? 'dark' : 'light'], mode }); },
+  });
   // Moved out of the menus to keep them short, usually to Preferences: still found by Find a Command,
   // and its shortcut still works.
   const moved = (item) => ({ ...item, visible: false, acceleratorWorksWhenHidden: true, moved: true });
@@ -950,8 +963,8 @@ function rebuildMenu() {
             { id: 'text-reset', label: 'Reset Text Size', accelerator: 'CmdOrCtrl+0', click: () => setSetting({ fontScale: 1 }) },
           ],
         },
-        moved({ label: 'Theme', submenu: [radio('Follow System', 'theme', 'system'),
-          ...themes.GROUPS.flatMap((g) => [{ type: 'separator' }, ...(g.id === 'shared' ? [] : [{ label: g.label, enabled: false }]), ...g.themes.map((t) => radio(themes.labelOf(t), 'theme', t.id))]),
+        moved({ label: 'Theme', submenu: [radio('Light', 'mode', 'light'), radio('Dark', 'mode', 'dark'), radio('Auto (follow the system)', 'mode', 'auto'),
+          ...themes.GROUPS.flatMap((g) => [{ type: 'separator' }, { label: g.label, enabled: false }, ...g.families.map((f) => familyItem(s, f))]),
           ...addonThemeItems(s)] }),
         moved({ id: 'color-safe', label: 'Colour-Safe Colours', type: 'checkbox', checked: s.colorSafe, click: () => setSetting({ colorSafe: !settings.get().colorSafe }) }),
         moved({ label: 'Look', submenu: [radio('Solid', 'surface', 'solid'), radio('Metallic', 'surface', 'metallic'), radio('Glass', 'surface', 'glass'), radio('Crystal', 'surface', 'crystal'), radio('Neon Glow', 'surface', 'neon'), radio('Matte', 'surface', 'matte'), radio('Retro CRT', 'surface', 'retro'), radio('Holographic', 'surface', 'holographic'), radio('Carbon', 'surface', 'carbon')] }),
@@ -1369,6 +1382,174 @@ async function suggestFromClaude({ path: p, oldText, newText, note }) {
   });
 }
 
+// ---- what Claude can do beyond reading and suggesting (issue 113). The rules (what it may reach, never deleting, never
+// writing over a file) are in connector.js; this is the app's side of each action.
+const pageAsks = new Map();
+let claudeWriting = () => [];                 // set where the writing patterns' choices are kept
+
+/** Ask a window's page to do its part, and wait for it. */
+function askPage(st, what, data = {}, wait = 30_000) {
+  const id = crypto.randomUUID();
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { pageAsks.delete(id); reject(new connector.ToolError('The app didn’t answer. Look at its window.')); }, wait);
+    pageAsks.set(id, { wc: st.win.webContents, done: (result) => { clearTimeout(timer); resolve(result); } });
+    st.win.webContents.send('claude:ask', { id, what, ...data });
+  });
+}
+
+const samePlace = (a, b) => claudePlaces.same(path.resolve(a), path.resolve(b));
+const stateWith = (p) => liveStates().find((s) => s.tabs.some((t) => samePlace(t.path, p)));
+const readPlain = async (p) => (await fs.promises.readFile(p, 'utf8')).replace(/^\ufeff/, '').replace(/\r\n?/g, '\n');
+
+async function rescanFolders(...changed) {
+  for (const st of liveStates()) {
+    if (!st.folder || !changed.some((p) => claudePlaces.within(st.folder.root, p))) continue;
+    st.folder.scan = await scanFolder(st.folder.root);
+    st.win.webContents.send('folder:changed', folderInfo(st.folder.scan));
+  }
+}
+
+/** What the app remembers about a document goes with it: highlights, versions, cards, where it was sent, bookmarks. */
+async function moveRecords(from, to) {
+  cardStore.move(from, to);
+  sentLog().move(from, to);
+  annotations.move(from, to);
+  await history.move(from, to).catch(() => {});              // the versions stay under the old name rather than stop the move
+  const s = settings.get();
+  const swap = (p) => (samePlace(p, from) ? path.resolve(to) : p);
+  settings.update({
+    bookmarks: s.bookmarks.map(swap), recent: s.recent.map(swap),
+    positions: Object.fromEntries(Object.entries(s.positions).map(([k, v]) => [swap(k), v])),
+  });
+}
+
+async function moveForClaude(from, to, { folder, updateLinks }) {
+  const moves = (p) => (folder ? claudePlaces.within(from, p) : samePlace(p, from));
+  const next = (p) => (folder ? path.join(to, path.relative(from, p)) : to);
+  for (const st of liveStates()) {
+    if (!st.tabs.some((t) => moves(t.path))) continue;
+    const unsaved = await askPage(st, 'unsaved');
+    if (unsaved.some(moves)) throw new connector.ToolError('It has unsaved changes in the app. Ask the person to save it first.');
+  }
+  const moving = folder ? (await scanFolder(from)).files.filter((f) => !isLockedPath(f)) : [from];
+
+  // The new texts are worked out before anything moves, while the old paths still say where each link leads.
+  const texts = new Map();
+  if (updateLinks) {
+    const core = require('./notes-core');
+    for (const st of liveStates()) {
+      if (!st.folder) continue;
+      const idx = await folderIndex(st);
+      const sources = new Set(idx.links.filter((l) => l.to && moves(l.to) && !moves(l.from)).map((l) => l.from));
+      for (const source of sources) {
+        if (texts.has(source)) continue;
+        let text = await readPlain(source);
+        for (const old of moving) text = core.retargetLinks(text, source, old, next(old), idx.files).text;
+        texts.set(source, text);
+      }
+    }
+    for (const old of moving.filter(isMarkdownPath)) {
+      const res = claudePlaces.rebaseLinks(await readPlain(old), path.dirname(old), path.dirname(next(old)), moves);
+      if (res.count) texts.set(old, res.text);
+    }
+  }
+
+  await fs.promises.mkdir(path.dirname(to), { recursive: true });
+  await fs.promises.rename(from, to);
+  for (const old of moving) await moveRecords(old, next(old));
+
+  let updated = 0;
+  let missed = 0;
+  for (const [p, text] of texts) {
+    const at = moves(p) ? next(p) : p;
+    try {
+      if (await isWritable(at)) { await rewriteFile(at, text); updated++; } else missed++;
+    } catch { missed++; /* left as it was */ }
+  }
+  await rescanFolders(from, to);
+  const pairs = moving.map((old) => [old, next(old)]);
+  for (const st of liveStates()) {
+    if (st.tabs.some((t) => moves(t.path))) await askPage(st, 'moved', { pairs });
+  }
+  return { documents_with_links_updated: updated, documents_not_updated: missed };
+}
+
+/** The open folders, once each. */
+const openFolders = () => [...new Map(liveStates().filter((s) => s.folder).map((s) => [s.folder.root, s])).values()];
+
+function menuCommands() {
+  const all = [];
+  const walk = (items) => items.forEach((i) => { if (i.submenu) walk(i.submenu.items); else if (i.id && i.enabled) all.push([i.id, i.label.replace(/&/g, '')]); });
+  walk(Menu.getApplicationMenu()?.items || []);
+  return [...new Map(all)].map(([command, label]) => ({ command, label }));
+}
+
+const claudeActions = {
+  open: (p) => openFile(p),
+  async create(p, text) {
+    await fs.promises.mkdir(path.dirname(p), { recursive: true });
+    await fs.promises.writeFile(p, encodeForSave(text.replace(/\r\n?/g, '\n'), { eol: process.platform === 'win32' ? '\r\n' : '\n' }), { flag: 'wx' });
+    await rescanFolders(p);
+  },
+  holdsLocked: (dir) => fs.readdirSync(dir, { recursive: true }).some((name) => isLockedPath(String(name))),
+  move: moveForClaude,
+  highlight(p, item) {
+    annotations.set(p, [...annotations.get(p), item]);
+    for (const { win } of liveStates()) win.webContents.send('annotations:changed', [p]);
+    return { highlighted: true };
+  },
+  bookmark(p) {
+    const list = settings.get().bookmarks;
+    if (!list.some((b) => samePlace(b, p))) { settings.update({ bookmarks: [...list, p] }); broadcastSettings(); }
+  },
+  async exportDocument(p, format, to) {
+    await openFile(p);
+    const st = stateWith(p) || targetState();
+    if (!st) throw new connector.ToolError('RT Markdown Reader has no window open.');
+    st.claudeExport = { format, to };
+    try {
+      const res = await askPage(st, 'export', { path: p, format }, 180_000);
+      if (!res?.ok) throw new connector.ToolError(res?.error || 'The export didn’t finish.');
+      return { exported: res.path };
+    } finally { st.claudeExport = null; }
+  },
+  async versions(p) {
+    return (await history.list(p)).map((v) => ({ id: v.id, when: new Date(v.time).toISOString(), size: v.size, reason: v.reason }));
+  },
+  async version(p, id) {
+    try { return (await history.read(p, id)).toString('utf8').replace(/^\ufeff/, ''); } catch { throw new connector.ToolError('That version isn’t kept. list_versions shows the ones that are.'); }
+  },
+  async report(kind) {
+    const out = [];
+    for (const st of openFolders()) {
+      const idx = await folderIndex(st);
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const items = kind === 'links' ? idx.check() : kind === 'tasks' ? idx.tasks(today) : idx.tags();
+      out.push({ root: st.folder.root, items: items.slice(0, 500), total: items.length });
+    }
+    return out;
+  },
+  async backlinks(p) {
+    const st = openFolders().find((s) => claudePlaces.within(s.folder.root, p));
+    return st ? (await folderIndex(st)).backlinks(p) : [];
+  },
+  writing: (p, text) => claudeWriting(p, text),
+  commands: menuCommands,
+  async run(command, p) {
+    if (p) {
+      await openFile(p);
+      const st = stateWith(p) || targetState();
+      if (st) await askPage(st, 'show', { path: p });
+    }
+    const item = Menu.getApplicationMenu()?.getMenuItemById(command);
+    if (!item || !item.enabled) throw new connector.ToolError('That command isn’t available right now.');
+    const st = (p && stateWith(p)) || targetState();
+    if (st) focusState(st);
+    item.click();
+  },
+};
+
 async function applyConnector() {
   const on = settings.get().claudeConnector;
   if (!on) { await connectorServer?.stop(); connectorServer = null; return; }
@@ -1379,6 +1560,7 @@ async function applyConnector() {
     search: (f, query) => searchFolder(f.scan, query),
     notes: (p) => annotations.get(p),
     suggest: suggestFromClaude,
+    act: claudeActions,
   });
   const server = new connector.ConnectorServer({ dir: app.getPath('userData'), handle });
   await server.start();
@@ -1975,6 +2157,7 @@ function registerIpc() {
     const folder = st && startup.folder ? await setFolder(st, startup.folder) : null;
     return {
       settings: rendererSettings(),
+      themeReplaced: settings.takeReplaced(),
       platform: process.platform,
       version: app.getVersion(),
       startup: { ...startup, folder, tabs: startup.tabs.map((t) => ({ path: t.path, scroll: t.scroll ?? settings.get().positions[t.path] ?? 0 })) },
@@ -2180,7 +2363,7 @@ function registerIpc() {
   ipcMain.handle('doc:print', (e) => { stateFor(e)?.win.webContents.print({ printBackground: true }); });
   ipcMain.handle('settings:set', (_e, patch) => {
     if (!patch || typeof patch !== 'object') return rendererSettings();
-    const allowed = ['citeStyle', 'theme', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'shareLook', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
+    const allowed = ['citeStyle', 'theme', 'mode', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'restoreSession', 'gitMarks', 'exportOptions', 'brand', 'shareLook', 'readAloud', 'speakBar', 'audioOutput', 'audioInput', 'language'];
     setSetting(Object.fromEntries(Object.entries(patch).filter(([k]) => allowed.includes(k))));
     return rendererSettings();
   });
@@ -3263,8 +3446,7 @@ function registerIpc() {
     const updates = idx && st.folder.scan.files.includes(p) ? idx.retarget(p, target) : [];
     const files = idx?.files;                        // as they were before the rename: the folder watcher refreshes the index while the question below is open
     try { await fs.promises.rename(p, target); } catch (err) { return { error: errorMessage(err, p) }; }
-    cardStore.move(p, target);
-    sentLog().move(p, target);
+    await moveRecords(p, target);
     editing.sessionGrants(st).add(editing.key(target));
     let updated = 0;
     let missed = 0;
@@ -3303,6 +3485,12 @@ function registerIpc() {
     try { connector.addToDesktop(desktopConfigs(), connectorEntry()); return {}; } catch (err) {
       return { error: err instanceof connector.ToolError ? err.message : 'Claude Desktop’s settings couldn’t be changed.' };
     }
+  });
+  ipcMain.handle('claude:done', (e, id, result) => {
+    const ask = pageAsks.get(id);
+    if (!ask || ask.wc !== e.sender) return;
+    pageAsks.delete(id);
+    ask.done(result);
   });
   ipcMain.handle('claude:answer', async (e, id, accept) => {
     const s = claudeSuggestions.get(id);
@@ -3404,6 +3592,13 @@ function registerIpc() {
   // ---- Writing patterns (3.15): the page does the checking; your choices and your phrase list are kept here
   const writingMemory = new WritingMemory(path.join(app.getPath('userData'), 'writing.json'));
   const writingDoc = (p) => (isStr(p, 4096) && isOpenablePath(p) ? p : null);
+  claudeWriting = (p, text) => {
+    const { off, ignored, rejected } = writingMemory.choices(p);
+    const banned = new PhraseStore(phraseFile(linkFolder())).read().rulesFor(p);
+    const writing = require('./writing');
+    const { findings } = writing.check(text, { off, banned, stock: writingMemory.stock() });
+    return writing.applyChoices(findings, { ignored, rejected }).shown.slice(0, 500);
+  };
   ipcMain.handle('writing:context', (_e, p) => {
     const doc = writingDoc(p);
     const lists = new PhraseStore(phraseFile(linkFolder())).read();
@@ -3895,7 +4090,7 @@ app.whenReady().then(() => {
   // windows may use the microphone for dictation, which only starts when you ask for it.
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb, details) => cb(perm === 'clipboard-sanitized-write'
     || (perm === 'media' && details.mediaTypes?.length === 1 && details.mediaTypes[0] === 'audio' && liveStates().some(({ win }) => win.webContents === wc))));
-  nativeTheme.on('updated', () => { if (settings.get().theme === 'system') broadcastSettings(); });
+  nativeTheme.on('updated', () => { if (settings.get().mode === 'auto') broadcastSettings(); });
   registerIpc();
   rebuildMenu();
 

@@ -31,7 +31,7 @@ test('the Metallic stylesheet steps aside for High Contrast, forced colours and 
   // Every rule is for the Metallic look and not for High Contrast.
   const selectors = [...css.matchAll(/^\s*(:root\[data-surface="metallic"\][^{]*)\{/gm)].map((m) => m[1]);
   assert.ok(selectors.length >= 4);
-  assert.ok(selectors.every((s) => s.includes(':not([data-theme="contrast"])')), 'every :root rule leaves out High Contrast');
+  assert.ok(selectors.every((s) => s.includes(':not([data-theme|="contrast"])')), 'every :root rule leaves out High Contrast');
   for (const flat of ['.page', '.markdown-body', '.editor', 'textarea.editor', '.desk']) assert.ok(!css.includes(`${flat} {`) && !css.includes(`${flat},`), `${flat} stays flat`);
   // Every layer is worked out from the lightness of the text on the surface, so one rule serves light and dark themes alike
   // (and Sepia, Blue and Red, whose toolbar is dark under a light page), and nothing is a fixed white or black.
@@ -52,7 +52,7 @@ test('the Glass stylesheet steps aside in the same cases, and for less transpare
   assert.ok(!/!important/.test(css));
   const selectors = [...css.matchAll(/^\s*(:root\[data-surface="glass"\][^{]*)\{/gm)].map((m) => m[1]);
   assert.ok(selectors.length >= 4);
-  assert.ok(selectors.every((s) => s.includes(':not([data-theme="contrast"])')), 'every :root rule leaves out High Contrast');
+  assert.ok(selectors.every((s) => s.includes(':not([data-theme|="contrast"])')), 'every :root rule leaves out High Contrast');
   for (const flat of ['.markdown-body', '.editor', '.desk']) assert.ok(!css.includes(`${flat} {`) && !css.includes(`${flat},`), `${flat} is left alone`);
   const page = css.match(/^ {4}\.page \{[^}]*\}/m)[0];
   assert.ok(!/gradient|--g-/.test(page), 'the page is frosted, as before, with no sheen on it');

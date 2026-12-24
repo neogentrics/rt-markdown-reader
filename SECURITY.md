@@ -234,9 +234,15 @@ Markdown files are treated as **untrusted input**:
   starts and removes it when it stops. Requests without the token are dropped.
 - **Limited reach.** Only Markdown documents open in a tab or in the open folder. Paths are checked in the app, not
   by Claude's side. Password-locked documents are refused, and aren't listed.
-- **No writing.** `suggest_edit` shows the change in the app. Nothing is written until the person accepts it, and
-  accepting goes through the normal edit permission, with a backup and a History copy. The text to replace must
-  appear exactly once, so a change can't land in the wrong place.
+- **No rewriting without you.** `suggest_edit` shows the change in the app. Nothing is written until the person
+  accepts it, and accepting goes through the normal edit permission, with a backup and a History copy. The text to
+  replace must appear exactly once, so a change can't land in the wrong place.
+- **What it may do on its own (since 3.26):** create new files, move and rename, highlight, bookmark, export to a new
+  file, and start commands from a fixed list. All of it stays inside the open folder or the open tabs; a link or
+  junction that leads out is refused. There is no delete tool, and nothing is ever written over (moving a file does
+  rewrite the links that point to it, keeping the earlier text in History). Password-locked documents, and folders
+  that hold them, are not moved. Commands for settings, keys, permissions, passwords, sync, add-ons, running code and
+  quitting are not on the list.
 - **Claude Desktop's settings** are changed only when you click *Add to Claude Desktop*. Other entries are kept, the
   earlier file is saved as `.bak`, and a file that can't be read is left alone.
 - **Claude Code** is run with `--tools ""`, without your settings or other connectors, and in a temporary folder. The

@@ -38,7 +38,8 @@ test('readMarkdown strips BOM and produces a base URL for images', async () => {
 
 test('settings are validated and clamped', () => {
   const s = sanitize({ theme: 'neon', fontScale: 9, pageWidth: 'wide', recent: ['a', 5], showToc: false });
-  assert.equal(s.theme, 'system');
+  assert.equal(s.theme, 'light');
+  assert.equal(s.mode, 'auto');
   assert.equal(s.fontScale, 1.8);
   assert.equal(s.pageWidth, 'wide');
   assert.deepEqual(s.recent, ['a']);

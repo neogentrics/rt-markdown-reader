@@ -17,7 +17,7 @@
    main ones are the accent, so this one takes a third hue. Same lightness, so it stands off the bar as they do.
    High Contrast and forced colours keep their own. */
 @media screen and (forced-colors: none) {
-  :root:root[data-theme]:not([data-theme="contrast"]) #btn-apps {
+  :root:root[data-theme]:not([data-theme|="contrast"]) #btn-apps {
     --btn-fill: light-dark(oklch(from var(--btn-base, var(--desk)) var(--btn-deep, 0.51) 0.17 calc(h + 260)), oklch(from var(--btn-base, var(--desk)) 0.87 0.11 calc(h + 300)));
     --btn-ink: light-dark(#ffffff, oklch(from var(--btn-base, var(--desk)) 0.2 0.05 calc(h + 300)));
   }

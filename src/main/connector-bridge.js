@@ -11,6 +11,13 @@ const PROTOCOLS = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const NOT_RUNNING = 'RT Markdown Reader isn’t reachable. Open the app and turn on Connect Claude under Edit → AI Assist.';
 
 const pathArg = { path: { type: 'string', description: 'The document’s full path, as list_documents shows it.' } };
+const str = (description) => ({ type: 'string', description });
+/** One tool's definition. Every property is required unless `required` says otherwise. */
+function tool(name, description, properties, required = Object.keys(properties)) {
+  return { name, description, inputSchema: { type: 'object', properties, ...(required.length ? { required } : {}) }, annotations: { destructiveHint: false } };
+}
+const readTool = (name, description, properties, required) => ({ ...tool(name, description, properties, required), annotations: { readOnlyHint: true } });
+
 const TOOLS = [
   {
     name: 'list_documents',
@@ -50,6 +57,24 @@ const TOOLS = [
       required: ['path', 'old_text', 'new_text'],
     },
   },
+  tool('open_document', 'Open a document in the app, in front of the person.', pathArg),
+  tool('create_document', 'Create a new Markdown document inside a folder that is open in the app. It never writes over a file.',
+    { path: str('The full path for the new document, ending in .md.'), text: str('What goes in it.') }, ['path']),
+  tool('move', 'Move or rename a document or a folder inside the open folders. Links to it, and the links in it, are updated. Nothing is deleted or written over.',
+    { path: str('The full path of the document or folder now.'), new_path: str('The full path it should have.'), update_links: { type: 'boolean', description: 'Update links to and in what moves (default true).' } }, ['path', 'new_path']),
+  tool('add_highlight', 'Highlight words in a document, with an optional note.',
+    { ...pathArg, quote: str('The words to highlight, as they read on the page.'), note: str('A note to keep with it.'), color: { type: 'string', enum: ['yellow', 'green', 'blue', 'pink'] } }, ['path', 'quote']),
+  tool('bookmark_document', 'Bookmark a document.', pathArg),
+  tool('export_document', 'Export a document as a new file: pdf, docx, html, txt, epub, slides (a PDF) or pptx. It is saved beside the document unless save_to is given, and never over a file.',
+    { ...pathArg, format: { type: 'string', enum: ['pdf', 'docx', 'html', 'txt', 'epub', 'slides', 'pptx'] }, save_to: str('Optional full path for the new file, inside an open folder or beside the document.') }, ['path', 'format']),
+  readTool('list_versions', 'List the earlier versions the app has kept of a document.', pathArg),
+  readTool('read_version', 'Read one earlier version of a document.', { ...pathArg, id: str('The version’s id, from list_versions.') }, ['path', 'id']),
+  readTool('folder_report', 'Report on the open folders: broken links, tasks or tags.', { kind: { type: 'string', enum: ['links', 'tasks', 'tags'] } }),
+  readTool('backlinks', 'List the documents that link to this one.', pathArg),
+  readTool('check_writing', 'Run the app’s writing-pattern check on a document.', pathArg),
+  readTool('list_commands', 'List the app’s own commands that run_command can start: sending, publishing, printing, presenting, reading aloud, AI actions, views and more.', {}),
+  tool('run_command', 'Start one of the app’s commands, as if chosen from its menu. Windows it opens are for the person to finish: for example, they press Send or Publish.',
+    { command: str('A command id from list_commands.'), ...pathArg }, ['command']),
 ];
 
 function version() {

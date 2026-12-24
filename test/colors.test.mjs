@@ -108,7 +108,7 @@ function stops(text, theme) {
 const LISTED = JSON.parse(fs.readFileSync(new URL('../src/renderer/shared/theme/themes.json', import.meta.url), 'utf8')).themes.filter((t) => !t.flat).map((t) => t.id);
 test('the list has the ten the app always had, and more', () => {
   assert.ok(LISTED.length >= 25);
-  for (const id of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow']) assert.ok(LISTED.includes(id), id);
+  for (const id of ['light', 'sepia', 'mist', 'dark', 'forest', 'plum', 'blue', 'red', 'yellow']) assert.ok(LISTED.includes(id), id);
 });
 for (const theme of LISTED) {
   test(`${theme}: what's on the panels can be read everywhere the colour runs`, () => {
@@ -157,7 +157,7 @@ test('custom theme: filled buttons are exactly your colour, with text that can b
     assert.ok(contrast(on, accent) >= 4.5, `text on ${accent}`);
   }
   assert.doesNotMatch(appCss({ panel: '#12355b' }), /--accent-fill/, 'no colour chosen: the theme keeps its own');
-  assert.match(appCss({ accent: '#c2255c' }), /:not\(\[data-theme="contrast"\]\) \{ --accent-fill/, 'High Contrast keeps its own');
+  assert.match(appCss({ accent: '#c2255c' }), /:not\(\[data-theme\|="contrast"\]\) \{ --accent-fill/, 'High Contrast keeps its own');
 });
 
 test('custom theme: a colour that already reads on a panel isn\'t changed', () => {
@@ -183,5 +183,5 @@ test('custom theme: buttons on the page keep readable text, whatever the theme g
     assert.ok(contrast(on, accent) >= 4.5, accent);
   }
   assert.match(appCss({ accent: '#2b8a3e' }), /:root\[data-theme="blue"\] :is\(\.toolbar, \.tabstrip, \.sidebar\) \{ --accent:/);
-  assert.doesNotMatch(appCss({ accent: '#2b8a3e' }), /data-theme="contrast"\] :is/);
+  assert.doesNotMatch(appCss({ accent: '#2b8a3e' }), /data-theme\|="contrast"\] :is/);
 });
