@@ -64,6 +64,24 @@ Any program running as this person can write one of these files, so before **sta
 is one of the suite's own, that `launch` is a full path on this computer (never one such as `\\server\share`) to a real
 program, and start it with no arguments and no shell, and only because the person just asked.
 
+## Shared themes
+
+A person's own themes are kept once, in `themes/<id>.json` in the same folder, so every app can offer them. The file is
+RT Press's:
+
+```json
+{ "kind": "recon-towers-theme", "format": 1, "name": "Harbour", "accent": "#1f6f8b", "panel": "#123042", "background": "#f4f7f9", "bodyFont": "Literata", "headingFont": "Inter", "codeFont": "JetBrains Mono" }
+```
+
+- `<id>` is lowercase letters, numbers and hyphens, at most 64 characters.
+- `kind`, `format` and `name` are needed, with at least one of the colours (`accent`, `panel`, `background`, as `#rrggbb`)
+  or fonts (`bodyFont`, `headingFont`, `codeFont`, a font's name). Nothing else is allowed, and a file is at most 4 KB.
+- A `panel` colour has to carry words: at least 6.5:1 against white, or 5.3:1 against black, whichever reads better.
+- Any program running as this person can write there, so read each file as a stranger's: pass over one that doesn't fit,
+  and never delete it. Saving a theme under the same name replaces it, and never writes over another theme's file.
+
+RT Press and RT Audio Studio 1.8 use this folder. RT Markdown Reader doesn't yet.
+
 ## Talking to an app
 
 Connect to the endpoint and send one JSON object per line, in UTF-8. Each line gets one line back, with the same `id`:
@@ -96,7 +114,7 @@ A line can be at most 8 MB. Show `message` to the person if you need to; decide 
 
 ## Methods
 
-Every app implements the four below: `hello`, `pair`, `open_document` and `unlink`. `status` is an addition: an app that doesn't have it answers `unknown_method`, and the caller carries on without it.
+Every app implements the four below: `hello`, `pair`, `open_document` and `unlink`. `status` and `appearance` are additions: an app that doesn't have one answers `unknown_method`, and the caller carries on without it.
 
 ### `hello`
 
@@ -207,6 +225,32 @@ open. Show the line as plain text: it's another program's claim.
 
 RT Markdown Reader answers `open` with the **file name** of the saved document in front, `busy` while it's exporting audio, and
 `idle` when the document in front is unsaved or password-locked, or none is open.
+
+### `appearance`
+
+Linked apps can follow each other's theme. When a person changes the theme, look or colour-safe setting in one, it tells
+the linked apps that are running:
+
+```json
+{ "id": 10, "method": "appearance", "params": { "app": "rt-audio-studio", "key": "…", "theme": "dark", "surface": "glass", "crystal": false, "colorSafe": true } }
+```
+
+| Field | What it is |
+|---|---|
+| `theme` | A shared theme's id from `recon-theme`, or `system`. |
+| `surface` | The look, such as `solid`, `metallic`, `glass` or `crystal`. |
+| `crystal` | `true` for Crystal's blue version, with the Crystal look. |
+| `colorSafe` | `true` for the colour-safe colours. |
+
+Returns `{ "applied": true }`, or `{ "applied": false }` when nothing was taken.
+
+- For a linked app only (it needs the key).
+- The app receiving it changes only the values it knows, and leaves the rest as they are.
+- It never passes a change on, so two apps can't send it back and forth.
+- Each app that has this offers *Change theme, look and colour-safe together with linked apps* in
+  *Preferences → Appearance*, on by default. Off means it neither sends nor follows.
+
+RT Audio Studio 1.8 has it. RT Markdown Reader doesn't yet, and answers `unknown_method`.
 
 ### `unlink`
 

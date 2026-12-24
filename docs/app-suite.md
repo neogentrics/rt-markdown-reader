@@ -219,7 +219,7 @@ One table, so no app promises a button that the other end can't answer. The owne
 | Recon Browser | 1.10.0 | Research clips (`open_document` with `kind: "research"`), built by `src/main/clip-builder.js` and sent by `src/main/app-link.js` | Documents (`markdown`, `text`) | Sends no other kind |
 | RT Author Desk | 1.2.0 | Nothing yet | Nothing yet | It finds installed apps (`src/main/installed.js`); no document exchange is built |
 | RT Press | 0.1.0-alpha.0 (pre-release, 2026-11-23) | Nothing yet | Nothing yet | No App Link code yet. The app itself has a working window for import, set, check and preview. The `kinds` proposal is in its roadmap (v1.7), waiting for the owner |
-| RT Audio Studio | 0.0.0 | Nothing yet | Nothing yet | Design only; building is paused |
+| RT Audio Studio | 1.8 (not yet released) | No documents. Its theme, look and colour-safe setting (`appearance`) | Documents (`markdown`, `text`). `kinds` is `["chapter"]`: a chapter opens in the teleprompter, shown and not saved | Not tried with a real RT Story Tracker (noted 2026-12-24) |
 
 ## Apps say what they do with each kind
 
