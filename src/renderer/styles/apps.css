@@ -42,6 +42,7 @@
 /* A tight window: the same buttons, as tall, a little closer together. */
 .tb-right.snug { gap: 1px; }
 .tb-right.snug .tb-btn:not(#btn-save, #btn-edit) { min-width: 28px; padding: 0 4px; }
+:root[data-surface="neon"] .tb-right.snug .tb-btn:not(#btn-save, #btn-edit) { padding: 0 8px; }   /* Neon's lit rim is drawn inside the pill: a name needs room clear of it */
 .tb-right.compact { gap: 1px; }
 .tb-right.compact .tb-btn { height: 28px; min-width: 28px; padding: 0 5px; gap: 4px; }
 .tb-right.compact .tb-btn svg { width: 16px; height: 16px; }

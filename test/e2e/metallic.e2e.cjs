@@ -320,7 +320,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.evaluate(() => {
       const s = document.createElement('style');
       s.id = 'm-bad';
-      s.textContent = ':root:root:root:root[data-surface="metallic"] :is(.toolbar, .tabstrip, .tab) { --m-top: #fff; --m-top-2: #fff; --m-low: #fff; --m-band: #fff; }';   // :root repeated, to outweigh the finish's own
+      s.textContent = ':root:root:root:root[data-surface="metallic"] :is(.toolbar, .tabstrip, .tab, .tb-btn) { background: #fff !important; color: #fff !important; }';   // :root repeated, to outweigh the finish
       document.head.append(s);
     });
     const caught = await readable({ 'toolbar buttons': '.toolbar .tb-btn:not(.tb-primary)', 'tabs': '.tab' });

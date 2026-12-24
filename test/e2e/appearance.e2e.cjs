@@ -81,7 +81,7 @@ function ask(endpoint, method, params = {}) {
   await step('a change the person makes is sent to the linked app', async () => {
     await set({ theme: 'sepia' });
     await until(() => got.length === 1, 'sent');
-    assert.deepEqual(got[0], { app: 'rt-markdown-reader', key, theme: 'sepia', surface: 'glass', crystal: false, colorSafe: true });
+    assert.deepEqual(got[0], { app: 'rt-markdown-reader', key, theme: 'sepia', mode: 'light', surface: 'glass', crystal: false, colorSafe: true });
     await set({ fontScale: 1.2 });
     await win.waitForTimeout(700);
     assert.equal(got.length, 1, 'other settings aren’t sent');
