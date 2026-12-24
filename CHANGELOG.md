@@ -6,6 +6,18 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.25.1] - 2026-12-24
+
+### In short
+- **Pop-ups use the window.** Preferences, Help, Theme, About, Add-ons and Apps grow with it and are one size.
+- **Small fixes:** colour dots react to the pointer, Undo says when there's nothing to undo, and the app's name is no longer repeated inside the window.
+
+### Fixed
+- Preferences, Help, Customize Theme, About, Add-ons and Apps stayed one small size in a large window.
+- The colour swatches in Customize Theme didn't change under the pointer.
+- Undo and Redo with nothing to undo or redo did nothing and said nothing.
+- The app's name showed in the toolbar and on the start screen as well as in the title bar.
+
 ## [3.25.0] - 2026-12-24
 
 ### In short

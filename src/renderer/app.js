@@ -523,7 +523,7 @@ function updateChrome() {
   editMode?.refresh();
   if (!has) {
     document.title = 'RT Markdown Reader';
-    els.title.querySelector('.tb-title-name').textContent = 'RT Markdown Reader';
+    els.title.querySelector('.tb-title-name').textContent = '';
     els.title.title = '';
     els.meta.textContent = '';
     els.back.disabled = true;

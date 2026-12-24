@@ -249,3 +249,15 @@ kbd {
 .saved-theme { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; overflow-wrap: anywhere; padding: 4px 10px; border: 1px solid var(--chrome-border); border-radius: 999px; background: transparent; color: var(--text); font: inherit; cursor: pointer; }
 .saved-theme span { width: 12px; height: 12px; flex: none; border-radius: 50%; border: 1px solid var(--chrome-border); }
 #saved-theme-name { flex: 1; min-width: 0; padding: 7px 10px; border: 1px solid var(--chrome-border); border-radius: 8px; background: var(--page); color: var(--text); font: inherit; }
+
+/* ---------- the main pop-ups take their size from the window, and match each other */
+dialog:is(.prefs-dlg, .help-dlg, .theme-dlg, .about-dlg, .addons-dlg, .apps-dlg) {
+  box-sizing: border-box; width: clamp(720px, 70vw, 1400px); height: clamp(540px, 80vh, 1000px);
+  max-width: calc(100vw - 32px); max-height: calc(100vh - 32px);
+}
+dialog:is(.prefs-dlg, .theme-dlg, .about-dlg, .addons-dlg, .apps-dlg)[open] { display: flex; flex-direction: column; }
+dialog:is(.prefs-dlg, .theme-dlg, .about-dlg, .addons-dlg, .apps-dlg)[open] > * { flex-shrink: 0; }
+dialog:is(.prefs-dlg, .theme-dlg, .about-dlg, .addons-dlg, .apps-dlg)[open] > .grants-actions { margin-top: auto; }
+.prefs-dlg[open] > .prefs-body { flex: 1 0 auto; }
+.prefs-pane { max-width: 820px; }
+.welcome h1.welcome-sub { font-size: 20px; margin: 16px 0 26px; }

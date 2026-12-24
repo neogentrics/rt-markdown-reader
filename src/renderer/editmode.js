@@ -464,7 +464,8 @@ export function createEditMode(ctx) {
     const b = e.target.closest('button[data-cmd]');
     const tab = ctx.activeTab();
     if (!b || !tab?.editing) return;
-    if (b.dataset.cmd === 'table') editTable(tab); else tab.editor.run(b.dataset.cmd);
+    if (b.dataset.cmd === 'table') editTable(tab);
+    else if (!tab.editor.run(b.dataset.cmd) && /^(un|re)do$/.test(b.dataset.cmd)) ctx.toast(b.dataset.cmd === 'undo' ? 'Nothing to undo' : 'Nothing to redo');
   });
 
   // ---------------------------------------------------------------- editing permissions dialog

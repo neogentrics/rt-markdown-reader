@@ -57,7 +57,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.22](#v322--whats-new) | A What’s new window after an update | ✅ Released 2026-12-24 ([3.22.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.22.0)) |
 | [v3.23](#v323--suggestions-while-you-type) | Suggestions while you type | ✅ Released 2026-12-24 ([3.23.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.23.0)) |
 | [v3.24](#v324--add-on-gallery) | Add-on gallery | ✅ Released 2026-12-24 ([3.24.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.24.0)) |
-| [v3.25](#v325--ribbon-and-shared-looks) | A ribbon, and one look with the other apps | 🔨 Being built |
+| [v3.25](#v325--ribbon-and-shared-looks) | A ribbon, and one look with the other apps | ✅ Released 2026-12-24 ([3.25.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.25.0)) |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |

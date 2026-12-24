@@ -49,6 +49,7 @@ body.exporting #publish-go { opacity: .7; cursor: progress; }
 .accent-swatches { display: flex; gap: 8px; }
 .sw-accent { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--page); background: var(--c); cursor: pointer; box-shadow: 0 0 0 1px var(--rule-strong); }
 .sw-accent.none { background: linear-gradient(135deg, var(--page) 45%, #dc2626 45%, #dc2626 55%, var(--page) 55%); }
+.sw-accent:hover { transform: scale(1.18); box-shadow: 0 0 0 2px var(--text-soft); }
 .sw-accent.active { box-shadow: 0 0 0 2px var(--heading); }
 .accent-pick { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-soft); cursor: pointer; }
 .accent-pick input { width: 30px; height: 26px; padding: 0; border: 1px solid var(--rule-strong); border-radius: 6px; background: none; cursor: pointer; }
