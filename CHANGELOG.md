@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.24.0] - 2026-12-24
+
+### In short
+- **Add-on gallery.** Find add-ons from inside the app: View → Add-ons… → Browse Add-ons….
+
+### Added
+- **Add-on gallery** in the Add-ons window. The list is read from this project’s page on GitHub, only when you open it.
+  Each download is checked against the list, and you approve what it does before it is installed.
+
 ## [3.23.0] - 2026-12-24
 
 ### In short

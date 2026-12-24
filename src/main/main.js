@@ -38,6 +38,7 @@ const claudeCode = require('./claude-code');
 const ABOUT_WEBSITE = 'https://recontowers.com/projects/neo-markdown-reader/';
 const i18n = require('./i18n');
 const addons = require('./addons');
+const gallery = require('./gallery');
 const { Updater, RELEASES_URL } = require('./updater');
 const { refusePortable } = require('./core/system-check/system-check');
 const crashGuard = require('./crash-guard');
@@ -1860,6 +1861,14 @@ async function runAddon(id, rel, input, timeoutMs) {
   try { return JSON.parse(res.result ?? 'null'); } catch { throw new Error('The add-on gave an answer the app can’t use.'); }
 }
 
+/** The contents of a .nmraddon / .zip. */
+function readAddonBytes(bytes) {
+  let entries;
+  try { entries = publish.exportTools(ROOT).unzipAddon(bytes); } catch (err) { return { error: err.message || 'That isn’t an add-on package.' }; }
+  const pkg = addons.packageFiles(entries);
+  return pkg.error ? pkg : addons.checkPackage(pkg.files);
+}
+
 /** Read an add-on package the reader chose: a .nmraddon / .zip, or an addon.json in a folder. */
 async function readAddonPackage(file) {
   const stat = await fs.promises.stat(file);
@@ -1876,16 +1885,17 @@ async function readAddonPackage(file) {
     }
     return addons.checkPackage(files);
   }
-  let entries;
-  try { entries = publish.exportTools(ROOT).unzipAddon(await fs.promises.readFile(file)); } catch (err) { return { error: err.message || 'That isn’t an add-on package.' }; }
-  const pkg = addons.packageFiles(entries);
-  return pkg.error ? pkg : addons.checkPackage(pkg.files);
+  return readAddonBytes(await fs.promises.readFile(file));
 }
 
 async function installAddon(st) {
   const res = await dlg.showOpenDialog(st.win, { title: 'Install Add-on', properties: ['openFile'], filters: [{ name: 'Add-on', extensions: ['nmraddon', 'zip', 'json'] }] });
   if (res.canceled || !res.filePaths[0]) return { canceled: true };
-  const pkg = await readAddonPackage(res.filePaths[0]);
+  return approveAddon(st, await readAddonPackage(res.filePaths[0]));
+}
+
+/** Show what a checked package does, and install it if the reader agrees. */
+async function approveAddon(st, pkg) {
   if (pkg.error) return { error: `That add-on can’t be installed: ${t(pkg.error)}` };
   const m = pkg.manifest;
   const old = addonStore.get(m.id);
@@ -1900,6 +1910,25 @@ async function installAddon(st) {
   if (settings.get().addonsOff.includes(m.id)) settings.update({ addonsOff: settings.get().addonsOff.filter((x) => x !== m.id) });
   broadcastSettings();
   return { ok: true, id: m.id };
+}
+
+/** The gallery's entries, each marked new, update or installed. Read only when the reader asks. */
+let galleryList = [];
+async function addonGallery() {
+  const res = await gallery.readGallery(net.fetch);
+  if (res.error) return { error: t(res.error) };
+  galleryList = res.addons;
+  return { addons: res.addons.map((a) => ({ id: a.id, name: a.name, version: a.version, author: a.author, description: a.description, status: gallery.status(a, addonStore.get(a.id)?.manifest.version) })) };
+}
+
+async function installFromGallery(st, id) {
+  const entry = galleryList.find((a) => a.id === id);
+  if (!entry) return { error: 'invalid' };
+  const got = await gallery.fetchPackage(net.fetch, entry);
+  if (got.error) return { error: t(got.error) };
+  const pkg = readAddonBytes(got.bytes);
+  if (!pkg.error && (pkg.manifest.id !== entry.id || pkg.manifest.version !== entry.version)) return { error: t(gallery.BAD_DOWNLOAD) };
+  return approveAddon(st, pkg);
 }
 
 // ---------------------------------------------------------------- IPC
@@ -3668,6 +3697,8 @@ function registerIpc() {
   ipcMain.handle('voice:cancel', () => voices.cancelSpeech());
   ipcMain.handle('addons:list', () => addonInfo());
   ipcMain.handle('addons:install', async (e) => { const st = stateFor(e); return st ? installAddon(st) : { error: 'invalid' }; });
+  ipcMain.handle('addons:gallery', () => addonGallery());
+  ipcMain.handle('addons:gallery-install', async (e, id) => { const st = stateFor(e); return st && isStr(id, 40) ? installFromGallery(st, id) : { error: 'invalid' }; });
   ipcMain.handle('addons:set-enabled', (_e, id, on) => {
     if (!isStr(id, 40) || !addonStore?.get(id)) return addonInfo();
     const off = settings.get().addonsOff.filter((x) => x !== id);

@@ -227,6 +227,8 @@ contextBridge.exposeInMainWorld('reader', {
   // add-ons (3.0)
   addonsList: invoke('addons:list'),
   addonsInstall: invoke('addons:install'),
+  addonsGallery: invoke('addons:gallery'),
+  addonsGalleryInstall: invoke('addons:gallery-install'),
   addonsSetEnabled: invoke('addons:set-enabled'),
   addonsRemove: invoke('addons:remove'),
   addonRender: invoke('addons:render'),

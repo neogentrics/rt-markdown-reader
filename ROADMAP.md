@@ -55,8 +55,8 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.20](#v320--closing-never-loses-work-and-alignment) | Closing never loses work, alignment | ✅ Released 2026-12-23 ([3.20.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.20.0)) |
 | [v3.21](#v321--a-shorter-toolbar) | A shorter toolbar, with one Search button | ✅ Released 2026-12-23 ([3.21.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.21.0)) |
 | [v3.22](#v322--whats-new) | A What’s new window after an update | ✅ Released 2026-12-24 ([3.22.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.22.0)) |
-| [v3.23](#v323--suggestions-while-you-type) | Suggestions while you type | 🔨 Being released |
-| [v3.24](#v324--add-on-gallery) | Add-on gallery | Planned |
+| [v3.23](#v323--suggestions-while-you-type) | Suggestions while you type | ✅ Released 2026-12-24 ([3.23.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.23.0)) |
+| [v3.24](#v324--add-on-gallery) | Add-on gallery | 🔨 Being built |
 | [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |

@@ -149,6 +149,12 @@ isn't installed and the reader is told which pair is too faint:
 
 A colour you leave out comes from the light or dark theme underneath.
 
+## The gallery
+
+*View → Add-ons… → Browse Add-ons…* lists the add-ons in this repository’s [gallery](../gallery/). To put one there,
+add its folder to `samples/addons/`, run `node scripts/gallery-build.mjs` and send a pull request. The app checks each
+download against the size and SHA-256 in `gallery/catalogue.json`, and asks before installing, as for a file.
+
 ## Trying it out
 
 1. Zip the folder and install it from *Preferences → Appearance → Add-ons…*.
