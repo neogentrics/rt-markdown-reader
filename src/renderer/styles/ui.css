@@ -224,3 +224,15 @@ kbd {
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
   :root:not([data-surface="solid"]):not([data-theme="contrast"]) :is(.desk, .desk2) { background: transparent; }
 }
+
+/* Two faults of the shared looks in recon-theme 0.8.0, put right here until they are fixed there.
+   1. They work out the stronger quiet colours once, for the whole window, so a menu that hangs from a dark bar (the theme
+      menu in Sepia) got the page's dark words. Work them out again on each bar, from the bar's own colours. */
+:root[data-surface] :is(.toolbar, .tabstrip, .sidebar) {
+  --m-muted: color-mix(in oklab, var(--muted) 70%, var(--text));
+  --g-muted: color-mix(in oklab, var(--muted) 55%, var(--text));
+  --g-soft: color-mix(in oklab, var(--text-soft) 70%, var(--text));
+  --g-link: color-mix(in oklab, var(--link, var(--accent)) 78%, var(--text));
+}
+/* 2. Over Glass's brighter glows the Git box's quiet hint in the side panel falls just short of 4.5:1 (dark theme: 4.21). */
+:root[data-surface="glass"]:not([data-theme="contrast"]) .sidebar .git-hint:not(.git-why) { color: var(--text-soft); }
