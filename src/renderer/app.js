@@ -43,6 +43,7 @@ import { createTourUi } from './tour-ui.js';
 import { createPrefsUi } from './prefs-ui.js';
 import { createAppsUi } from './apps-ui.js';
 import { createToolbarUi } from './toolbar-ui.js';
+import { createRibbonUi } from './ribbon-ui.js';
 import { createHelpUi } from './help-ui.js';
 import { createWritingUi } from './writing-ui.js';
 import { createPhrasesUi } from './phrases-ui.js';
@@ -113,6 +114,7 @@ let tourUi = null;
 let prefsUi = null;
 let appsUi = null;
 let toolbarUi = null;
+let ribbonUi = null;
 let helpUi = null;
 const uiText = createUiTranslator();
 
@@ -1042,7 +1044,8 @@ api.onLinkDocument(async ({ from, name, content, pictures }) => {
   toast(`Sent from ${from}`);
 });
 
-api.onCommand(({ cmd, arg, to }) => {
+/** What the menus, the ribbon and the command palette ask for. */
+function runCommand({ cmd, arg, to }) {
   const target = Number.isInteger(arg) && arg >= 0 ? tabs[arg] : activeTab();
   switch (cmd) {
     case 'find': openFind(); break;
@@ -1079,6 +1082,7 @@ api.onCommand(({ cmd, arg, to }) => {
     case 'grants': editMode.showGrants(); break;
     // organizing (v1.3)
     case 'quick-open': palette.open(); break;
+    case 'open-folder': api.openFolder(); break;
     case 'find-in-folder': sidebar.findInFolder(); break;
     case 'replace-in-folder': sidebar.replaceInFolder(); break;
     case 'panel-history': showSidebar(); sidebar.show('history'); break;
@@ -1166,7 +1170,8 @@ api.onCommand(({ cmd, arg, to }) => {
     case 'rename-doc': notesUi.rename(target || activeTab()); break;
     default: break;
   }
-});
+}
+api.onCommand(runCommand);
 
 function showSidebar() {
   writingUi?.makeRoom();            // on a narrow window Writing Patterns is in its place
@@ -1300,6 +1305,7 @@ function applySettings(s) {
   if (activeTab()) updateBookmarkButton();
   if (prevTheme && prevTheme !== root.dataset.theme && (prevTone !== root.dataset.tone)) for (const t of tabs) renderMermaid(t.el, true);
   themeUi?.apply(s.brand || {});
+  ribbonUi?.apply(s);          // first: while the ribbon is on, the toolbar leaves its buttons alone
   toolbarUi?.apply(s.toolbar);
 }
 
@@ -1567,6 +1573,7 @@ addonsUi = createAddonsUi({
 aboutUi = createAboutUi({ api, toast });
 connectorUi = createConnectorUi({ api, toast, isDirty: (p) => tabs.some((t) => t.dirty && t.doc.path && samePath(t.doc.path, p)) });
 toolbarUi = createToolbarUi({ api, settings: () => settings, openPreferences: (pane) => prefsUi.open(pane) });
+ribbonUi = createRibbonUi({ api, run: runCommand, openPreferences: () => prefsUi.open(), openHelp: () => helpUi.open(), mac: /Mac/.test(navigator.platform), changed: () => toolbarUi.apply(settings.toolbar) });
 tourUi = createTourUi({ api, activeTab, openGuide: () => helpUi.open('ai'), reveal: (target) => toolbarUi.reveal(target) });
 syncUi = createSyncUi({
   api, toast,

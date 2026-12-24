@@ -1,12 +1,12 @@
 /* ---------- tab strip */
 .tabstrip {
-  position: fixed; top: 52px; left: 0; right: 0; height: 38px; z-index: 19;
+  position: fixed; top: var(--bar-h, 52px); left: 0; right: 0; height: 38px; z-index: 19;
   display: none; align-items: flex-end; gap: 4px; padding: 0 8px;
   background: var(--tabstrip-fill); border-bottom: 1px solid var(--chrome-border);
 }
 body.has-doc .tabstrip { display: flex; }
-body.has-doc .layout { top: 90px; }
-body.has-doc .find-bar { top: 98px; }
+body.has-doc .layout { top: calc(var(--bar-h, 52px) + 38px); }
+body.has-doc .find-bar { top: calc(var(--bar-h, 52px) + 46px); }
 .tabs { display: flex; align-items: flex-end; gap: 2px; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; flex: 0 1 auto; height: 100%; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab {
@@ -31,7 +31,7 @@ body.tab-dragging, body.tab-dragging * { cursor: grabbing !important; user-selec
 .tab-scroll:hover:not(:disabled), .tab-all:hover { background: var(--btn-hover); color: var(--heading); }
 .tab-scroll:disabled { opacity: .3; cursor: default; }
 .tab-scroll svg, .tab-all svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.popover.tab-list { position: fixed; top: 90px; right: 8px; width: min(420px, calc(100vw - 16px)); max-height: min(70vh, calc(100vh - 110px)); overflow-y: auto; padding: 6px; z-index: 40; }
+.popover.tab-list { position: fixed; top: calc(var(--bar-h, 52px) + 38px); right: 8px; width: min(420px, calc(100vw - 16px)); max-height: min(70vh, calc(100vh - var(--bar-h, 52px) - 58px)); overflow-y: auto; padding: 6px; z-index: 40; }
 .tab-list-row { display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 7px; background: transparent; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
 .tab-list-row:hover, .tab-list-row:focus-visible { background: var(--btn-hover); }
 .tab-list-row[aria-current] .tab-list-name { font-weight: 700; color: var(--accent); }

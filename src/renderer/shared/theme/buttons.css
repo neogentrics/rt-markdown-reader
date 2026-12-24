@@ -36,7 +36,7 @@
     }
     .tb-btn:not(.tb-primary, :disabled):hover,
     &:where([data-app="story-tracker"]) :is(.room-header, .library-bar) :is(.bar-button:not(.in-menu), .bar-primary):not(:disabled):hover,
-    &:where([data-app="story-tracker"]) :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet, :disabled):hover { filter: brightness(1.1); }
+    &:where([data-app="story-tracker"]) :is(.column-actions, .format-bar, .page-find, .dialog-actions, .prefs-foot) button:not(.primary, .quiet, :disabled):hover { filter: brightness(1.05); }     /* no more: under white words it takes contrast away */
     /* held down: ringed in its words' colour */
     .tb-btn[aria-pressed="true"]:not(.tb-primary, :disabled),
     &:where([data-app="story-tracker"]) .format-bar button[aria-pressed="true"]:not(:disabled) { box-shadow: inset 0 0 0 2px var(--btn-ink), inset 0 3px 6px rgb(0 0 0 / 0.3); }

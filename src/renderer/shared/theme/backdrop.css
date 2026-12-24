@@ -18,12 +18,19 @@
    test/looks/looks.e2e.cjs measures both, on every theme: the words on it, and how far each look is from Solid and from the others. */
 
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  /* the quieter words, a shade stronger; worked out here from the theme's own, and taken up by the surfaces below */
-  :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]) {
+  /* the quieter words, a shade stronger; worked out here from the theme's own, and taken up by the surfaces below.
+     Once for the window and once in each bar: a bar has colours of its own, often light words on a dark bar over a light page, and what sits
+     inside it (a card, a menu) needs a shade made from those. */
+  :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]),
+  :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]) :is(.toolbar, .tabstrip, .sidebar),
+  :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]):where([data-app="story-tracker"]) :where(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments) {
     --look-muted: color-mix(in oklab, var(--muted) 45%, var(--text));
     --look-soft: color-mix(in oklab, var(--text-soft) 60%, var(--text));
     --look-link: color-mix(in oklab, var(--link, var(--accent)) 68%, var(--text));
   }
+  /* and the quiet words on the bars themselves. On what is in the bar, not on the bar: a colour can't be made from itself. */
+  :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]) :where(.toolbar, .tabstrip, .sidebar) > :where(:not(.toolbar, .tabstrip, .sidebar)),
+  :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]):where([data-app="story-tracker"]) :where(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments) > :where(:not(.room-header, .library-bar, .format-bar, .page-footer, .column:not(.page-column), .comments)) { --muted: var(--look-muted); }
 
   /* what every texture is made of, from the surface it is on: darker than a light one, lighter than a dark one. In a :where(), so the desk's and the page's own values below win. */
   :root:is([data-surface="metallic"], [data-surface="crystal"], [data-surface="neon"], [data-surface="matte"], [data-surface="retro"], [data-surface="holographic"], [data-surface="carbon"]):not([data-theme="contrast"]) :where(body, .screen, .page, .look-card, :where([data-app="story-tracker"]) .sheet) {
