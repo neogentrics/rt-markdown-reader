@@ -2,6 +2,8 @@
 // here; larger ones open their own window. Buttons run the same commands the menus used to, so anything
 // moved here can still be found with Find a Command and keeps its shortcut.
 
+import { familyOf } from './theme-picker.js';
+import { FAMILIES } from '../main/themes.js';
 import { cleanReading } from '../main/core/read-aloud/voice-tone.js';
 
 const $ = (id) => document.getElementById(id);
@@ -27,7 +29,9 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
     $('pref-git').checked = s.gitMarks !== false;
     $('pref-menubar').checked = !!s.showMenuBar;
     $('pref-menubar-row').hidden = info.mac;
-    $('pref-theme').value = s.theme;
+    $('pref-theme').value = familyOf(s.theme)?.id || '';          // an add-on's theme is none of them
+    $('pref-mode').value = s.mode || '';
+    $('pref-mode').disabled = !familyOf(s.theme);
     $('pref-font').value = s.font;
     $('pref-surface').value = s.surface;
     $('pref-layout').value = s.layout;
@@ -88,9 +92,14 @@ export function createPrefsUi({ api, settings, toast, refreshVoices, openHelp, s
 
   for (const t of tabs) t.onclick = () => show(t.dataset.pane);
   for (const b of dlg.querySelectorAll('[data-run]')) b.onclick = () => run(b.dataset.run);
-  for (const [id, key] of [['pref-language', 'language'], ['pref-theme', 'theme'], ['pref-font', 'font'], ['pref-surface', 'surface'], ['pref-layout', 'layout'], ['pref-width', 'pageWidth']]) {
+  for (const [id, key] of [['pref-language', 'language'], ['pref-mode', 'mode'], ['pref-font', 'font'], ['pref-surface', 'surface'], ['pref-layout', 'layout'], ['pref-width', 'pageWidth']]) {
     $(id).addEventListener('change', () => api.setSettings({ [key]: $(id).value }));
   }
+  $('pref-theme').addEventListener('change', () => {
+    const family = FAMILIES.find((f) => f.id === $('pref-theme').value);
+    const mode = settings().mode || 'light';
+    api.setSettings({ theme: family[mode === 'dark' ? 'dark' : 'light'], mode });
+  });
   $('pref-colorsafe').addEventListener('change', () => api.setSettings({ colorSafe: $('pref-colorsafe').checked }));
   $('pref-sharelook').addEventListener('change', () => api.setSettings({ shareLook: $('pref-sharelook').checked }));
   $('pref-restore').addEventListener('change', () => api.setSettings({ restoreSession: $('pref-restore').checked }));

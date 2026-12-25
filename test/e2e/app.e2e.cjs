@@ -150,7 +150,7 @@ const listedWindows = async (app, count, timeout = 30000) => {
   });
   await step('switches theme', async () => {
     await win.click('#btn-theme');
-    await win.click('#theme-picker [data-sec="colours"] [data-value="dark"]');
+    await win.click('#theme-picker [data-sec="mode"] [data-value="dark"]');
     await win.waitForFunction(() => document.documentElement.dataset.theme === 'dark');
   });
   await step('menu bar can be set to auto-hide', async () => {

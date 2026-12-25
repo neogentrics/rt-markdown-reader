@@ -191,7 +191,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.waitForFunction(() => !document.querySelector('#addons-list .addon-row'));
     assert.equal(fs.existsSync(path.join(profile, 'addons', 'neo-extras')), false);
     await win.waitForSelector(`${page} pre.code-block[data-lang="timeline"]`);
-    await waitSaved((s) => s.theme === 'system');
+    await waitSaved((s) => s.mode === 'auto' && !s.theme.startsWith('addon:'));
     await win.click('#addons-done');
   });
 

@@ -17,7 +17,7 @@
    main ones are the accent, so this one takes a third hue. Same lightness, so it stands off the bar as they do.
    High Contrast and forced colours keep their own. */
 @media screen and (forced-colors: none) {
-  :root:root[data-theme]:not([data-theme="contrast"]) #btn-apps {
+  :root:root[data-theme]:not([data-theme|="contrast"]) #btn-apps {
     --btn-fill: light-dark(oklch(from var(--btn-base, var(--desk)) var(--btn-deep, 0.51) 0.17 calc(h + 260)), oklch(from var(--btn-base, var(--desk)) 0.87 0.11 calc(h + 300)));
     --btn-ink: light-dark(#ffffff, oklch(from var(--btn-base, var(--desk)) 0.2 0.05 calc(h + 300)));
   }
@@ -42,6 +42,7 @@
 /* A tight window: the same buttons, as tall, a little closer together. */
 .tb-right.snug { gap: 1px; }
 .tb-right.snug .tb-btn:not(#btn-save, #btn-edit) { min-width: 28px; padding: 0 4px; }
+:root[data-surface="neon"] .tb-right.snug .tb-btn:not(#btn-save, #btn-edit) { padding: 0 8px; }   /* Neon's lit rim is drawn inside the pill: a name needs room clear of it */
 .tb-right.compact { gap: 1px; }
 .tb-right.compact .tb-btn { height: 28px; min-width: 28px; padding: 0 5px; gap: 4px; }
 .tb-right.compact .tb-btn svg { width: 16px; height: 16px; }

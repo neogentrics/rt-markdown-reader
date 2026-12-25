@@ -72,8 +72,8 @@ body.has-doc .toolbar::after { opacity: 1; }
 .find-count { font-size: 12px; color: var(--muted); min-width: 64px; text-align: right; padding-right: 4px; }
 ::highlight(nmr-find) { background-color: color-mix(in srgb, #f5c542 55%, transparent); color: inherit; }
 ::highlight(nmr-find-current) { background-color: #ff9632; color: #000; }
-:root[data-theme="contrast"] ::highlight(nmr-find) { background-color: Mark; color: MarkText; }
-:root[data-theme="contrast"] ::highlight(nmr-find-current) { background-color: Highlight; color: HighlightText; }
+:root[data-theme|="contrast"] ::highlight(nmr-find) { background-color: Mark; color: MarkText; }
+:root[data-theme|="contrast"] ::highlight(nmr-find-current) { background-color: Highlight; color: HighlightText; }
 
 /* ---------- layout */
 .layout { position: absolute; inset: var(--bar-h, 52px) 0 0 0; display: flex; }
@@ -211,6 +211,7 @@ kbd {
 
 /* The theme menu holds the shared picker (colours, look, typeface): wider than a plain menu, and it scrolls when it is taller than the window. */
 #theme-menu { width: min(26rem, 92vw); max-height: min(82vh, 44rem); overflow-y: auto; }
+#theme-picker { margin-top: 12px; }   /* the shared picker starts clear of the app's own links */
 
 /* Names beside the icons are on "when there is room", and there isn't (3.21). */
 .tb-right.unnamed .tb-name { display: none; }
@@ -222,7 +223,7 @@ kbd {
 
 /* Under a look the desk lets the window show through, so the look reaches all of it. */
 @media screen and (forced-colors: none) and (prefers-contrast: no-preference) {
-  :root:not([data-surface="solid"]):not([data-theme="contrast"]) :is(.desk, .desk2) { background: transparent; }
+  :root:not([data-surface="solid"]):not([data-theme|="contrast"]) :is(.desk, .desk2) { background: transparent; }
 }
 
 /* Two faults of the shared looks in recon-theme 0.8.0, put right here until they are fixed there.
@@ -235,7 +236,7 @@ kbd {
   --g-link: color-mix(in oklab, var(--link, var(--accent)) 78%, var(--text));
 }
 /* 2. Over Glass's brighter glows the Git box's quiet hint in the side panel falls just short of 4.5:1 (dark theme: 4.21). */
-:root[data-surface="glass"]:not([data-theme="contrast"]) .sidebar .git-hint:not(.git-why) { color: var(--text-soft); }
+:root[data-surface="glass"]:not([data-theme|="contrast"]) .sidebar .git-hint:not(.git-why) { color: var(--text-soft); }
 
 /* ---------- the ribbon (Preferences → Appearance → Layout) */
 .toolbar.has-ribbon { display: block; height: auto; padding: 0 6px; }

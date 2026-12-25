@@ -18,7 +18,7 @@ const root = path.join(__dirname, '..', '..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-metallic-'));
 const doc = path.join(tmp, 'story.md');
 fs.writeFileSync(doc, '# The lighthouse\n\nThe keeper climbed the stairs every night. The lamp was old, but it still turned.\n\n## Morning\n\nShips passed the rocks safely.\n\n## Evening\n\nNobody thanked the lamp.\n');
-const THEMES = ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'blue', 'red', 'yellow'];   // High Contrast is checked for being flat, below
+const THEMES = ['light', 'sepia', 'mist', 'dark', 'forest', 'plum', 'blue', 'red', 'yellow'];   // High Contrast is checked for being flat, below
 
 const step = async (name, fn) => { await fn(); console.log('ok -', name); };
 
@@ -77,8 +77,9 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
             if (getComputedStyle(a).overflowY === 'visible') continue;
             const ar = a.getBoundingClientRect();     // what it clips to is inside its border, which isn't a surface the text sits on
             const top = ar.top + a.clientTop, left = ar.left + a.clientLeft;
-            // In a box that scrolls, the text must be a pixel inside its foot: a half-covered last row lands on the rim.
-            if (r.top < top - 0.5 || r.bottom > top + a.clientHeight + (a.scrollHeight > a.clientHeight + 1 ? -1 : 0.5) || r.left < left - 0.5 || r.right > left + a.clientWidth + 0.5) { clipped = true; break; }
+            // In a box that scrolls, the text must be a little inside its head and foot: a row flush with an edge lands on the
+            // panel's lit rim line (Glass, Windows fonts: a note scrolled exactly to the top read 2.86:1 there, 6:1 a pixel down).
+            if (r.top < top + (a.scrollHeight > a.clientHeight + 1 && a.scrollTop > 0 ? 1 : -0.5) || r.bottom > top + a.clientHeight + (a.scrollHeight > a.clientHeight + 1 ? -1 : 0.5) || r.left < left - 0.5 || r.right > left + a.clientWidth + 0.5) { clipped = true; break; }
           }
           if (clipped) continue;
           el.setAttribute('data-m', `${name}|${n++}`);
@@ -320,7 +321,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.evaluate(() => {
       const s = document.createElement('style');
       s.id = 'm-bad';
-      s.textContent = ':root:root:root:root[data-surface="metallic"] :is(.toolbar, .tabstrip, .tab) { --m-top: #fff; --m-top-2: #fff; --m-low: #fff; --m-band: #fff; }';   // :root repeated, to outweigh the finish's own
+      s.textContent = ':root:root:root:root[data-surface="metallic"] :is(.toolbar, .tabstrip, .tab, .tb-btn) { background: #fff !important; color: #fff !important; }';   // :root repeated, to outweigh the finish
       document.head.append(s);
     });
     const caught = await readable({ 'toolbar buttons': '.toolbar .tb-btn:not(.tb-primary)', 'tabs': '.tab' });

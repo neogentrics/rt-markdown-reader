@@ -51,11 +51,11 @@
 ::highlight(nmr-writing-current) { background-color: rgb(122 92 255 / .42); text-decoration: underline wavy rgb(122 92 255); }
 .cm-writing { background: rgb(122 92 255 / .2); text-decoration: underline wavy rgb(122 92 255); }
 .cm-writing-current { background: rgb(122 92 255 / .42); }
-:root[data-theme="contrast"] ::highlight(nmr-writing) { background-color: Mark; color: MarkText; }
-:root[data-theme="contrast"] ::highlight(nmr-writing-current) { background-color: Highlight; color: HighlightText; }
-:root[data-theme="contrast"] .cm-writing { background: Mark; color: MarkText; }
-:root[data-theme="contrast"] .cm-writing * { color: MarkText; }
-:root[data-theme="contrast"] .cm-writing-current, :root[data-theme="contrast"] .cm-writing-current * { background: Highlight; color: HighlightText; }
+:root[data-theme|="contrast"] ::highlight(nmr-writing) { background-color: Mark; color: MarkText; }
+:root[data-theme|="contrast"] ::highlight(nmr-writing-current) { background-color: Highlight; color: HighlightText; }
+:root[data-theme|="contrast"] .cm-writing { background: Mark; color: MarkText; }
+:root[data-theme|="contrast"] .cm-writing * { color: MarkText; }
+:root[data-theme|="contrast"] .cm-writing-current, :root[data-theme|="contrast"] .cm-writing-current * { background: Highlight; color: HighlightText; }
 
 @media print {
   .writing-panel { display: none !important; }

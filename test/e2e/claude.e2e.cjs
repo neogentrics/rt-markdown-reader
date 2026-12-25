@@ -245,6 +245,60 @@ function startBridge(entry) {
     assert.ok(fs.readdirSync(path.join(profile, 'backups')).length > 0);
   });
 
+  await step('Claude does the app’s jobs: create, highlight, move with links, versions, export, reports and commands', async () => {
+    await app.evaluate(({ dialog }, folder) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: [folder] }); }, docs);
+    await menu('open-folder');
+    await win.waitForFunction(() => document.body.textContent.includes('secret'));
+    const ok = async (name, args) => { const res = await claude.tool(name, args); assert.equal(res.error, false, `${name}: ${res.text}`); return JSON.parse(res.text); };
+    const no = async (name, args, why) => { const res = await claude.tool(name, args); assert.equal(res.error, true, `${name} should be refused`); assert.match(res.text, why); };
+
+    const plan = path.join(docs, 'projects', 'plan.md');
+    await ok('create_document', { path: plan, text: '# Plan\n\nSee [the note](../note.md) about the **slow red** fox.\n' });
+    assert.match(fs.readFileSync(plan, 'utf8'), /See \[the note\]/);
+    await no('create_document', { path: plan, text: 'x' }, /written over/);
+    await no('create_document', { path: path.join(tmp, 'elsewhere.md') }, /inside a folder/);
+
+    await ok('add_highlight', { path: note, quote: 'slow red fox', note: 'kept' });
+    await ok('bookmark_document', { path: note });
+
+    const moved = path.join(docs, 'projects', 'fox.md');
+    const done = await ok('move', { path: note, new_path: moved });
+    assert.equal(done.documents_with_links_updated, 1);
+    assert.equal(fs.existsSync(note), false);
+    assert.match(fs.readFileSync(moved, 'utf8'), /slow red fox/);
+    assert.match(fs.readFileSync(plan, 'utf8'), /\[the note\]\(fox\.md\)/);
+    assert.equal((await ok('get_highlights', { path: moved })).highlights[0].note, 'kept');
+    await win.waitForFunction(() => [...document.querySelectorAll('.tab .tab-label')].some((t) => t.textContent === 'fox'));
+    assert.ok((await saved()).bookmarks.includes(moved) || (await new Promise((r) => setTimeout(r, 600)), (await saved()).bookmarks.includes(moved)));
+    await no('move', { path: plan, new_path: moved }, /written over/);
+
+    const versions = (await ok('list_versions', { path: plan })).versions;
+    assert.equal(versions.length, 1, 'the link update kept the version before it');
+    assert.match((await ok('read_version', { path: plan, id: versions[0].id })).text, /\.\.\/note\.md/);
+
+    for (const [format, file] of [['txt', 'plan.txt'], ['html', 'plan.html'], ['docx', 'plan.docx'], ['pdf', 'plan.pdf'], ['epub', 'plan.epub'], ['pptx', 'plan.pptx'], ['slides', 'plan (slides).pdf']]) {
+      const out = await ok('export_document', { path: plan, format });
+      assert.equal(out.exported, path.join(docs, 'projects', file));
+      assert.ok(fs.statSync(out.exported).size > 20, format);
+    }
+    assert.equal((await ok('export_document', { path: plan, format: 'txt' })).exported, path.join(docs, 'projects', 'plan (2).txt'));
+
+    assert.equal((await ok('folder_report', { kind: 'links' })).folders[0].items.length, 0);
+    assert.equal((await ok('backlinks', { path: moved })).backlinks.length, 1);
+    assert.ok(Array.isArray((await ok('check_writing', { path: moved })).findings));
+    const commands = (await ok('list_commands')).commands.map((c) => c.command);
+    for (const want of ['export-audio', 'export-site', 'print', 'present', 'read-aloud', 'ai-summarize', 'check-links', 'template-report']) assert.ok(commands.includes(want), want);
+    assert.ok(!commands.includes('connect-claude') && !commands.includes('grants'));
+    await ok('run_command', { command: 'shortcuts' });
+    await win.waitForSelector('dialog[open]');
+    await win.keyboard.press('Escape');
+    await no('run_command', { command: 'grants' }, /isn’t one of the commands/);
+
+    await ok('move', { path: path.join(docs, 'projects'), new_path: path.join(docs, 'work') });
+    assert.ok(fs.existsSync(path.join(docs, 'work', 'fox.md')) && !fs.existsSync(path.join(docs, 'projects')));
+    await ok('move', { path: path.join(docs, 'work', 'fox.md'), new_path: note });   // back where the steps after this expect it
+  });
+
   await step('turned off, Claude is told so and can’t reach anything', async () => {
     await menu('connect-claude');
     await win.waitForSelector('#claude-dlg[open]');

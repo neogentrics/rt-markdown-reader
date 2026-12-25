@@ -232,12 +232,13 @@ Linked apps can follow each other's theme. When a person changes the theme, look
 the linked apps that are running:
 
 ```json
-{ "id": 10, "method": "appearance", "params": { "app": "rt-audio-studio", "key": "…", "theme": "dark", "surface": "glass", "crystal": false, "colorSafe": true } }
+{ "id": 10, "method": "appearance", "params": { "app": "rt-audio-studio", "key": "…", "theme": "forest", "mode": "auto", "surface": "glass", "crystal": false, "colorSafe": true } }
 ```
 
 | Field | What it is |
 |---|---|
-| `theme` | A shared theme's id from `recon-theme`, or `system`. |
+| `theme` | A shared theme's id from `recon-theme`, or `system`: the first set of colours, light or dark as the computer is. |
+| `mode` | Optional: `light`, `dark` or `auto`, for an app on recon-theme 0.12 or later. `auto` means show the light or dark version of `theme`'s colours as the computer is. |
 | `surface` | The look, such as `solid`, `metallic`, `glass` or `crystal`. |
 | `crystal` | `true` for Crystal's blue version, with the Crystal look. |
 | `colorSafe` | `true` for the colour-safe colours. |

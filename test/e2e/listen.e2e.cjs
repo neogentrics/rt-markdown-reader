@@ -56,7 +56,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   await step('the bar shows up against the page in every theme', async () => {
     await menu('read-aloud');
     await win.waitForSelector('#speak-bar:not([hidden])');
-    for (const theme of ['light', 'sepia', 'mist', 'yellow', 'dark', 'forest', 'dusk', 'blue', 'red', 'contrast']) {
+    for (const theme of ['light', 'sepia', 'mist', 'yellow', 'dark', 'forest', 'plum', 'blue', 'red', 'contrast']) {
       await win.evaluate((t) => window.reader.setSettings({ theme: t }), theme);
       await win.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
       const ratio = await win.evaluate(() => {

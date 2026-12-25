@@ -7,12 +7,13 @@ const LIST = require('../renderer/shared/theme/themes.json');
 const THEMES = LIST.themes;
 const byId = new Map(THEMES.map((t) => [t.id, t]));
 const byAlias = new Map(THEMES.flatMap((t) => (t.aliases || []).map((a) => [a, t.id])));
-const GROUPS = LIST.groups.map((g) => ({ ...g, themes: THEMES.filter((t) => t.group === g.id) })).filter((g) => g.themes.length);
+const FAMILIES = LIST.families;            // one set of colours, with a light theme and a dark one
+const GROUPS = LIST.groups.map((g) => ({
+  ...g, themes: THEMES.filter((t) => t.group === g.id), families: FAMILIES.filter((f) => f.group === g.id),
+})).filter((g) => g.themes.length);
 const DEFAULT_THEME = 'light';
 
-// The ten the app always had keep the names they have always had in its menus.
-const OLD_LABELS = { light: 'Paper (light)', dark: 'Night (dark)', forest: 'Forest (dark)', dusk: 'Dusk (dark)' };
-const labelOf = (t) => OLD_LABELS[t.id] || t.label;
+const labelOf = (t) => t.label;
 
 /** A saved theme name as the theme's id (an older or other name for it is moved), or null if there is no such theme. */
 function resolve(name) {
@@ -22,7 +23,19 @@ function resolve(name) {
 }
 const toneOf = (id) => (byId.get(resolve(id) || id)?.tone === 'dark' ? 'dark' : 'light');
 
+/** The family a theme belongs to, or null (an add-on's theme, or an unknown name). */
+const familyOf = (id) => FAMILIES.find((f) => f.id === byId.get(resolve(id) || '')?.family) || null;
+/** The theme of the same colours, light or dark. Anything that has no family stays as it is. */
+const inTone = (id, tone) => familyOf(id)?.[tone === 'dark' ? 'dark' : 'light'] || id;
+
+/** For a saved theme that a later version of the shared theme took out: its old name and the colours that replace it. */
+function replaced(saved) {
+  const now = THEMES.find((t) => t.replaces?.includes(saved));
+  if (!now) return null;
+  return { from: saved.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' '), to: familyOf(now.id).label };
+}
+
 /** The colour of the window before the page has painted: the theme's desk. Light or dark for anything else (an add-on's theme). */
 const deskOf = (id) => byId.get(resolve(id) || '')?.swatch.desk || (id === 'dark' ? byId.get('dark').swatch.desk : byId.get(DEFAULT_THEME).swatch.desk);
 
-module.exports = { THEMES, GROUPS, DEFAULT_THEME, labelOf, resolve, toneOf, deskOf, byId };
+module.exports = { THEMES, FAMILIES, GROUPS, DEFAULT_THEME, labelOf, resolve, toneOf, deskOf, familyOf, inTone, replaced, byId };

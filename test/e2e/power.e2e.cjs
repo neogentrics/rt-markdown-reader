@@ -87,11 +87,14 @@ const launch = (files = []) => electron.launch({
 
   await win.waitForSelector(`${page} #secret-plan`);
 
-  await step('four new colour themes switch the page, with dark ones marked dark', async () => {
+  await step('colour sets switch the page, light or dark, with dark ones marked dark', async () => {
     await win.click('#btn-theme');
-    for (const [theme, tone] of [['mist', 'light'], ['forest', 'dark'], ['dusk', 'dark'], ['contrast', 'dark'], ['blue', 'light'], ['red', 'light'], ['yellow', 'light'], ['light', 'light']]) {
-      await win.click(`#theme-picker [data-sec="colours"] [data-value="${theme}"]`);
-      await win.waitForFunction(([t, d]) => document.documentElement.dataset.theme === t && document.documentElement.dataset.tone === d, [theme, tone]);
+    const sets = [['storm', 'light', 'mist'], ['forest', 'dark', 'forest'], ['plum', 'dark', 'plum'], ['contrast', 'dark', 'contrast'],
+      ['ocean', 'light', 'blue'], ['crimson', 'light', 'red'], ['solar', 'light', 'yellow'], ['recon', 'light', 'light']];
+    for (const [family, mode, theme] of sets) {
+      await win.click(`#theme-picker [data-sec="mode"] [data-value="${mode}"]`);
+      await win.click(`#theme-picker [data-sec="colours"] [data-value="${family}"]`);
+      await win.waitForFunction(([t, d]) => document.documentElement.dataset.theme === t && document.documentElement.dataset.tone === d, [theme, mode]);
     }
     await win.keyboard.press('Escape');
   });

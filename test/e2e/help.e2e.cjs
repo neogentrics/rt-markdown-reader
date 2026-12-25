@@ -39,7 +39,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   await step('everything moved is still found by name, and keeps its shortcut setting', async () => {
     const list = await win.evaluate(() => window.reader.listCommands());
     const labels = list.map((c) => c.label);
-    for (const want of ['Sync Between Computers…', 'Add-ons…', 'Editing Permissions…', 'Connect Claude…', 'Follow System', 'Open Backups Folder', 'Customize Keyboard Shortcuts…']) assert.ok(labels.includes(want), want);
+    for (const want of ['Sync Between Computers…', 'Add-ons…', 'Editing Permissions…', 'Connect Claude…', 'Auto (follow the system)', 'Open Backups Folder', 'Customize Keyboard Shortcuts…']) assert.ok(labels.includes(want), want);
     assert.equal(list.find((c) => c.key === 'find-next').accelerator, 'F3');
   });
 
@@ -48,7 +48,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.waitForSelector('#prefs-dlg[open]');
     assert.equal(await win.isVisible('#pref-language'), true);
     await win.click('.prefs-nav [data-pane=appearance]');
-    await win.selectOption('#pref-theme', 'sepia');
+    await win.selectOption('#pref-theme', 'parchment');
     await win.waitForFunction(() => document.documentElement.dataset.theme === 'sepia');
     await win.selectOption('#pref-width', 'wide');
     await win.click('#pref-larger');

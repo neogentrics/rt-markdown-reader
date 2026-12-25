@@ -7,12 +7,33 @@
 // every time the connector starts.
 //
 // What Claude can reach: documents open in a tab and documents in an open folder, never anything else,
-// and never a password-locked document. It can't write: suggest_edit asks the person, in the app.
+// and never a password-locked document. It never deletes and never writes over a file: a change to a document's
+// words is a suggestion the person accepts in the app; creating, moving, renaming and exporting stay inside the
+// open folders (issue 113).
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const net = require('node:net');
 const path = require('node:path');
 const { isLockedPath, isMarkdownPath } = require('./files');
+const places113 = require('./claude-places');
+
+/** The export formats Claude can write without a window: the file's ending for each. */
+const EXPORTS = Object.freeze({ pdf: 'pdf', docx: 'docx', html: 'html', txt: 'txt', epub: 'epub', slides: 'pdf', pptx: 'pptx' });
+
+/**
+ * The app's commands Claude may start: each opens its window or does its job in front of the person. Left out on purpose:
+ * settings and keys, editing permissions, password protection, add-ons, running code, removing downloads and quitting.
+ */
+const COMMANDS = Object.freeze(['new-doc', 'new-window', 'open', 'open-folder', 'daily-note', 'close-folder', 'close-tab', 'save', 'save-as', 'reload', 'reveal', 'copy-path',
+  'send-linked', 'send-story', 'send-blog', 'send-discord', 'sent-list', 'import-docx', 'export-pdf', 'export-site', 'export-audio',
+  'template-meeting', 'template-readme', 'template-checklist', 'template-report', 'check-links',
+  'compare-tabs', 'move-tab-to-window', 'close-other-tabs', 'close-tabs-right', 'toggle-outline', 'panel-history-view', 'about', 'ai-guide',
+  'notion-bring', 'notion-send', 'notion-compare', 'notion-open', 'server-open', 'server-publish', 'server-publish-folder', 'print',
+  'toggle-edit', 'copy-rich', 'search', 'find', 'find-next', 'find-prev', 'find-in-folder', 'replace-in-folder', 'highlight', 'bookmark', 'edit-table', 'citations', 'dictate',
+  'compare-saved', 'compare-file', 'panel-history', 'ai-summarize', 'ai-explain', 'ai-report', 'ai-cards', 'ai-folder', 'ai-proofread', 'ai-rewrite', 'ai-shorten', 'ai-translate',
+  'read-aloud', 'present', 'study', 'focus-mode', 'split-toggle', 'split-link', 'writing', 'never-write', 'pronunciation', 'panel-outline', 'panel-files', 'panel-highlights', 'panel-tasks',
+  'link-map', 'fold-all', 'unfold-all', 'quick-open', 'back', 'next-tab', 'prev-tab', 'reopen-closed-tab', 'duplicate-tab', 'open-side', 'text-larger', 'text-smaller', 'text-reset',
+  'automations', 'open-backups', 'help-center', 'tutorial', 'whats-new', 'shortcuts', 'command-palette', 'showcase', 'apps', 'check-updates']);
 
 const INFO_FILE = 'connector.json';
 const MAX_LINE = 8 * 1024 * 1024;
@@ -104,7 +125,7 @@ class ConnectorServer {
  *   notes(p)      → the document's highlights
  *   suggest(o)    → { outcome } once the person answers
  */
-function createTools({ places, read, search, notes, suggest, platform = process.platform }) {
+function createTools({ places, read, search, notes, suggest, act = {}, platform = process.platform }) {
   const key = (p) => { const r = path.resolve(p); return platform === 'win32' || platform === 'darwin' ? r.toLowerCase() : r; };
   const shared = (p) => isMarkdownPath(p) && !isLockedPath(p);
 
@@ -160,6 +181,133 @@ function createTools({ places, read, search, notes, suggest, platform = process.
       return suggest({ path: full, oldText, newText, note: typeof note === 'string' ? note.slice(0, 2000) : '' });
     },
   };
+
+  // ---------------------------------------------------------------- doing things (issue 113)
+  const roots = () => places().folders.map((f) => f.root);
+
+  /** A place for a new or moved file: inside an open folder, or beside the document it comes from. */
+  function newPlace(p, beside = '') {
+    if (typeof p !== 'string' || !p || p.length > 4096 || !path.isAbsolute(p)) throw new ToolError('Give the full path.');
+    const full = path.resolve(p);
+    const root = roots().find((r) => places113.within(r, full, platform))
+      || (beside && key(path.dirname(beside)) === key(path.dirname(full)) ? path.dirname(full) : '');
+    if (!root) throw new ToolError('Only inside a folder that is open in RT Markdown Reader.');
+    if (!places113.ordinary(root, full)) throw new ToolError('That name can’t be used.');
+    if (!places113.reallyWithin(root, full)) throw new ToolError('Only inside a folder that is open in RT Markdown Reader.');
+    if (isLockedPath(full)) throw new ToolError('Password-locked documents are left to the person.');
+    return full;
+  }
+
+  const taken = (full) => new ToolError(`There is already something called “${path.basename(full)}” there. Nothing is ever written over.`);
+
+  Object.assign(tools, {
+    async open_document({ path: p }) {
+      await act.open(reachable(p));
+      return { opened: true };
+    },
+
+    async create_document({ path: p, text = '' }) {
+      const full = newPlace(p);
+      if (!isMarkdownPath(full)) throw new ToolError('A new document’s name ends in .md.');
+      if (typeof text !== 'string' || text.length > MAX_TEXT) throw new ToolError('That text is too long for one call.');
+      if (fs.existsSync(full)) throw taken(full);
+      await act.create(full, text);
+      return { created: full };
+    },
+
+    async move({ path: p, new_path: to, update_links: updateLinks = true }) {
+      if (typeof p !== 'string' || !path.isAbsolute(p)) throw new ToolError('Give the full path of what to move or rename.');
+      let from = path.resolve(p);
+      let folder = false;
+      try { folder = fs.statSync(from).isDirectory(); } catch { throw new ToolError('There is nothing at that path.'); }
+      if (folder) {
+        if (!roots().some((r) => places113.within(r, from, platform) && places113.ordinary(r, from) && places113.reallyWithin(r, from))) {
+          throw new ToolError('Only a folder inside an open folder can be moved or renamed.');
+        }
+        if (act.holdsLocked(from)) throw new ToolError('That folder holds password-locked documents, so it is left to the person.');
+      } else {
+        from = reachable(p);
+      }
+      let target = newPlace(to, folder ? '' : from);
+      if (!folder && !isMarkdownPath(target)) target += path.extname(from) || '.md';
+      if (folder && places113.within(from, target, platform)) throw new ToolError('A folder can’t be moved into itself.');
+      if (path.resolve(from) === target) throw new ToolError('That’s already where it is.');
+      if (fs.existsSync(target) && key(target) !== key(from)) throw taken(target);
+      const done = await act.move(from, target, { folder, updateLinks: updateLinks !== false });
+      return { moved: { from, to: target }, ...done };
+    },
+
+    async add_highlight({ path: p, quote, note = '', color = 'yellow' }) {
+      const full = reachable(p);
+      if (typeof quote !== 'string' || !quote.trim() || quote.length > 2000) throw new ToolError('Give the words to highlight, copied exactly.');
+      const text = await read(full);
+      // A highlight is found by the words as the page shows them, so Markdown’s own marks come off both sides.
+      const raw = text.replace(/\r\n?/g, '\n');
+      const bare = (s) => s.replace(/!?\[([^\]\n]*)\]\([^)\n]*\)/g, '$1').replace(/^ {0,3}(?:#{1,6}|>|[-*+]|\d+\.)\s+/gm, '')
+        .replace(/\*\*|__|~~|`|(?<![\p{L}\p{N}])[*_](?=\S)|(?<=\S)[*_](?![\p{L}\p{N}])/gu, '');
+      const shown = bare(raw).includes(quote) ? quote : raw.includes(quote) ? bare(quote) : '';
+      if (!shown) throw new ToolError('Those words aren’t in the document. Read it again and copy them exactly.');
+      return act.highlight(full, { quote: shown, note: typeof note === 'string' ? note.slice(0, 2000) : '', color });
+    },
+
+    async bookmark_document({ path: p }) {
+      await act.bookmark(reachable(p));
+      return { bookmarked: true };
+    },
+
+    async export_document({ path: p, format, save_to: saveTo }) {
+      const full = reachable(p);
+      const ext = Object.hasOwn(EXPORTS, format) ? EXPORTS[format] : '';
+      if (!ext) throw new ToolError(`The format is one of: ${Object.keys(EXPORTS).join(', ')}.`);
+      let to;
+      if (saveTo === undefined || saveTo === '') {
+        to = places113.freeName(`${full.slice(0, full.length - path.extname(full).length)}${format === 'slides' ? ' (slides)' : ''}.${ext}`);
+      } else {
+        to = newPlace(saveTo, full);
+        if (path.extname(to).toLowerCase() !== `.${ext}`) to += `.${ext}`;
+        if (fs.existsSync(to)) throw taken(to);
+      }
+      return act.exportDocument(full, format, to);
+    },
+
+    async list_versions({ path: p }) {
+      const full = reachable(p);
+      return { path: full, versions: await act.versions(full) };
+    },
+
+    async read_version({ path: p, id }) {
+      const full = reachable(p);
+      const text = await act.version(full, String(id || ''));
+      return { path: full, id, text: text.slice(0, MAX_TEXT), truncated: text.length > MAX_TEXT };
+    },
+
+    async folder_report({ kind }) {
+      if (!['links', 'tasks', 'tags'].includes(kind)) throw new ToolError('The kind is links, tasks or tags.');
+      if (!roots().length) throw new ToolError('No folder is open in RT Markdown Reader.');
+      return { kind, folders: await act.report(kind) };
+    },
+
+    async backlinks({ path: p }) {
+      const full = reachable(p);
+      return { path: full, backlinks: await act.backlinks(full) };
+    },
+
+    async check_writing({ path: p }) {
+      const full = reachable(p);
+      return { path: full, findings: await act.writing(full, await read(full)) };
+    },
+
+    list_commands() {
+      return { commands: act.commands().filter((c) => COMMANDS.includes(c.command)) };
+    },
+
+    async run_command({ command: name, path: p }) {
+      if (!COMMANDS.includes(name)) throw new ToolError('That isn’t one of the commands. list_commands shows them.');
+      const full = p === undefined || p === '' ? '' : reachable(p);
+      await act.run(name, full);
+      return { started: name, message: 'Started in the app. Anything it asks is for the person to answer there.' };
+    },
+  });
 
   return async (method, params) => {
     if (!Object.hasOwn(tools, method)) throw new ToolError('Unknown tool.');
@@ -223,4 +371,4 @@ function inDesktop(files) {
   return files.some((f) => { try { return !!JSON.parse(fs.readFileSync(f, 'utf8'))?.mcpServers?.[SERVER_NAME]; } catch { return false; } });
 }
 
-module.exports = { ConnectorServer, ToolError, SERVER_NAME, INFO_FILE, endpointFor, createTools, applyEdit, serverEntry, mergeDesktopConfig, desktopConfigPaths, addToDesktop, inDesktop };
+module.exports = { COMMANDS, EXPORTS, ConnectorServer, ToolError, SERVER_NAME, INFO_FILE, endpointFor, createTools, applyEdit, serverEntry, mergeDesktopConfig, desktopConfigPaths, addToDesktop, inDesktop };

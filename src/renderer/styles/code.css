@@ -39,9 +39,9 @@
 /* ▶ Run (JavaScript and Python code blocks) and the output under the block */
 .markdown-body .run-btn { right: 4.9em; opacity: 1; color: var(--accent); border-color: color-mix(in srgb, var(--accent) 45%, var(--code-border)); }
 .markdown-body .run-btn:disabled { opacity: .7; cursor: progress; }
-.markdown-body pre:has(.run-btn)::before { right: 10.4em; }
+.markdown-body pre.code-block[data-lang]:has(.run-btn)::before { right: 10.4em; }   /* the language name sits left of Run, not under it */
 body.run-off .markdown-body .run-btn { display: none; }
-body.run-off .markdown-body pre:has(.run-btn)::before { right: 4.6em; }
+body.run-off .markdown-body pre.code-block[data-lang]:has(.run-btn)::before { right: 4.6em; }
 .markdown-body .run-output { margin: -.6em 0 1.1em; border: 1px solid var(--code-border); border-top: 0; border-radius: 0 0 10px 10px; background: var(--code-bg); overflow: hidden; }
 .run-head { display: flex; align-items: center; justify-content: space-between; padding: .35em .8em; font: 600 .72em var(--font-sans); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; border-top: 1px dashed var(--code-border); }
 .run-close { border: 0; background: none; color: var(--muted); font-size: 1.4em; line-height: 1; cursor: pointer; padding: 0 .2em; }

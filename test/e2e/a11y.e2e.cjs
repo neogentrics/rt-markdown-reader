@@ -46,7 +46,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
   await step('a rich document has none in any of the ten themes', async () => {
     await win.click('#welcome-showcase');
     await win.waitForSelector('.page:not([hidden]) .mermaid-diagram svg');
-    for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'contrast', 'blue', 'red', 'yellow']) {
+    for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'plum', 'contrast', 'blue', 'red', 'yellow']) {
       await win.evaluate((t) => window.reader.setSettings({ theme: t }), theme);
       await win.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
       await problems(`the showcase in the ${theme} theme`);
@@ -58,7 +58,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     // metallic.e2e.cjs, because axe can't judge text over a gradient.
     for (const surface of ['glass', 'metallic', 'crystal', 'neon', 'matte', 'retro', 'holographic', 'carbon']) {
       await win.evaluate((s) => window.reader.setSettings({ surface: s }), surface);
-      for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'dusk', 'contrast', 'blue', 'red', 'yellow']) {
+      for (const theme of ['light', 'sepia', 'mist', 'dark', 'forest', 'plum', 'contrast', 'blue', 'red', 'yellow']) {
         await win.evaluate((t) => window.reader.setSettings({ theme: t }), theme);
         await win.waitForFunction((t) => document.documentElement.dataset.theme === t, theme);
         await problems(`the showcase in the ${theme} theme with the ${surface} look`);

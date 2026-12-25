@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.26.0] - 2026-12-24
+
+### In short
+- **New colours and looks:** the shared Recon Towers theme, redrawn. Choose a colour set, then light, dark or follow your computer.
+- **Claude can do the app's jobs:** create, move and rename, highlight, export, report and start commands. It never deletes.
+
+### Added
+- The redrawn looks from the shared theme (recon-theme 0.12.0): new colour sets, a Light, dark or auto choice in the Theme menu and in Preferences, and two High Contrast themes. A theme that was replaced is moved to its successor, and you're told once.
+- Connect Claude: open, create, move and rename (links, highlights and versions follow), highlight, bookmark, export, earlier versions, links, tasks and tags, the writing check, and the app's commands. Nothing is deleted or written over.
+
+### Changed
+- The look of the bars and buttons changes a good deal with the new theme.
+
+### Fixed
+- Renaming a document lost its highlights and notes, its earlier versions and its bookmark.
+- The language name on a code block sat under the Run button.
+- The app's own links in the Theme menu touched the heading below them.
+- Under Neon Glow, a squeezed toolbar name sat on the button's lit rim.
+
 ## [3.25.2] - 2026-12-24
 
 ### In short

@@ -212,8 +212,8 @@ class AppLink {
 
   appearanceRequest(params) {
     this.caller(params);
-    const { theme, surface, crystal, colorSafe } = params;
-    return { applied: this.appearance({ theme, surface, crystal, colorSafe }) === true };
+    const { theme, mode, surface, crystal, colorSafe } = params;
+    return { applied: this.appearance({ theme, mode, surface, crystal, colorSafe }) === true };
   }
 
   /** Tell the linked apps that are running how this one looks now. One that can’t follow is passed over. */

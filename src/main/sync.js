@@ -31,7 +31,7 @@ const POLL_MS = 30 * 1000;
 const SETTLE_MS = 2000;
 
 /** Settings that follow you between computers. Everything else stays on the computer it was set on. */
-const SYNCED_SETTINGS = ['theme', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'wikiLinks', 'citeStyle', 'readAloud', 'language', 'shortcuts', 'exportOptions', 'brand'];
+const SYNCED_SETTINGS = ['theme', 'mode', 'surface', 'layout', 'ribbon', 'crystal', 'toolbar', 'colorSafe', 'font', 'fontScale', 'pageWidth', 'showToc', 'scrollTogether', 'suggestMarks', 'suggestWords', 'showMenuBar', 'wikiLinks', 'citeStyle', 'readAloud', 'language', 'shortcuts', 'exportOptions', 'brand'];
 
 const isLocked = (p) => /\.mdlock$/i.test(p);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
@@ -451,6 +451,8 @@ class SyncEngine {
       const next = k === 'brand' && v ? { ...v, stylesheet: s.brand?.stylesheet || '' } : v;
       if (!same(s[k], next)) patch[k] = next;
     }
+    // A theme on its own would turn Auto off: the light, dark or auto chosen with it goes along.
+    if ('theme' in patch && !('mode' in patch) && want.settings.mode !== undefined) patch.mode = want.settings.mode;
     const keyOf = (p) => toKey(p, this.roots, this.platform);
     // Lists also keep entries this computer has that no other computer can name (not in the journal).
     const known = (prefix, p) => { const e = this.state.journal[`${prefix}:${keyOf(p)}`]; return !!e; };

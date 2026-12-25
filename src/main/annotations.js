@@ -55,6 +55,16 @@ class AnnotationStore {
     return this.get(p);
   }
 
+  /** A document that moved keeps its highlights and notes. */
+  move(from, to) {
+    const old = this.data[this.key(from)];
+    if (!old) return;
+    delete this.data[this.key(from)];
+    this.data[this.key(to)] = { ...old, path: path.resolve(to), updated: Date.now() };
+    this.save();
+    this.onChange?.();
+  }
+
   save() {
     clearTimeout(this._timer);
     this._timer = setTimeout(() => this.flush(), 300);
