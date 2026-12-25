@@ -113,7 +113,13 @@ const pendingOpen = [];
 let lastFocusedId = null;
 
 // A closed output pipe, or any other uncaught error, must not freeze the app (see crash-guard.js).
-crashGuard.installCrashGuard({ dir: () => app.getPath('userData'), show: (title, message) => dialog.showErrorBox(title, message) });
+let hadWindow = false;
+app.on('browser-window-created', () => { hadWindow = true; });
+crashGuard.installCrashGuard({
+  dir: () => app.getPath('userData'),
+  // With its windows gone the app is on its way out (or idle on a Mac): a box then only holds it open. crash.log still has it.
+  show: (title, message) => { if (!hadWindow || BrowserWindow.getAllWindows().length) dialog.showErrorBox(title, message); },
+});
 
 // ---------------------------------------------------------------- single instance
 // Double-clicking another .md file while the app runs adds a tab to the open window.
@@ -1238,6 +1244,7 @@ async function setFolder(state, root) {
   const stat = await fs.promises.stat(root).catch(() => null);
   if (!stat?.isDirectory()) return null;
   const scan = await scanFolder(root);
+  if (state.win.isDestroyed()) return null;       // closed while the folder was being read: nothing to watch for it
   const folder = { root, scan, unwatch: null };
   state.folder = folder;
   let timer = null;
@@ -1246,7 +1253,11 @@ async function setFolder(state, root) {
       clearTimeout(timer);
       timer = setTimeout(async () => {
         if (state.folder !== folder || state.win.isDestroyed()) return;
-        folder.scan = await scanFolder(root);
+        const fresh = await scanFolder(root);
+        // The window can go while the folder is being read; asking it anything then is an error, and at quit that error’s
+        // box held a Mac open until someone clicked it (#77).
+        if (state.folder !== folder || state.win.isDestroyed()) return;
+        folder.scan = fresh;
         state.win.webContents.send('folder:changed', folderInfo(folder.scan));
         smartRefresh(state);
         folder.sync?.();
