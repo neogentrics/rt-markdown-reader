@@ -145,7 +145,7 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.waitForSelector('#tasks-list .task.done >> text=Old task');
     await win.uncheck('#tasks-done');
     await answer(0);                                          // Just This Time
-    await win.check('#tasks-list .task >> nth=1 >> input');
+    await win.click('#tasks-list .task >> nth=1 >> input');    // not check(): the ticked task leaves the list at once, and check() then waits for it
     await win.waitForFunction(() => document.querySelectorAll('#tasks-list .task').length === 1);
     assert.match((await asked())[0], /plan\.md/);
     assert.match(fs.readFileSync(plan, 'utf8'), /^- \[x\] Write the plan$/m);
