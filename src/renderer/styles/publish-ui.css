@@ -44,7 +44,6 @@ body.exporting #publish-go { opacity: .7; cursor: progress; }
 .pv-cover-by { font-size: 5px; color: #5f687b; border-top: 1px solid var(--pv-soft); padding-top: 3px; min-height: 6px; }
 
 /* ===================== Customize theme ===================== */
-.theme-dlg { width: min(560px, 92vw); }
 .accent-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .accent-swatches { display: flex; gap: 8px; }
 .sw-accent { width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--page); background: var(--c); cursor: pointer; box-shadow: 0 0 0 1px var(--rule-strong); }

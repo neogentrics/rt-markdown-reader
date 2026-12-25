@@ -23,7 +23,6 @@
   }
 }
 
-.apps-dlg { width: min(640px, calc(100vw - 32px)); }
 .apps-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; }
 .apps-dlg .apps-list { max-height: 52vh; overflow-y: auto; margin-top: 8px; }
 .app-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; padding: 9px 0; border-bottom: 1px solid var(--rule); }
