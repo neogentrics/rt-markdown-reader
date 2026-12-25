@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.27.1] - 2026-12-25
+
+### In short
+- **Bigger windows:** Preferences, Help, About, Theme, Add-ons and Apps are one size, and grow with the app’s window.
+
+### Changed
+- Those windows take their size from the shared Recon Towers theme (recon-theme 0.13.0). Long text in them keeps a readable line length.
+
 ## [3.27.0] - 2026-12-25
 
 ### In short

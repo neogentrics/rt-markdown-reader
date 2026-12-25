@@ -717,7 +717,7 @@ Term
     </form>
   </dialog>
 
-  <dialog class="shortcuts theme-dlg" id="theme-dlg" aria-labelledby="theme-dlg-h">
+  <dialog class="shortcuts rt-window theme-dlg" id="theme-dlg" aria-labelledby="theme-dlg-h">
     <h3 id="theme-dlg-h">Customize theme</h3>
     <p class="grants-intro">Your accent colour and fonts apply to every theme, and to PDFs, Word documents and web pages you export.</p>
     <div class="pop-label">Your saved themes</div>
@@ -805,7 +805,7 @@ Term
     </div>
   </dialog>
 
-  <dialog class="shortcuts addons-dlg" id="addons-dlg" aria-labelledby="addons-h">
+  <dialog class="shortcuts rt-window addons-dlg" id="addons-dlg" aria-labelledby="addons-h">
     <div class="ai-head"><h3 id="addons-h">Add-ons</h3><button type="button" class="tb-btn sm" id="addons-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="grants-intro">Add-ons add code-block types, export formats and colour themes. Their code runs in a sealed sandbox: it can’t use the internet, read your files or change your documents. You approve what each one does before it’s installed.</p>
     <div class="addons-list" id="addons-list"></div>
@@ -876,7 +876,7 @@ Term
     <div class="grants-actions"><span class="spacer"></span><button type="button" class="link-btn" id="np-done">Done</button></div>
   </dialog>
 
-  <dialog class="shortcuts about-dlg" id="about-dlg" aria-labelledby="about-h">
+  <dialog class="shortcuts rt-window about-dlg" id="about-dlg" aria-labelledby="about-h">
     <div class="ai-head"><span></span><button type="button" class="tb-btn sm" id="about-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="about-top">
       <img class="about-logo" src="icon.png" alt="">
@@ -973,7 +973,7 @@ Term
     <div class="tour-actions"><button type="button" class="link-btn" id="tour-later">Finish later</button><span class="spacer"></span><button type="button" class="link-btn" id="tour-back">Back</button><button type="button" class="big-btn sm" id="tour-next">Next</button></div>
   </section>
 
-  <dialog class="shortcuts prefs-dlg" id="prefs-dlg" aria-labelledby="prefs-h">
+  <dialog class="shortcuts rt-window prefs-dlg" id="prefs-dlg" aria-labelledby="prefs-h">
     <div class="ai-head"><h3 id="prefs-h">Preferences</h3><button type="button" class="tb-btn sm" id="prefs-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="prefs-body">
       <div class="prefs-nav" role="tablist" aria-label="Preferences">
@@ -1074,7 +1074,7 @@ Term
     <div class="grants-actions"><button type="button" class="link-btn" id="prefs-help">Help Center</button><span class="spacer"></span><button type="button" class="big-btn sm" id="prefs-done">Done</button></div>
   </dialog>
 
-  <dialog class="shortcuts help-dlg" id="help-dlg" aria-labelledby="help-h">
+  <dialog class="shortcuts rt-window help-dlg" id="help-dlg" aria-labelledby="help-h">
     <div class="ai-head"><h3 id="help-h">Help Center</h3><button type="button" class="tb-btn sm" id="help-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <div class="help-body">
       <div class="help-side">
@@ -1166,7 +1166,7 @@ Term
   </dialog>
 
   <!-- Your apps at a glance (3.14): the same panel as Preferences → Linked Apps -->
-  <dialog class="shortcuts apps-dlg" id="apps-dlg" aria-labelledby="apps-h">
+  <dialog class="shortcuts rt-window apps-dlg" id="apps-dlg" aria-labelledby="apps-h">
     <div class="ai-head"><h3 id="apps-h" translate="no">Recon Towers apps</h3><button type="button" class="tb-btn sm" id="apps-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
     <p class="hint-text">Finding an app never links it: you link once, and answer in the app being asked. A linked app can send you documents, and can see the file name of the one you have open. A locked document is never named or sent.</p>
     <p class="apps-off" id="apps-off" role="status" hidden><span>App Link is off, so no other app can find this one and none can be linked.</span> <button type="button" class="link-btn" id="apps-turn-on">Turn on</button></p>

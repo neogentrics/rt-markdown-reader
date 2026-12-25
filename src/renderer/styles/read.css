@@ -110,7 +110,6 @@ body.focus-mode .page > *:hover { opacity: 1 !important; }
 .side-tabs button { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-left: 2px; padding-right: 2px; }
 
 /* ---------- 3.0: add-ons */
-.addons-dlg { width: min(640px, 94vw); }
 .addons-list { max-height: 52vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin: 6px 0 14px; }
 .addon-row, .gallery-row { border: 1px solid var(--chrome-border); border-radius: 10px; padding: 10px 14px; }
 .addons-dlg h4 { margin: 4px 0 0; }
@@ -134,7 +133,6 @@ body.focus-mode .page > *:hover { opacity: 1 !important; }
 .claude-list { margin: 8px 0 12px; padding-left: 20px; font-size: 13px; line-height: 1.5; color: var(--text-soft); }
 .claude-add { display: flex; flex-wrap: wrap; gap: 8px; }
 .tour-welcome { width: min(480px, 94vw); }
-.prefs-dlg { width: min(720px, 94vw); }
 .prefs-body { display: flex; gap: 20px; min-height: 330px; }
 .prefs-nav { display: flex; flex-direction: column; gap: 2px; flex: none; width: 150px; }
 .prefs-nav button, .help-side > button, .help-nav button { all: unset; box-sizing: border-box; padding: 7px 10px; border-radius: 8px; font-size: 13.5px; color: var(--text-soft); cursor: pointer; }
@@ -153,7 +151,6 @@ body.focus-mode .page > *:hover { opacity: 1 !important; }
 .link-list li small { color: var(--muted); }
 .prefs-actions, .field-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
 .field-row span { font-size: 12px; font-weight: 600; color: var(--muted); }
-.help-dlg { width: min(1020px, 96vw); height: min(760px, 92vh); }
 .help-dlg[open] { display: flex; flex-direction: column; }
 .help-body { display: flex; gap: 20px; flex: 1; min-height: 0; }
 .help-side { display: flex; flex-direction: column; gap: 4px; flex: none; width: 220px; }
@@ -178,7 +175,6 @@ body.focus-mode .page > *:hover { opacity: 1 !important; }
 .tour-actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .tour-actions .spacer { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .tour-ring { transition: none; } }
-.about-dlg { width: min(520px, 94vw); }
 .about-dlg .ai-head { margin-bottom: -8px; }
 .about-top { display: flex; align-items: center; gap: 16px; }
 .about-logo { width: 64px; height: 64px; filter: drop-shadow(0 6px 14px rgba(59, 91, 219, .3)); flex: none; }
