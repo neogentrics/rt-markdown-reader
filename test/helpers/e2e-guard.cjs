@@ -3,6 +3,16 @@
 const playwright = require('playwright-core');
 
 const GIVE_UP_MS = 60 * 1000;
+
+// What the hung app was doing, for the log: whether it had already exited, what is left of it, and on a Mac the stack of
+// each of its threads (`sample` needs no extra rights for a process of one’s own).
+function whyStuck(proc) {
+  const run = (cmd, args) => { try { return require('node:child_process').execFileSync(cmd, args, { encoding: 'utf8', timeout: 40000, maxBuffer: 1 << 26 }); } catch (err) { return `${cmd}: ${err.message}`; } };
+  console.warn(`main process ${proc.pid}: exit code ${proc.exitCode}, signal ${proc.signalCode}`);
+  if (process.platform !== 'darwin') return;
+  console.warn(run('ps', ['-axo', 'pid,ppid,stat,etime,command']).split('\n').filter((l) => /Electron/.test(l)).map((l) => l.slice(0, 160)).join('\n'));
+  if (proc.exitCode === null) console.warn(run('sample', [String(proc.pid), '3']).split('\n').slice(0, 140).map((l) => l.slice(0, 220)).join('\n'));
+}
 const real = playwright._electron.launch.bind(playwright._electron);
 playwright._electron.launch = async (...args) => {
   const app = await real(...args);
@@ -24,6 +34,7 @@ playwright._electron.launch = async (...args) => {
     clearTimeout(timer);
     if (result === 'gave up') {
       console.warn('The app did not quit within a minute; ending it. Still there:', left || 'nothing was said, so its main process was stuck or gone');
+      whyStuck(app.process());
       try { app.process().kill('SIGKILL'); } catch { /* already gone */ }
     }
   };
