@@ -75,6 +75,18 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       assert.equal(await src(), '1. first\n\nmy answer\n\n2. second\n3. third\n\n## More\n\n4. fourth');
     });
 
+    // Issue 91, as it was reported: one Enter, then typing. The numbers under the next heading move along.
+    await step('one Enter under a numbered question moves the numbers further down with it', async () => {
+      await fresh(); await T('1. first'); await K('Enter'); await T('second'); await K('Enter'); await T('third'); await K('Enter', 'Enter');
+      await T('## More'); await K('Enter', 'Enter'); await T('4. fourth');
+      await K('ControlOrMeta+Home', 'End', 'Enter');
+      assert.equal(await src(), '1. first\n2. \n3. second\n4. third\n\n## More\n\n5. fourth');
+      await K('ControlOrMeta+z');                                  // one Undo takes all of it back
+      assert.equal(await src(), '1. first\n2. second\n3. third\n\n## More\n\n4. fourth');
+      await K('Enter'); await T('my answer');
+      assert.equal(await src(), '1. first\n2. my answer\n3. second\n4. third\n\n## More\n\n5. fourth');
+    });
+
     await step('an item takes its sub-items with it; an empty sub-item steps out on Enter', async () => {
       await fresh(); await T('- a'); await K('Enter'); await T('b'); await K('Enter', 'Tab'); await T('c');
       assert.equal(await src(), '- a\n- b\n  - c');

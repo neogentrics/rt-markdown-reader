@@ -4,7 +4,7 @@ import { alignText, isWrapperLine } from '../main/core/align/align.js';
 import { EditorView, Decoration, ViewPlugin, keymap, drawSelection, highlightActiveLine, dropCursor, rectangularSelection, placeholder } from '@codemirror/view';
 import { EditorState, EditorSelection, StateEffect, StateField, Prec } from '@codemirror/state';
 import { defaultKeymap, history, historyKeymap, indentWithTab, undo, redo } from '@codemirror/commands';
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
+import { markdown, markdownLanguage, insertNewlineContinueMarkup } from '@codemirror/lang-markdown';
 import { yamlFrontmatter } from '@codemirror/lang-yaml';
 import { syntaxHighlighting, HighlightStyle, indentOnInput, bracketMatching, syntaxTree } from '@codemirror/language';
 import { highlightSpans } from './editor-highlight.js';
@@ -14,7 +14,7 @@ import { markSuggestions, wordSuggestions, suggestKeys } from './suggest.js';
 import { tags as t } from '@lezer/highlight';
 import { findTable } from './tables.js';
 import { convertPaste } from './paste.js';
-import { listAround, tidy, shiftItems, numbersBack } from './lists.js';
+import { listAround, tidy, shiftItems, numbersBack, listEnd, carriedOn } from './lists.js';
 
 const highlight = HighlightStyle.define([
   { tag: t.heading1, fontSize: '1.35em', fontWeight: '700', color: 'var(--heading)' },
@@ -177,6 +177,31 @@ function listTab(view, by) {
   return by > 0 && !!lines[first].trim() && indent + 2 >= 4 && (first === 0 || !lines[first - 1].trim());
 }
 
+const lineChanges = (doc, changes) => changes.map(({ line, text }) => ({ from: doc.line(line + 1).from, to: doc.line(line + 1).to, insert: text }));
+
+/**
+ * Enter inside a numbered item: the Markdown keymap adds the next item and renumbers its list. Lists further down that carried on
+ * the numbering move along in the same step, so one Undo takes it all back.
+ */
+function numberedEnter(view) {
+  const { state } = view;
+  const at = state.doc.lineAt(state.selection.main.head).number - 1;
+  const end = listEnd(state.doc.toString().split('\n'), at);
+  if (!end) return false;
+  let added = null;
+  if (!insertNewlineContinueMarkup({ state, dispatch: (t) => { added = t; } }) || !added) return false;
+  const lines = added.newDoc.toString().split('\n');
+  const now = listEnd(lines, at);
+  if (!now || now.number !== end.number + 1) return false;
+  const carried = carriedOn(lines, { ...now, number: end.number }, 1);
+  if (!carried.length) return false;                     // nothing further down to move: Enter as it always was
+  view.dispatch(state.update(
+    { changes: added.changes, selection: added.newSelection, userEvent: 'input', scrollIntoView: true },
+    { changes: lineChanges(added.newDoc, carried), sequential: true },
+  ));
+  return true;
+}
+
 /** Enter on an empty item: a sub-item steps out a level; otherwise the list (or quote) ends, with a blank line after it. */
 function listEnter(view) {
   const { state } = view;
@@ -184,14 +209,17 @@ function listEnter(view) {
   if (!empty || inCodeBlock(state, head)) return false;
   const line = state.doc.lineAt(head);
   const item = head === line.to && /^( *)(?:[-*+]|\d{1,9}[.)])(?: +\[[ xX]\])? *$|^>(?: *>)* *$/.exec(line.text);
-  if (!item) return false;
+  if (!item) return numberedEnter(view);
   if (item[1]) return listTab(view, -1);
   // Without the blank lines, the next words would belong to the item above, or swallow the numbered item below.
   const before = line.number > 1 && state.doc.line(line.number - 1).text.trim() ? '\n' : '';
   const after = line.number < state.doc.lines && state.doc.line(line.number + 1).text.trim() ? '\n' : '';
   const changes = [{ from: line.from, to: line.to, insert: before + after }];
-  const back = numbersBack(state.doc.toString().split('\n'), line.number - 1);
+  const lines = state.doc.toString().split('\n');
+  const back = numbersBack(lines, line.number - 1);
   if (back) changes.push({ from: state.doc.line(line.number + 1).from, to: state.doc.line(line.number + back.length).to, insert: back.join('\n') });
+  const end = listEnd(lines, line.number - 1);
+  if (end) changes.push(...lineChanges(state.doc, carriedOn(lines, end, -1)));
   view.dispatch({ changes, selection: { anchor: line.from + before.length }, userEvent: 'delete', scrollIntoView: true });
   return true;
 }

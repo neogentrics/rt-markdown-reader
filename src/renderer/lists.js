@@ -122,3 +122,37 @@ export function numbersBack(lines, at) {
   }
   return changed ? out.slice(0, changed) : null;
 }
+
+/**
+ * The last numbered item of the list around line `at`, at the level of the item on that line: { indent, delim, number, line }, where
+ * `line` is the list block’s last line. Null when `at` isn’t a numbered item at the list’s own level.
+ */
+export function listEnd(lines, at) {
+  const block = listAround(lines, at);
+  const here = block && ITEM.exec(lines[at]);
+  if (!here || here[3] === undefined || here[1] !== ITEM.exec(lines[block.from])[1]) return null;
+  for (let i = block.to; i >= block.from; i -= 1) {
+    const m = ITEM.exec(lines[i]);
+    if (m && m[1] === here[1]) return m[3] === undefined ? null : { indent: here[1], delim: m[4], number: Number(m[3]), line: block.to };
+  }
+  return null;
+}
+
+/**
+ * Numbering that carries on further down (under the next heading) moves with a list that gained (`by` = 1) or lost (`by` = -1) an
+ * item. `end` is where that list ended before the change in number. Returns [{ line, text }] for the lines that change.
+ */
+export function carriedOn(lines, end, by) {
+  const changes = [];
+  let expect = end.number + 1;
+  let fenced = false;
+  for (let i = end.line + 1; i < lines.length; i += 1) {
+    if (FENCE.test(lines[i])) fenced = !fenced;
+    const m = !fenced && ITEM.exec(lines[i]);
+    if (!m || m[1] !== end.indent || m[3] === undefined) continue;
+    if (m[4] !== end.delim || Number(m[3]) !== expect) break;          // a list that starts its own count stays as it is
+    changes.push({ line: i, text: `${m[1]}${expect + by}${m[4]}${lines[i].slice(m[1].length + m[3].length + 1)}` });
+    expect += 1;
+  }
+  return changes;
+}

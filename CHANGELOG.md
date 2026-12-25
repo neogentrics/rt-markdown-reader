@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.27.2] - 2026-12-25
+
+### In short
+- **Numbered lists:** adding an item now moves the numbers that carry on under later headings, so none is used twice.
+
+### Fixed
+- One Enter at the end of a numbered item left the same number twice further down the document ([#91](https://github.com/neogentrics/rt-markdown-reader/issues/91)). Removing an empty item moves those numbers back.
+
 ## [3.27.1] - 2026-12-25
 
 ### In short
