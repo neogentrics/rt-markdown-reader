@@ -28,10 +28,25 @@ playwright._electron.launch = async (...args) => {
         busy: process.getActiveResourcesInfo(),
       })}\n`), after).unref();          // unref: the note must not be what keeps it running
     }, GIVE_UP_MS * 0.8).catch(() => {});
+    // An uncaught error is written to crash.log and shown in a box, which on a Mac holds the quit until someone clicks it (#77).
+    const data = await app.evaluate(({ app: a }) => a.getPath('userData')).catch(() => null);
+    // And any box opened from here on is named in the log, with what asked for it, before it opens.
+    app.process().stderr?.on('data', (chunk) => { const text = String(chunk); if (text.includes('QUIT-DIALOG')) console.warn(text.slice(0, 3000)); });
+    await app.evaluate(({ dialog }) => {
+      for (const name of ['showErrorBox', 'showMessageBox', 'showMessageBoxSync']) {
+        const real = dialog[name];
+        dialog[name] = (...args) => {
+          const said = args.filter((a) => a && !a.webContents);
+          process.stderr.write(`QUIT-DIALOG ${name} ${JSON.stringify(said).slice(0, 700)}\n${new Error().stack.slice(0, 1500)}\n`);
+          return real.apply(dialog, args);
+        };
+      }
+    }).catch(() => {});
     let timer;
     const gaveUp = new Promise((resolve) => { timer = setTimeout(() => resolve('gave up'), GIVE_UP_MS); });
     const result = await Promise.race([close().then(() => 'closed'), gaveUp]);
     clearTimeout(timer);
+    try { console.warn('crash.log of this run:\n' + require('node:fs').readFileSync(require('node:path').join(data, 'crash.log'), 'utf8').slice(-3000)); } catch { /* no uncaught error */ }
     if (result === 'gave up') {
       console.warn('The app did not quit within a minute; ending it. Still there:', left || 'nothing was said, so its main process was stuck or gone');
       whyStuck(app.process());
