@@ -4,6 +4,7 @@
 const $ = (id) => document.getElementById(id);
 export const WEBSITE = 'https://recontowers.com/projects/neo-markdown-reader/';
 const REPO = 'https://github.com/neogentrics/rt-markdown-reader';
+const PATREON = 'https://www.patreon.com/ReconTowersSoftware';
 
 export function createAboutUi({ api, toast }) {
   const dlg = $('about-dlg');
@@ -26,6 +27,8 @@ export function createAboutUi({ api, toast }) {
     `Electron ${info.electron} · Chromium ${info.chrome} · Node ${info.node}`,
     `${info.os}`,
   ].join('\n');
+
+  $('about-patreon').addEventListener('click', () => api.openExternal(PATREON));
 
   $('about-copy').addEventListener('click', async () => {
     if (!info) return;

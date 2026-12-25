@@ -189,12 +189,15 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     await win.click('#about-website');
     await win.click('#about-notes');
     await win.click('#about-issue');
+    assert.equal(await win.textContent('#about-patreon'), 'Support us on Patreon');
+    await win.click('#about-patreon');
     await win.waitForFunction(() => true);
     const opened = await app.evaluate(() => global.__opened);
     assert.deepEqual(opened, [
       'https://recontowers.com/projects/neo-markdown-reader/',
       `https://github.com/neogentrics/rt-markdown-reader/releases/tag/v${version}`,
       'https://github.com/neogentrics/rt-markdown-reader/issues/new',
+      'https://www.patreon.com/ReconTowersSoftware',
     ]);
     await win.click('#about-copy');
     await win.waitForFunction(() => /Version details copied/.test(document.getElementById('toast').textContent));

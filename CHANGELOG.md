@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.27.0] - 2026-12-25
+
+### In short
+- **Support us on Patreon:** a button in About opens our Patreon page in your browser. Nothing in the app depends on it.
+
+### Added
+- A **Support us on Patreon** button in Help → About RT Markdown Reader.
+
 ## [3.26.0] - 2026-12-24
 
 ### In short
