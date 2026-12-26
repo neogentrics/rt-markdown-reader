@@ -6,6 +6,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.27.3] - 2026-12-26
+
+### In short
+- **Calmer bars:** each theme now has one colour on its bars and side panel, and Storm (dark) is a plain grey.
+- **Easier to see:** the hint in an empty field is readable on every theme, and Metallic's buttons have a clearer edge.
+
+### Changed
+- Shared theme 0.14.0: one colour per theme on the bars and side panel (Christmas and Cyber keep their two); Storm (dark) is a plain storm grey; a clearer button edge in the Metallic look.
+- Shared code 0.11.2: the What's New window wears the theme's look.
+
+### Fixed
+- The hint in an empty field (such as "Filter headings…") was hard to read on coloured bars ([#124](https://github.com/neogentrics/rt-markdown-reader/issues/124)).
+
 ## [3.27.2] - 2026-12-25
 
 ### In short
