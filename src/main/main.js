@@ -1548,6 +1548,9 @@ const claudeActions = {
   writing: (p, text) => claudeWriting(p, text),
   commands: menuCommands,
   async run(command, p) {
+    // With AI assist not set up, an AI command only opens its settings, which Claude isn't to do (#127).
+    const problem = /^ai-(?!guide)/.test(command) && providers.setupProblem(settings.get().ai, loadAiKeys());
+    if (problem) throw new connector.ToolError(`AI assist isn’t set up, so nothing was done: ${problem} The person can set it up under Edit → AI Assist.`);
     if (p) {
       await openFile(p);
       const st = stateWith(p) || targetState();
