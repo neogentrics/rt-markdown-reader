@@ -14,7 +14,7 @@ How the apps fit together, so each one can be planned and built on its own and s
 
 - Runs on Windows, Mac and Linux, on your own computer, with no account, no ads and nothing else to install.
 - Works fully with no internet, except what you send out yourself.
-- AI is an add-on, never the point. It's off until you turn it on, works with your own choice of service including a local model, and the app is complete without it.
+- AI is an add-on, never the point. It's off until you turn it on, works with your own choice of service, and the app is complete without it. Models on your own computer are switched off in every app for now (26 December 2026).
 - Does the job in our own way. Never a copy of another company's product.
 - Your data stays yours: encrypted where it's private, and there's always a way to get it out.
 - Installers, self-update, tests on all three systems, a README with pictures, a roadmap page and a Bench page.
@@ -46,7 +46,7 @@ Which app owns which *feature* is in [app-features.md](app-features.md).
 | Natural voices (the engine) | **Shared:** `read-aloud/` in `recon-core`. Reader takes it in at a pinned tag, into `src/main/core/read-aloud/` (`scripts/core-sync.mjs`, `core.lock`; `test/core.test.mjs` fails if a copy is changed here) |
 | Read-aloud screens, audio export, pronunciation list | Reader: `renderer/read-ui.js`, `renderer/audio-ui.js`, `renderer/m4b.js`, `pronounce.js` |
 | Dictation and speech to text | Reader: `whisper.js`, `dictation.js` |
-| AI services, including local models | Reader: `ai-providers.js` |
+| AI services | Reader: `ai-providers.js` |
 | Themes, looks and fonts | **Shared:** `theme/` in `recon-theme`. Reader takes it in at a pinned tag, into `src/renderer/shared/theme/` (`scripts/theme-sync.mjs`, `theme.lock`; `test/theme.test.mjs` fails if a copy is changed here). Story Tracker has its own `src/shared/themes.js` today |
 | Book layouts, EPUB | Story Tracker |
 
@@ -241,7 +241,7 @@ Raised by the owner on 2026-11-27. **The owner said go for RT Markdown Reader on
 **Two layers.**
 
 1. **A local check, no AI.** It runs on the computer, offline and free, and every flag says why ("used 6 times in this chapter"). It finds repeated words and phrases within a stretch of text, repeated sentence openings, very even sentence lengths, stock phrases and constructions that AI overuses, and the person's own banned phrases. This does most of the work, and it is built first.
-2. **An optional AI pass,** for what rules can't see. It works with the person's own choice of service, including a local model, and is off until turned on, like every other AI feature in the suite.
+2. **An optional AI pass,** for what rules can't see. It works with the person's own choice of service, and is off until turned on, like every other AI feature in the suite.
 
 **The person's own list.** A list of phrases the person never wants to see ("the lantern sighed like an old friend"), kept per folder or project, like the pronunciation list in RT Markdown Reader. It is also counted across a whole book or series, so a habit that appears forty times is visible. The list can be exported as a "never write these" block to paste into an AI session, so the same list fixes the text and stops the habit at the source.
 

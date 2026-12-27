@@ -36,10 +36,19 @@ test('AI settings: Claude stays the default, the old single model carries over, 
     localUrl: 'http://127.0.0.1:1234/v1/',
   });
   assert.equal(s.provider, 'gemini');
-  assert.deepEqual(s.models, { anthropic: 'claude-opus-5-5', gemini: 'models/gemini-pro', openai: 'gpt-x', openrouter: 'anthropic/claude-opus-5-5', local: 'llama3.2:3b' });
+  assert.deepEqual(s.models, { anthropic: 'claude-opus-5-5', gemini: 'models/gemini-pro', openai: 'gpt-x', openrouter: 'anthropic/claude-opus-5-5', ...(p.LOCAL_MODELS ? { local: 'llama3.2:3b' } : {}) });
   assert.deepEqual(s.quick, { gemini: 'models/gemini-flash' });
   assert.equal(s.localUrl, 'http://127.0.0.1:1234/v1');
   assert.equal(p.cleanAiSettings({ provider: 'skynet' }).provider, 'anthropic');
+});
+
+test('models on your own computer are switched off for now, and a saved choice of one turns AI assist off', () => {
+  assert.equal(p.LOCAL_MODELS, false);
+  assert.ok(!p.PROVIDER_IDS.includes('local'));
+  const s = p.cleanAiSettings({ enabled: true, provider: 'local', models: { local: 'llama3' }, localUrl: 'http://localhost:11434/v1' });
+  assert.equal(s.enabled, false);
+  assert.equal(s.provider, 'anthropic');
+  assert.equal(p.cleanAiSettings({ enabled: true, provider: 'openai' }).enabled, true);
 });
 
 test('local server address: https anywhere, plain http only on this computer or your own network', () => {
@@ -69,9 +78,11 @@ test('setup: which model a task uses, and what is still missing', () => {
   assert.match(p.setupProblem(conf, {}), /Add your OpenAI API key/);
   assert.equal(p.setupProblem(conf, { openai: 'k' }), '');
   assert.match(p.setupProblem({ ...conf, enabled: false }, { openai: 'k' }), /off/);
-  const local = p.cleanAiSettings({ enabled: true, provider: 'local' });
-  assert.match(p.setupProblem(local, {}), /Choose a model/, 'a local server needs no key, but a model');
-  assert.equal(p.setupProblem({ ...local, models: { ...local.models, local: 'llama3' } }, {}), '');
+  if (p.LOCAL_MODELS) {
+    const local = p.cleanAiSettings({ enabled: true, provider: 'local' });
+    assert.match(p.setupProblem(local, {}), /Choose a model/, 'a local server needs no key, but a model');
+    assert.equal(p.setupProblem({ ...local, models: { ...local.models, local: 'llama3' } }, {}), '');
+  }
   assert.equal(p.setupProblem(p.cleanAiSettings({ enabled: true }), { anthropic: 'k' }), '', 'Claude has a default model');
 });
 
@@ -81,10 +92,10 @@ test('requests go to each service’s own address; a test address never replaces
   assert.equal(p.baseUrlFor(c('gemini')), 'https://generativelanguage.googleapis.com/v1beta/openai');
   assert.equal(p.baseUrlFor(c('mistral')), 'https://api.mistral.ai/v1');
   assert.equal(p.baseUrlFor(c('openrouter')), 'https://openrouter.ai/api/v1');
-  assert.equal(p.baseUrlFor(c('local')), 'http://localhost:1234/v1');
+  if (p.LOCAL_MODELS) assert.equal(p.baseUrlFor(c('local')), 'http://localhost:1234/v1');
   assert.equal(p.baseUrlFor(c('openai'), 'http://127.0.0.1:9/'), 'http://127.0.0.1:9/v1');
   assert.equal(p.baseUrlFor(c('anthropic'), 'http://127.0.0.1:9'), 'http://127.0.0.1:9');
-  assert.equal(p.baseUrlFor(c('local'), 'http://127.0.0.1:9'), 'http://localhost:1234/v1');
+  if (p.LOCAL_MODELS) assert.equal(p.baseUrlFor(c('local'), 'http://127.0.0.1:9'), 'http://localhost:1234/v1');
 });
 
 test('chat: streams the answer piece by piece, with your key, the same instructions as Claude, and no key for a keyless local server', async () => {
@@ -108,10 +119,12 @@ test('chat: streams the answer piece by piece, with your key, the same instructi
   assert.equal(call.init.headers.authorization, 'Bearer sk-test');
   assert.deepEqual(call.body, { model: 'gpt-main', stream: true, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: 'the doc' }] });
 
-  const local = fakeFetch(() => sse([{ choices: [{ delta: { content: 'hi' }, finish_reason: 'length' }] }]));
-  const r2 = await p.runChat({ fetch: local, provider: 'local', baseURL: 'http://localhost:11434/v1', apiKey: '', model: 'llama3', content: 'x', onText: () => {} });
-  assert.equal(local.calls[0].init.headers.authorization, undefined);
-  assert.match(r2.note, /cut off/);
+  if (p.LOCAL_MODELS) {
+    const local = fakeFetch(() => sse([{ choices: [{ delta: { content: 'hi' }, finish_reason: 'length' }] }]));
+    const r2 = await p.runChat({ fetch: local, provider: 'local', baseURL: 'http://localhost:11434/v1', apiKey: '', model: 'llama3', content: 'x', onText: () => {} });
+    assert.equal(local.calls[0].init.headers.authorization, undefined);
+    assert.match(r2.note, /cut off/);
+  }
 
   const router = fakeFetch(() => sse([{ choices: [{ delta: { content: 'ok' } }] }]));
   await p.runChat({ fetch: router, provider: 'openrouter', baseURL: 'https://openrouter.ai/api/v1', apiKey: 'sk-or-x', model: 'a/b', content: 'x', onText: () => {} });
@@ -128,7 +141,7 @@ test('chat: plain answers, refusals and errors in words people understand', asyn
   await assert.rejects(run('mistral', () => json(404, { message: 'Invalid model: m' })), /That model isn’t available from Mistral.*Invalid model/);
   await assert.rejects(run('openrouter', () => json(402, { error: { message: 'Insufficient credits' } })), /needs credit/);
   await assert.rejects(run('gemini', () => json(429, {})), /Too many requests/);
-  await assert.rejects(run('local', () => { throw new TypeError('fetch failed'); }), /Check that Ollama or LM Studio is running/);
+  if (p.LOCAL_MODELS) await assert.rejects(run('local', () => { throw new TypeError('fetch failed'); }), /Check that Ollama or LM Studio is running/);
   await assert.rejects(run('openai', () => { throw new TypeError('fetch failed'); }), /Couldn’t reach ChatGPT/);
   await assert.rejects(run('openai', () => { const e = new Error('aborted'); e.name = 'AbortError'; throw e; }), /^Error: Stopped\.$/);
   await assert.rejects(run('openrouter', () => sse([{ error: { message: 'Provider returned error' } }])), /OpenRouter stopped with an error: Provider returned error/);
@@ -144,7 +157,7 @@ test('model lists: chat models only, sorted, with OpenRouter’s price per milli
   assert.equal(m.label, 'Anthropic: Claude Opus 5.5');
   assert.ok(Math.abs(m.price - 5) < 1e-9);
   const ollama = fakeFetch(() => json(200, { object: 'list', data: [{ id: 'llama3.2:3b' }, { id: 'qwen3:8b' }] }));
-  assert.deepEqual((await p.listModels({ fetch: ollama, provider: 'local', baseURL: 'http://localhost:11434/v1' })).map((x) => x.id), ['llama3.2:3b', 'qwen3:8b']);
+  if (p.LOCAL_MODELS) assert.deepEqual((await p.listModels({ fetch: ollama, provider: 'local', baseURL: 'http://localhost:11434/v1' })).map((x) => x.id), ['llama3.2:3b', 'qwen3:8b']);
   assert.equal((await p.listModels({ provider: 'anthropic' }))[0].id, 'claude-opus-5-5', 'Claude’s list is built in');
   await assert.rejects(p.listModels({ fetch: fakeFetch(() => json(401, {})), provider: 'gemini', baseURL: 'x', apiKey: 'k' }), /Gemini didn’t accept the API key/);
 });

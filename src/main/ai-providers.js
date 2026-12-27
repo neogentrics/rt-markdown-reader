@@ -19,6 +19,11 @@ const PROVIDERS = {
   openrouter: { label: 'OpenRouter (hundreds of models, one key)', name: 'OpenRouter', kind: 'openai', keyName: 'OpenRouter API key', keyHint: 'sk-or-…', keyUrl: 'https://openrouter.ai/keys', baseURL: 'https://openrouter.ai/api/v1' },
   local: { label: 'On this computer (Ollama, LM Studio…)', name: 'your local model', kind: 'openai', keyName: 'API key (if your server needs one)', keyHint: '', keyUrl: '', baseURL: '', keyOptional: true },
 };
+// Models on your own computer (Ollama, LM Studio) are switched off for now (December 2026). To bring
+// them back: set this to true, and put their parts of help/07-ai.md, the README and the AI window's
+// first paragraph back. The tests that need them run again by themselves.
+const LOCAL_MODELS = false;
+if (!LOCAL_MODELS) delete PROVIDERS.local;
 const PROVIDER_IDS = Object.keys(PROVIDERS);
 const DEFAULT_LOCAL_URL = 'http://localhost:11434/v1';         // Ollama; LM Studio is http://localhost:1234/v1
 // Other services' keys have no fixed shape, so they're only checked for being one printable word
@@ -62,6 +67,8 @@ function cleanAiSettings(a) {
   if (!isObj(a)) return out;
   if (typeof a.enabled === 'boolean') out.enabled = a.enabled;
   if (PROVIDER_IDS.includes(a.provider)) out.provider = a.provider;
+  // A saved choice of a model on your own computer must never move documents to an online service.
+  if (a.provider === 'local' && !LOCAL_MODELS) out.enabled = false;
   // Before 3.3 there was only Claude, and its model was kept as `model`.
   if (MODELS.some((m) => m.id === a.model)) out.models.anthropic = a.model;
   for (const [key, into] of [['models', out.models], ['quick', out.quick]]) {
@@ -256,7 +263,7 @@ function sizeNote(provider, tokens, price) {
 }
 
 module.exports = {
-  PROVIDERS, PROVIDER_IDS, DEFAULT_LOCAL_URL, ANY_KEY_RE, MODEL_ID_RE, QUICK_TASKS, AiError,
+  LOCAL_MODELS, PROVIDERS, PROVIDER_IDS, DEFAULT_LOCAL_URL, ANY_KEY_RE, MODEL_ID_RE, QUICK_TASKS, AiError,
   keyProblem, cleanLocalUrl, cleanAiSettings, modelFor, setupProblem, baseUrlFor, headersFor, httpProblem,
   readEvents, runChat, listModels, estimateTokens, sizeNote,
 };

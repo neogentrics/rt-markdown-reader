@@ -220,7 +220,7 @@ updates itself from here on.
 | Feature | Size | Details |
 |---|:-:|---|
 | ✅ 🙋 More AI services | M | Choose Claude (Anthropic), ChatGPT (OpenAI), Gemini (Google), Mistral or OpenRouter (hundreds of models with one key), each with your own API key, stored encrypted by the operating system. Every AI feature (summaries, *Ask your folder*, writing help) works with whichever one you pick. |
-| ✅ 🙋 Private AI on your computer | M | Use a model running on your own computer through Ollama or LM Studio, or any OpenAI-compatible server. No key, no internet, and nothing leaves your computer. |
+| 🙋 Private AI on your computer | M | **Switched off for now** (26 December 2026). Use a model running on your own computer through Ollama or LM Studio, or any OpenAI-compatible server. No key, no internet, and nothing leaves your computer. |
 | ✅ AI settings per task | S | A quicker model for proofreading, rewriting and translating, and the main one for summaries, reports and folder questions. Before more than about 50,000 tokens go to a paid service, the app asks, with the request's size and its price when the service publishes one (OpenRouter does). |
 
 ## v3.4 — Claude, connected
@@ -382,7 +382,7 @@ Metallic is layered gradients, not blur: a light highlight along the top, a dark
 |---|:-:|---|
 | 🙋 Writing patterns check | M | Finds repeated words and phrases, repeated sentence openings, very even sentence lengths and stock phrases, with the reason for each. It runs on your computer with no AI. Each one is a mark you accept, reject or ignore, and none is applied by itself. |
 | 🙋 Your own banned phrases | M | A list kept per folder, counted across a whole folder or series, and shared with the other Recon Towers apps. It can be exported as a "never write these" block for an AI session. |
-| AI pass (optional) | S | For what rules can't see, with your own AI service or a local model. Off until you turn it on. |
+| AI pass (optional) | S | For what rules can't see, with your own AI service. Off until you turn it on. |
 
 ## Shared spelling (not scheduled)
 

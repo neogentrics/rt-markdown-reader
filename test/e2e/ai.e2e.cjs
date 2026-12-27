@@ -1,6 +1,5 @@
 // End-to-end test for v3.3: AI assist with other services. A stand-in for an OpenAI-style server
-// plays both "a model on this computer" (at its own address) and ChatGPT (through NMR_AI_BASE_URL),
-// listing models and streaming answers. Native dialogs are answered by stubs in the main process.
+// plays ChatGPT (through NMR_AI_BASE_URL), listing models and streaming answers. Native dialogs are answered by stubs in the main process.
 const { _electron: electron } = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -80,45 +79,20 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     assert.equal(st.provider, 'anthropic', 'Claude is still the default service');
   });
 
-  await step('a model on this computer: the address, its model list, no key, and nothing leaves the network', async () => {
+  await step('no model on your own computer is offered', async () => {
     await menu('ai-settings');
     await win.waitForSelector('#ai-dlg[open]');
     const labels = await win.$$eval('#ai-provider option', (o) => o.map((x) => x.textContent));
-    assert.deepEqual(labels, ['Claude (Anthropic)', 'Claude Code (your sign-in, no key)', 'ChatGPT (OpenAI)', 'Gemini (Google)', 'Mistral', 'OpenRouter (hundreds of models, one key)', 'On this computer (Ollama, LM Studio…)']);
-    await win.selectOption('#ai-provider', 'local');
-    assert.equal(await win.isVisible('#ai-local'), true);
-    assert.equal(await win.textContent('#ai-key-label'), 'API key (if your server needs one)');
-    await win.fill('#ai-local-url', 'http://llm.example.com/v1');
-    await win.check('#ai-enabled');
-    await win.fill('#ai-model', 'llama3.2:3b');
-    await win.click('#ai-form button[type=submit]');
-    await win.waitForFunction((re) => new RegExp(re).test(document.getElementById('ai-msg').textContent), 'Plain http works only for this computer or your own network');   // the check is made by the main process
-    await win.fill('#ai-local-url', `${base}/v1`);
-    await win.click('#ai-models-refresh');
-    await win.waitForFunction(() => /4 models available/.test(document.getElementById('ai-models-msg').textContent));
-    assert.deepEqual(await win.$$eval('#ai-model-list option', (o) => o.map((x) => x.value)), ['gpt-big', 'gpt-small', 'llama3.2:3b', 'text-embedding-3-small']);
-    await win.click('#ai-form button[type=submit]');
-    await win.waitForSelector('#ai-dlg', { state: 'hidden' });
-    await win.waitForFunction(() => /AI assist is on with your local model/.test(document.getElementById('toast').textContent));
-  });
-
-  await step('Summarize streams the local model’s answer, with no key sent', async () => {
-    await menu('ai-summarize');
-    await win.waitForSelector('#ai-panel[open] #ai-body h2');
-    await win.waitForFunction(() => /short/.test(document.getElementById('ai-body').textContent) && document.getElementById('ai-stop').hidden);
-    assert.match(await win.textContent('#ai-status'), /Written by your local model/);
-    const r = requests.filter((x) => x.url === '/v1/chat/completions').at(-1);
-    assert.equal(r.body.model, 'llama3.2:3b');
-    assert.equal(r.body.stream, true);
-    assert.equal(r.headers.authorization, undefined);
-    assert.match(r.body.messages[1].content, /<document title="Notes">[\s\S]*moved to Friday/);
-    await win.click('#ai-close');
+    assert.deepEqual(labels, ['Claude (Anthropic)', 'Claude Code (your sign-in, no key)', 'ChatGPT (OpenAI)', 'Gemini (Google)', 'Mistral', 'OpenRouter (hundreds of models, one key)']);
+    assert.equal(await win.isVisible('#ai-local'), false);
+    await win.click('#ai-cancel');
   });
 
   await step('ChatGPT: its own key, its model list (chat models only), and a quicker model for writing help', async () => {
     await menu('ai-settings');
     await win.waitForSelector('#ai-dlg[open]');
     await win.selectOption('#ai-provider', 'openai');
+    await win.check('#ai-enabled');
     assert.equal(await win.textContent('#ai-key-label'), 'OpenAI API key');
     assert.equal(await win.isVisible('#ai-local'), false);
     await win.fill('#ai-key', 'sk not a key at all');

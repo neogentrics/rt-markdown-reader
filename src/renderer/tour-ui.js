@@ -23,7 +23,7 @@ const STEPS = [
   { title: 'Listen', text: 'View → Read Aloud reads the document to you. Choose the voice and speed in Preferences → Reading Aloud, where natural voices that work offline are a free download.' },
   { title: 'Export and share', target: '#btn-pdf', text: 'This button makes a PDF, a Word document or a web page, with choices for paper, cover and contents.' },
   { title: 'Your settings', target: '#btn-prefs', text: 'Every setting is here in Preferences: themes, voices, AI, sync and more. Press Ctrl+, (Cmd+, on a Mac) to open it from anywhere.' },
-  { title: 'AI assist', guide: true, text: 'AI assist can summarize, explain and rewrite with the service you choose. It needs a key or a model on your computer, so there’s nothing to try here. The guide shows how to connect one.' },
+  { title: 'AI assist', guide: true, text: 'AI assist can summarize, explain and rewrite with the service you choose. It needs a key or your Claude Code sign-in, so there’s nothing to try here. The guide shows how to connect one.' },
   { title: 'That’s the tour', text: 'Press F1 at any time for the Help Center, with guides, common questions and this tutorial. Enjoy your reading.' },
 ];
 
