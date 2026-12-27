@@ -61,6 +61,7 @@ delete env.ELECTRON_RUN_AS_NODE;
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://127.0.0.1:${server.address().port}`;
+  env.NMR_AI_BASE_URL = base;
   fs.writeFileSync(secret, (await locked.lock({ content: '# Hidden\n\nThe vermilion ledger stayed shut.\n', name: 'secret' }, PASSWORD)).text);
   const errors = [];
   const app = await electron.launch({
@@ -104,7 +105,7 @@ delete env.ELECTRON_RUN_AS_NODE;
   });
 
   await step('once AI Assist is set up the button works, and still nothing is sent until it is pressed', async () => {
-    await win.evaluate((url) => window.reader.aiConfigure({ provider: 'local', enabled: true, localUrl: `${url}/v1`, model: 'test-model' }), base);
+    await win.evaluate(() => window.reader.aiConfigure({ provider: 'openai', enabled: true, apiKey: 'sk-test-0123456789abcdefghij', model: 'test-model' }));
     await win.click('#wp-again');
     await win.waitForFunction(() => !document.getElementById('wp-ai-run').disabled);
     assert.equal(await win.isVisible('#wp-ai-setup'), false);

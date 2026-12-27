@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.28.0] - 2026-12-26
+
+### In short
+- **AI assist:** a model on your own computer is not offered for now. If yours used one, AI assist is switched off and says so once.
+- **Claude:** asking it for an AI job before AI assist is set up no longer opens the settings window on your screen.
+
+### Fixed
+- With AI assist not set up, Claude was told an AI command had started while the AI settings window opened on your screen. It is now told nothing was done and why, and no window opens (#127).
+
+### Removed
+- AI assist's *On this computer* service, for the time being. A saved choice of it leaves AI assist off, says so once, and nothing goes to an online service unless you choose one.
+
+### Changed
+- Shared theme 0.14.1 (#126).
+
 ## [3.27.3] - 2026-12-26
 
 ### In short

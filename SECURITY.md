@@ -272,11 +272,8 @@ Markdown files are treated as **untrusted input**:
   `https://api.openai.com/v1`, `https://generativelanguage.googleapis.com/v1beta/openai`,
   `https://api.mistral.ai/v1` or `https://openrouter.ai/api/v1`. Environment variables such as
   `ANTHROPIC_BASE_URL` or `OPENAI_BASE_URL` set on the computer can't redirect them.
-- **A model on this computer** (3.3) uses the server address the reader enters. `https://` may point
-  anywhere; plain `http://` is accepted only for this computer (`localhost`, `127.x`, `::1`) or a private
-  network address (`10.x`, `172.16–31.x`, `192.168.x`, link-local, `.local`, `.lan` and single-word names),
-  so document text never crosses the internet unencrypted. Addresses with a user name, password, query
-  or fragment are refused.
+- **A model on your own computer** (3.3) is switched off for now (3.28): no local server address is
+  used for AI assist, and a saved choice of one leaves AI assist off.
 - Each service's API key is encrypted with the operating system's key store (Electron `safeStorage`) in
   one file (`ai-keys.bin`), never written to the settings file and never synced. Where no secure store
   exists (some Linux setups) keys are kept in memory for the session only. A key must be one printable

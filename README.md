@@ -84,7 +84,7 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 | **Preferences** *(new in 3.4)* | Every setting in one window (`Ctrl+,`), so the menus stay short |
 | **Work with Claude** *(new in 3.4)* | Claude Desktop and Claude Code can read, organise and export your documents (never deleting) and suggest changes you approve, and AI assist can use your Claude Code sign-in with no API key |
 | **Opens your files** | Double-click, *Open with*, drag and drop, `Ctrl+O`, recent files, Windows jump list |
-| **Your AI, your choice** *(new in 3.3)* | AI assist with Claude, ChatGPT, Gemini, Mistral or OpenRouter, each with your own key, or with a private model on your own computer (Ollama, LM Studio) that needs no key and no internet; a quicker model for writing help, and a check before anything large is sent ([details](#your-ai-your-choice)) |
+| **Your AI, your choice** *(new in 3.3)* | AI assist with Claude, ChatGPT, Gemini, Mistral or OpenRouter, each with your own key, or through your Claude Code sign-in; a quicker model for writing help, and a check before anything large is sent ([details](#your-ai-your-choice)) |
 | **Natural voices** *(3.2)* | Read aloud in ten natural-sounding voices that run on your computer, offline, in 31 languages; downloaded once, only when you ask ([details](#natural-voices)) |
 | **Across your computers** *(3.1)* | Highlights, notes, bookmarks, recent files, reading positions and settings kept the same on every computer through a folder you already sync (OneDrive, Dropbox, iCloud Drive, Google Drive), with no account ([details](#across-your-computers)) |
 | **Make it yours** *(3.0)* | The app in English, Spanish, French or German (it follows your computer, or choose in *Preferences → General*); Arabic, Hebrew and other right-to-left documents read right to left; add-ons for new code-block types, export formats and colour themes, each approved by you and run in a sealed sandbox ([details](#make-it-yours)) |
@@ -383,7 +383,7 @@ Anything that moved out of the menus keeps its shortcut, and *Find a Command* (`
 
 ## Your AI, your choice
 
-<img src="docs/screenshots/ai-services.png" width="860" alt="AI assist settings with the service set to On this computer (Ollama, LM Studio…), the server address http://localhost:11434/v1, no API key needed, the model qwen3:8b, a quicker model llama3.2:3b for writing help, and 4 models available">
+<img src="docs/screenshots/ai-services.png" width="860" alt="AI assist settings with the service set to Claude, a field for the API key and the list of Claude models">
 
 AI assist (summaries, explanations, reports, *Ask About This Folder…* and writing help) now works with the
 service you already use. Choose it in *Preferences → AI and Claude*:
@@ -395,7 +395,6 @@ service you already use. Choose it in *Preferences → AI and Claude*:
 | **Gemini** (Google) | A Gemini API key from Google AI Studio. |
 | **Mistral** | A Mistral API key. |
 | **OpenRouter** | One OpenRouter key for hundreds of models from many companies. The model list shows each one's price. |
-| **On this computer** | [Ollama](https://ollama.com) or [LM Studio](https://lmstudio.ai) running on your computer, or any server that speaks the OpenAI format. No key, and **nothing leaves your computer**. |
 
 - **Models come from the service itself.** *Refresh list* asks the service which models your key can use, so
   new models show up without an app update. You can also type a model's name.
@@ -406,12 +405,6 @@ service you already use. Choose it in *Preferences → AI and Claude*:
 - **Each service keeps its own key.** Keys are encrypted by your operating system and never stored in the
   settings file. Switching services doesn't lose a key, and *Remove saved key* removes only that one. Your
   Claude key from an earlier version carries over.
-- **A server on your own network:** plain `http://` addresses work only for this computer or your own network
-  (such as `http://192.168.1.20:11434/v1`); anywhere else needs `https://`, so your documents never cross the
-  internet unencrypted.
-
-To use a model on your computer with Ollama: install it, run `ollama pull llama3.2` (or any model), then choose
-*On this computer* and *Refresh list*.
 
 ## Across your computers
 
@@ -801,7 +794,7 @@ On macOS use `Cmd` instead of `Ctrl`. Any of these can be changed under *Prefere
 - **v3.2** added natural voices for Read aloud: ten natural-sounding voices in 31 languages that run on your
   computer, offline, downloaded once when you ask.
 - **v3.3** added more AI services: ChatGPT, Gemini, Mistral and OpenRouter as well as Claude, each with your own
-  key, or a private model on your own computer (Ollama, LM Studio), plus a quicker model for writing help.
+  key, plus a quicker model for writing help.
 - **v3.4.1** took the name RT Markdown Reader, connected Claude Desktop and Claude Code to your documents, and added
   a hands-on tutorial, the Help Center and one Preferences window, with shorter menus.
 - **v3.5** added MP3 and audiobook export, a pronunciation list, offline dictation, a choice of speakers and
@@ -872,7 +865,7 @@ src/
 │   ├── locked.js         password-locked documents: AES-256-GCM with a scrypt key
 │   ├── sandbox.js        the sealed code sandbox (own session, private scheme, every other request refused)
 │   ├── ai.js             AI assist prompts and the Claude request (official Anthropic SDK)
-│   ├── ai-providers.js   other AI services and local models: settings, model lists, streaming requests
+│   ├── ai-providers.js   other AI services: settings, model lists, streaming requests
 │   ├── notes-core.js     wiki links, backlinks, tags, tasks, link checking and rename rewrites (pure functions, shared with the page)
 │   ├── folder-index.js   the open folder's links, tags and tasks, re-reading only files that changed
 │   ├── data-docs.js      CSV / TSV, JSON, YAML and Jupyter notebooks as read-only Markdown

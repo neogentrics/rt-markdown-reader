@@ -1,5 +1,5 @@
 // End-to-end test for flashcards (3.6): studying what's due, practising, quizzes, the open folder, documents
-// with no saved place for progress, and AI drafts from a stand-in for a model on this computer.
+// with no saved place for progress, and AI drafts from a stand-in for ChatGPT.
 const { _electron: electron } = require('playwright-core');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -69,7 +69,7 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
   const app = await electron.launch({
     executablePath: require(path.join(root, 'node_modules/electron')),
     args: [root, ...(process.platform === 'linux' ? ['--no-sandbox'] : []), study],
-    env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', NMR_USER_DATA: profile, NMR_DISABLE_UPDATES: '1', NMR_NO_TOUR: '1', NMR_NO_REVEAL: '1' },
+    env: { ...process.env, ELECTRON_DISABLE_SECURITY_WARNINGS: '1', NMR_USER_DATA: profile, NMR_DISABLE_UPDATES: '1', NMR_NO_TOUR: '1', NMR_NO_REVEAL: '1', NMR_AI_BASE_URL: base },
   });
   const win = await app.firstWindow();
   const errors = [];
@@ -249,7 +249,7 @@ const step = async (name, fn) => { await fn(); passed++; console.log(`ok - ${nam
   });
 
   await step('AI drafts cards from one chapter, and leaves out ones already there', async () => {
-    await win.evaluate((url) => window.reader.aiConfigure({ enabled: true, provider: 'local', localUrl: url, model: 'small' }), `${base}/v1`);
+    await win.evaluate(() => window.reader.aiConfigure({ enabled: true, provider: 'openai', apiKey: 'sk-test-0123456789abcdefghij', model: 'small' }));
     await win.click('#cards-draft');
     await win.waitForSelector('#cards-ai:not([hidden])');
     assert.deepEqual(await win.$$eval('#cards-ai-from option', (o) => o.map((x) => x.textContent)), ['The whole document', 'Part one', 'Part two']);

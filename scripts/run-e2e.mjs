@@ -22,6 +22,7 @@ const ORDER = [
   "power.e2e.cjs",
   "ai.e2e.cjs",
   "claude.e2e.cjs",
+  "ai-claude.e2e.cjs",
   "link.e2e.cjs",
   "chapter.e2e.cjs",
   "cards.e2e.cjs",
