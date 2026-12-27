@@ -1330,11 +1330,11 @@ function updateBlocker() {
 }
 
 let toastTimer = 0;
-function toast(msg) {
+function toast(msg, ms = 3200) {
   els.toast.textContent = msg;
   els.toast.hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { els.toast.hidden = true; }, 3200);
+  toastTimer = setTimeout(() => { els.toast.hidden = true; }, ms);
 }
 
 api.onOpenTab((doc) => openInTab(doc));
@@ -1666,7 +1666,7 @@ api.onUpdateLater((version) => updateNotice.setLater(version));
 // Buttons move into More or come back as the window changes size or the person hides them: the dot follows Help.
 new MutationObserver(() => updateNotice.refresh()).observe(document.querySelector('.toolbar'), { subtree: true, attributes: true, attributeFilter: ['hidden', 'data-off', 'data-overflow'] });
 
-api.init().then(async ({ settings: s, platform: p, startup, update, updateLater, themeReplaced }) => {
+api.init().then(async ({ settings: s, platform: p, startup, update, updateLater, themeReplaced, localModelOff }) => {
   setUpForms();
   platform = p;
   document.documentElement.dataset.platform = platform;
@@ -1693,6 +1693,8 @@ api.init().then(async ({ settings: s, platform: p, startup, update, updateLater,
   let back = 0;
   for (const d of recovered) if (await recover(d)) back += 1;
   if (back) toast('Brought back work that hadn’t been saved');
+  // Last, so no other start-up message covers it, and long enough to read.
+  if (localModelOff) toast('AI assist is off: models on your own computer aren’t offered for now. To use it, choose another service in AI Assist Settings.', 15000);
   // After an update, what changed comes first; the tutorial's offer waits until that window is closed.
   if (await showWhatsNew(true)) $('whatsNew').addEventListener('close', () => tourUi.offer(), { once: true });
   else tourUi.offer();

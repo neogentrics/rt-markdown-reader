@@ -406,8 +406,6 @@ service you already use. Choose it in *Preferences → AI and Claude*:
   settings file. Switching services doesn't lose a key, and *Remove saved key* removes only that one. Your
   Claude key from an earlier version carries over.
 
-Models on your own computer (Ollama, LM Studio) are switched off for now.
-
 ## Across your computers
 
 <img src="docs/screenshots/sync.png" width="860" alt="The Sync between computers window: on, last synced now, a sync folder in OneDrive, this computer named Office Desktop, and a Studio MacBook last seen 4 minutes ago">
@@ -796,7 +794,7 @@ On macOS use `Cmd` instead of `Ctrl`. Any of these can be changed under *Prefere
 - **v3.2** added natural voices for Read aloud: ten natural-sounding voices in 31 languages that run on your
   computer, offline, downloaded once when you ask.
 - **v3.3** added more AI services: ChatGPT, Gemini, Mistral and OpenRouter as well as Claude, each with your own
-  key, or a private model on your own computer (Ollama, LM Studio), plus a quicker model for writing help.
+  key, plus a quicker model for writing help.
 - **v3.4.1** took the name RT Markdown Reader, connected Claude Desktop and Claude Code to your documents, and added
   a hands-on tutorial, the Help Center and one Preferences window, with shorter menus.
 - **v3.5** added MP3 and audiobook export, a pronunciation list, offline dictation, a choice of speakers and

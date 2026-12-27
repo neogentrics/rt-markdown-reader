@@ -270,11 +270,15 @@ class Settings {
     this.data = sanitize(saved);
     this._timer = null;
     this.replaced = themes.replaced(saved?.theme);      // said once: the new name is saved straight away
-    if (this.replaced) this.save();
+    // AI assist was on with a model on this computer, which is switched off for now: said once.
+    this.localOff = saved?.ai?.provider === 'local' && saved.ai.enabled === true && !this.data.ai.enabled;
+    if (this.replaced || this.localOff) this.save();
   }
   get() { return structuredClone(this.data); }
   /** The theme that was replaced since the last run, the first time it is asked for. */
   takeReplaced() { const r = this.replaced; this.replaced = null; return r; }
+  /** True the first time it is asked after AI assist was switched off for using a model on this computer. */
+  takeLocalOff() { const r = this.localOff; this.localOff = false; return r; }
   update(patch) {
     // readAloud has several parts, and each part of a change only names the ones it changes.
     const readAloud = patch.readAloud && typeof patch.readAloud === 'object' ? { ...this.data.readAloud, ...patch.readAloud } : this.data.readAloud;

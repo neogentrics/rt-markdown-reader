@@ -240,6 +240,7 @@
  "AI assist is off": "KI-Assistent ist aus",
  "AI assist is off for locked documents, so their text never leaves this computer": "Der KI-Assistent ist für gesperrte Dokumente aus, damit ihr Text diesen Computer nie verlässt",
  "AI assist is off for locked documents, so their text never leaves this computer.": "Der KI-Assistent ist für gesperrte Dokumente ausgeschaltet, damit ihr Text diesen Computer nie verlässt.",
+ "AI assist is off: models on your own computer aren’t offered for now. To use it, choose another service in AI Assist Settings.": "Die KI-Hilfe ist ausgeschaltet: Modelle auf Ihrem eigenen Computer werden vorerst nicht angeboten. Um sie zu nutzen, wählen Sie in den Einstellungen der KI-Hilfe einen anderen Dienst.",
  "AI assist is off.": "Der KI-Assistent ist ausgeschaltet.",
  "AI assist is on": "KI-Assistent ist an",
  "AI assist is on — the key is kept until you quit": "KI-Assistent ist an – der Schlüssel bleibt bis zum Beenden erhalten",

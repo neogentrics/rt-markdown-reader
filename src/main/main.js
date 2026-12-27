@@ -2169,6 +2169,7 @@ function registerIpc() {
     return {
       settings: rendererSettings(),
       themeReplaced: settings.takeReplaced(),
+      localModelOff: settings.takeLocalOff(),
       platform: process.platform,
       version: app.getVersion(),
       startup: { ...startup, folder, tabs: startup.tabs.map((t) => ({ path: t.path, scroll: t.scroll ?? settings.get().positions[t.path] ?? 0 })) },

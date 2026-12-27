@@ -9,10 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 ## [3.28.0] - 2026-12-26
 
 ### In short
-- **Local models are off for now:** AI assist no longer offers a model on your own computer (Ollama, LM Studio). If you used one, AI assist is switched off until you choose another service.
+- **AI assist:** a model on your own computer is not offered for now. If yours used one, AI assist is switched off and says so once.
 
 ### Removed
-- AI assist's *On this computer* service, for the time being. A saved choice of it leaves AI assist off, so nothing goes to an online service unless you choose one.
+- AI assist's *On this computer* service, for the time being. A saved choice of it leaves AI assist off, says so once, and nothing goes to an online service unless you choose one.
 
 ### Changed
 - Shared theme 0.14.1 (#126).

@@ -168,3 +168,20 @@ test('size note before a large request: tokens, and a price when the service pub
   assert.match(p.sizeNote('openai', 100_000), /About 100,000 tokens.*ChatGPT bills by the token/);
   assert.match(p.sizeNote('local', 100_000), /on your own computer/);
 });
+
+test('someone who had AI assist on with a local model is told once, and stays off', async () => {
+  const fs = await import('node:fs');
+  const os = await import('node:os');
+  const path = await import('node:path');
+  const { createRequire } = await import('node:module');
+  const { Settings } = createRequire(import.meta.url)('../src/main/settings.js');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nmr-local-off-'));
+  fs.writeFileSync(path.join(dir, 'settings.json'), JSON.stringify({ ai: { enabled: true, provider: 'local' } }));
+  const first = new Settings(dir);
+  assert.equal(first.get().ai.enabled, false);
+  assert.equal(first.takeLocalOff(), true);
+  assert.equal(first.takeLocalOff(), false, 'said once');
+  await new Promise((r) => setTimeout(r, 600));
+  assert.equal(new Settings(dir).takeLocalOff(), false, 'and not again at the next start');
+  fs.rmSync(dir, { recursive: true, force: true });
+});

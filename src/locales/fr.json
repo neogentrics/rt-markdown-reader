@@ -240,6 +240,7 @@
  "AI assist is off": "Assistant IA désactivé",
  "AI assist is off for locked documents, so their text never leaves this computer": "L’assistant IA est désactivé pour les documents verrouillés : leur texte ne quitte jamais cet ordinateur",
  "AI assist is off for locked documents, so their text never leaves this computer.": "L’assistant IA est désactivé pour les documents verrouillés : leur texte ne quitte jamais cet ordinateur.",
+ "AI assist is off: models on your own computer aren’t offered for now. To use it, choose another service in AI Assist Settings.": "L’assistance IA est désactivée : les modèles sur votre ordinateur ne sont pas proposés pour le moment. Pour l’utiliser, choisissez un autre service dans les réglages de l’assistance IA.",
  "AI assist is off.": "L’assistant IA est désactivé.",
  "AI assist is on": "Assistant IA activé",
  "AI assist is on — the key is kept until you quit": "Assistant IA activé — la clé est conservée jusqu’à la fermeture",

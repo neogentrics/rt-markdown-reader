@@ -1,6 +1,7 @@
 en	es	fr	de
 Send this to {0}?	¿Enviar esto a {0}?	Envoyer ceci à {0} ?	Dies an {0} senden?
 Send	Enviar	Envoyer	Senden
+AI assist is off: models on your own computer aren’t offered for now. To use it, choose another service in AI Assist Settings.	La asistencia de IA está desactivada: por ahora no se ofrecen modelos en su propio equipo. Para usarla, elija otro servicio en los ajustes de la asistencia de IA.	L’assistance IA est désactivée : les modèles sur votre ordinateur ne sont pas proposés pour le moment. Pour l’utiliser, choisissez un autre service dans les réglages de l’assistance IA.	Die KI-Hilfe ist ausgeschaltet: Modelle auf Ihrem eigenen Computer werden vorerst nicht angeboten. Um sie zu nutzen, wählen Sie in den Einstellungen der KI-Hilfe einen anderen Dienst.
 Not sent.	No se ha enviado.	Rien n’a été envoyé.	Nicht gesendet.
 That model name has characters a model name can’t have.	Ese nombre de modelo tiene caracteres que un nombre de modelo no puede tener.	Ce nom de modèle contient des caractères qu’un nom de modèle ne peut pas avoir.	Dieser Modellname enthält Zeichen, die ein Modellname nicht haben kann.
 Add your {0} to see {1}’s models.	Añada su {0} para ver los modelos de {1}.	Ajoutez votre {0} pour voir les modèles de {1}.	Fügen Sie Ihren {0} hinzu, um die Modelle von {1} zu sehen.
