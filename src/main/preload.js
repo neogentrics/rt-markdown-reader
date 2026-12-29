@@ -13,6 +13,9 @@ contextBridge.exposeInMainWorld('reader', {
   // documents
   init: invoke('app:init'),
   readDoc: invoke('doc:read'),
+  bookStatus: invoke('book:status'),
+  bookCreate: invoke('book:create'),
+  bookSave: invoke('book:save'),
   openDialog: invoke('doc:open-dialog'),
   showcase: invoke('doc:showcase'),
   resolveLink: invoke('doc:resolve-link'),

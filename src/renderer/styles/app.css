@@ -23,3 +23,36 @@
 @import './print.css';
 /* Last of all, as recon-theme asks: every look, the window behind them, the picker, the Settings header and the buttons. */
 @import '../shared/theme/looks.css';
+
+/* The Book window (4.0): the chapters on the left, the book and its figures on the right, all in one view. */
+.book-dlg[open] { display: flex; flex-direction: column; }
+.book-dlg .book-empty { padding: 32px 16px; text-align: center; }
+.book-dlg .book-main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 320px); grid-template-rows: minmax(0, 1fr); gap: 18px; min-height: 0; flex: 1 1 0; }
+.book-dlg .book-main[hidden], .book-dlg .book-empty[hidden] { display: none; }
+.book-dlg .book-left { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.book-dlg .book-list { flex: 1 1 0; min-height: 0; overflow-y: auto; }
+.book-dlg .book-part { margin: 10px 0 4px; font-size: 13px; color: var(--muted); }
+.book-dlg .book-items { list-style: none; margin: 0; padding: 0; min-height: 24px; }
+.book-dlg .book-row { display: flex; align-items: center; gap: 6px; padding: 3px 4px; border-radius: 6px; }
+.book-dlg .book-row:hover { background: var(--code-bg); }
+.book-dlg .book-name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; background: none; border: 0; padding: 2px 4px; color: var(--text); font: inherit; cursor: pointer; border-radius: 4px; }
+.book-dlg .book-name:hover:not(:disabled) { text-decoration: underline; color: var(--accent); }
+.book-dlg .book-words { font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12.5px; white-space: nowrap; }
+.book-dlg .book-meter { width: 56px; accent-color: var(--accent); }
+.book-dlg input, .book-dlg select { font: 14px var(--font-sans); padding: 6px 9px; border-radius: 8px; border: 1px solid var(--rule-strong); color: var(--text); background: var(--page); min-width: 0; }
+.book-dlg input:hover, .book-dlg select:hover:not(:disabled) { border-color: var(--accent); }
+.book-dlg .book-goal { width: 76px; }
+.book-dlg .book-where { max-width: 140px; }
+.book-dlg .book-side { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; overflow: hidden auto; padding-right: 2px; }
+.book-dlg .book-side > * { flex: 0 0 auto; }
+.book-dlg .book-side .field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--muted); margin: 0; }
+.book-dlg .book-goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; align-items: end; }
+.book-dlg .book-side :is(input, select) { width: 100%; box-sizing: border-box; }
+.book-dlg .book-figure { margin: 2px 0 0; }
+.book-dlg #book-today-bar { width: 100%; accent-color: var(--accent); }
+.book-dlg .book-export { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 2px; }
+@media (max-width: 760px) {
+  .book-dlg .book-main { display: flex; flex-direction: column; overflow-y: auto; }
+  .book-dlg .book-left, .book-dlg .book-list, .book-dlg .book-side { flex: 0 0 auto; overflow: visible; }
+  .book-dlg .book-meter, .book-dlg .book-goal { display: none; }
+}

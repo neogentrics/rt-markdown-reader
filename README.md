@@ -59,6 +59,7 @@ The builds aren't code-signed yet, so Windows may show a SmartScreen warning the
 | **Reading comfort** | Modern or book typeface; adjustable text size and page width; reading-progress bar |
 | **Live reload** | Edit the file in VS Code / Notepad++ and the page updates when you save |
 | **Export & print** | Designed PDFs, Word documents, self-contained web pages and plain text, or print it |
+| **Book projects** *(new in 4.0)* | A folder of chapters in order, with front and back matter and word goals per chapter and per day; the whole book as a print-ready PDF (6 × 9 and other sizes, mirrored margins), an EPUB or a Word file, by hand or through Claude |
 | **Links** | Links to other `.md` files open in the reader (with **Back**); web links open in your browser |
 | **Tabs & windows** | Every file opens in a tab. Arrows and a list of all tabs when they don’t fit; reorder by dragging, with a line where it will land; drag a tab into another window or out into its own; right-click for *Move to New Window*, Duplicate, Close Others |
 | **Picks up where you left off** | Reopens your last windows and tabs, each scrolled to where you stopped reading |
@@ -821,8 +822,7 @@ On macOS use `Cmd` instead of `Ctrl`. Any of these can be changed under *Prefere
 
 Coming next:
 - **v3.15 — Writing patterns:** a check for repeated words, stock phrases and your own never-write list, so writing sounds like you, with an optional AI second opinion. Released 2026-12-07.
-- **v4.0 — Writing studio:** book projects exported as EPUB, print-ready PDF and Word, Git built in,
-  a folder published as a website, and an add-on gallery.
+- **v4.0 — Book projects:** a folder of chapters as one book, exported as EPUB, print-ready PDF and Word.
 - **Later, if needed:** shared review, a phone companion, writing together live.
 
 Signed installers follow as soon as a code-signing certificate is bought.

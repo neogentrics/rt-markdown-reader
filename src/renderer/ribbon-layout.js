@@ -35,6 +35,7 @@ export const RIBBON_TABS = [
       cmd('export-txt', 'Plain Text', 'Save the words without any formatting.', doc),
       cmd('export-site', 'Website', 'Make a website from a folder of documents.'),
       cmd('export-audio', 'Audiobook', 'Record the document being read aloud.', doc),
+      cmd('book', 'Book', 'Chapters in order, word goals, and the whole book as one file.'),
     ] },
     { label: 'Print', items: [press('#btn-print', 'Print', 'Print this document.', doc)] },
     { label: 'Send', items: [

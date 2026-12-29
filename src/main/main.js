@@ -28,6 +28,9 @@ const ai = require('./ai');
 const providers = require('./ai-providers');
 const connector = require('./connector');
 const claudePlaces = require('./claude-places');
+const bookCore = require('./book-core');
+const { createBooks } = require('./book');
+let books = null;
 const appLink = require('./app-link');
 const installedApps = require('./installed');
 const suite = require('./suite-apps');
@@ -582,11 +585,12 @@ const EXPORT_FORMATS = {
 };
 
 /** Ask where to save an export of the active tab's document. */
-async function exportTarget(state, format) {
+async function exportTarget(state, format, book = '') {
   if (state.claudeExport?.format === format) { const { to } = state.claudeExport; state.claudeExport = null; return to; }
   const f = EXPORT_FORMATS[format];
-  const current = state.tabs[state.active]?.path;
-  const base = current ? path.basename(current).replace(/\.[^.]+$/, '') : 'document';
+  // A book goes into its folder under its own title, not beside whichever tab is in front.
+  const current = book && state.folder ? path.join(state.folder.root, 'book') : state.tabs[state.active]?.path;
+  const base = book ? book.replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim().slice(0, 120) || 'book' : current ? path.basename(current).replace(/\.[^.]+$/, '') : 'document';
   const res = await dlg.showSaveDialog(state.win, {
     title: f.title,
     defaultPath: path.join(current ? path.dirname(current) : app.getPath('documents'), `${base}${f.suffix || ''}.${f.ext}`),
@@ -609,11 +613,14 @@ async function runExport(state, payload) {
     toc: Array.isArray(payload.meta.toc) ? payload.meta.toc.slice(0, 2000).filter((h) => h && isStr(h.id, 500) && isStr(h.text, 1000) && Number.isInteger(h.level)) : [],
     baseUrl: typeof payload.meta.baseUrl === 'string' ? payload.meta.baseUrl : '',
   };
-  if (format === 'pdf' && payload.options) setSetting({ exportOptions: payload.options });
+  if (format === 'pdf' && payload.options && !payload.book) setSetting({ exportOptions: payload.options });
   const saved = settings.get().exportOptions;
-  const options = { ...saved, paper: publish.resolvePaper(saved.paper, app.getLocaleCountryCode()) };
+  // The whole book (4.0) has its own page size, taken from the book, and is never saved as the designer's choice.
+  const book = payload.book && typeof payload.book === 'object' && ['pdf', 'epub', 'docx'].includes(format) ? payload.book : null;
+  const trim = book ? bookCore.TRIMS[book.trim] || bookCore.TRIMS['6x9'] : null;
+  const options = { ...saved, paper: publish.resolvePaper(saved.paper, app.getLocaleCountryCode()), ...(book ? { book: true, trim, pageNumbers: true } : {}) };
   const forClaude = state.claudeExport?.format === format;       // a new file, never over one, and no window opens to show it
-  const filePath = await exportTarget(state, format);
+  const filePath = await exportTarget(state, format, book ? String(book.name || 'book') : '');
   if (!filePath) return { ok: false, canceled: true };
   try {
     let data;
@@ -621,7 +628,12 @@ async function runExport(state, payload) {
     if (format === 'pdf' || format === 'html') {
       if (!isStr(payload.content, 2e8)) return { ok: false, error: 'Nothing to export' };
     }
-    if (format === 'pdf') {
+    if (format === 'pdf' && book) {
+      const rights = isStr(payload.rights, 1e6) ? payload.rights : '';
+      const out = await publish.renderBookPdf({ root: ROOT, payload: { content: payload.content, rights, meta: { ...meta, lang: payload.meta.lang, dir: payload.meta.dir }, css, font }, trim, bookMargins: bookCore.bookMargins });
+      data = out.pdf;
+      extra = { numbers: out.numbers };
+    } else if (format === 'pdf') {
       const out = await publish.renderPdf({ root: ROOT, payload: { content: payload.content, meta, css, theme: options.colors === 'theme' ? theme : 'light', font }, options });
       data = out.pdf;
       extra = { numbers: out.numbers };
@@ -823,6 +835,7 @@ function rebuildMenu() {
             cmd('export-docx', 'Word Document (.docx)…'),
             cmd('export-html', 'Web Page (.html)…'),
             cmd('export-site', 'Website from Folder…'),
+            cmd('book', 'Book Project…'),
             cmd('export-txt', 'Plain Text (.txt)…'),
             { type: 'separator' },
             cmd('export-epub', 'E-book (.epub)…'),
@@ -1547,6 +1560,25 @@ const claudeActions = {
   },
   writing: (p, text) => claudeWriting(p, text),
   commands: menuCommands,
+  async book(root) {
+    const scan = await scanFolder(root);
+    return books.status(scan);
+  },
+  async bookWrite(root, next) {
+    await books.write(root, next);
+    return this.book(root);
+  },
+  async bookExport(root, format, to) {
+    const st = openFolders().find((s) => s.folder.root === root);
+    if (!st) throw new connector.ToolError('That folder is no longer open.');
+    st.claudeExport = { format, to };
+    try {
+      const res = await askPage(st, 'export-book', { format }, 600_000);
+      if (res.error) throw new connector.ToolError(res.error);
+      await rescanFolders(res.path);
+      return { exported: res.path };
+    } finally { st.claudeExport = null; }
+  },
   async run(command, p) {
     // With AI assist not set up, an AI command only opens its settings, which Claude isn't to do (#127).
     const problem = /^ai-(?!guide)/.test(command) && providers.setupProblem(settings.get().ai, loadAiKeys());
@@ -2342,6 +2374,22 @@ function registerIpc() {
     return true;
   });
 
+  // Book projects (4.0). Each works on the folder that is open in the window asking.
+  const bookFor = async (e, fn) => {
+    const st = stateFor(e);
+    if (!st?.folder) return { folder: '', files: [], book: null };
+    try {
+      st.folder.scan = await scanFolder(st.folder.root);
+      return await fn(st);
+    } catch (err) { return { folder: st.folder.root, files: [], book: null, error: errorMessage(err, st.folder.root) }; }
+  };
+  ipcMain.handle('book:status', (e) => bookFor(e, (st) => books.status(st.folder.scan)));
+  ipcMain.handle('book:create', (e) => bookFor(e, (st) => books.create(st.folder.scan)));
+  ipcMain.handle('book:save', (e, next) => bookFor(e, async (st) => {
+    if (!next || typeof next !== 'object') return books.status(st.folder.scan);
+    await books.write(st.folder.root, next);
+    return books.status(st.folder.scan);
+  }));
   ipcMain.handle('export:run', (e, payload) => { const st = stateFor(e); return st ? runExport(st, payload) : { ok: false }; });
   ipcMain.handle('window:fullscreen', (e, on) => {
     const st = stateFor(e);
@@ -4063,6 +4111,7 @@ app.whenReady().then(() => {
   history = new HistoryStore(path.join(app.getPath('userData'), 'history'));
   editing = new Editing({ settings, dialog: dlg, backupDir: backupDir(), defaultDir: app.getPath('documents'), sealLocked, history });
   annotations = new AnnotationStore(app.getPath('userData'));
+  books = createBooks({ memoryFile: path.join(app.getPath('userData'), 'books.json'), keepVersion: (p, bytes) => history.add(p, bytes, 'save') });
   cardStore = new flashcards.CardStore(app.getPath('userData'));
   addonStore = new addons.AddonStore(path.join(app.getPath('userData'), 'addons')).load();
   sync = new SyncEngine({

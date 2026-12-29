@@ -132,7 +132,7 @@ test('bridge: answers MCP messages and reports tool problems as tool errors', as
   assert.deepEqual((await bridge.respond({ id: 3, method: 'ping' }, ask)).result, {});
   const names = (await bridge.respond({ id: 4, method: 'tools/list' }, ask)).result.tools.map((t) => t.name);
   assert.deepEqual(names, ['list_documents', 'read_document', 'search_folder', 'get_highlights', 'suggest_edit', 'open_document', 'create_document', 'move', 'add_highlight',
-    'bookmark_document', 'export_document', 'list_versions', 'read_version', 'folder_report', 'backlinks', 'check_writing', 'list_commands', 'run_command']);
+    'bookmark_document', 'export_document', 'list_versions', 'read_version', 'folder_report', 'backlinks', 'check_writing', 'get_book', 'set_book', 'export_book', 'list_commands', 'run_command']);
   const good = await bridge.respond({ id: 5, method: 'tools/call', params: { name: 'list_documents' } }, ask);
   assert.deepEqual(JSON.parse(good.result.content[0].text), { open: [] });
   const bad = await bridge.respond({ id: 6, method: 'tools/call', params: { name: 'read_document' } }, ask);

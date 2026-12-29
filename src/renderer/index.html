@@ -778,6 +778,39 @@ Term
     <div class="grants-actions"><button type="button" class="link-btn" id="check-again">Check again</button><span class="spacer"></span><button type="button" class="big-btn sm" id="check-close">Close</button></div>
   </dialog>
 
+  <dialog class="shortcuts rt-window book-dlg" id="book-dlg" aria-labelledby="book-h">
+    <div class="ai-head"><h3 id="book-h">Book Project</h3><span class="map-note" id="book-folder" translate="no"></span><button type="button" class="tb-btn sm" id="book-close" title="Close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="book-empty" id="book-empty">
+      <p id="book-empty-text"></p>
+      <button type="button" class="big-btn sm" id="book-open-folder">Open Folder</button>
+      <button type="button" class="big-btn sm" id="book-make">Make the book</button>
+    </div>
+    <div class="book-main" id="book-main" hidden>
+      <div class="book-left">
+        <div class="book-list" id="book-list"></div>
+        <select id="book-add" aria-label="Add a document"></select>
+      </div>
+      <form class="book-side" id="book-form">
+        <label class="field">Title<input type="text" id="book-title" maxlength="300"></label>
+        <label class="field">Subtitle<input type="text" id="book-subtitle" maxlength="300"></label>
+        <label class="field">Author<input type="text" id="book-author" maxlength="300"></label>
+        <div class="book-goals">
+          <label class="field">Words per chapter<input type="number" id="book-chapter-goal" min="0" step="100"></label>
+          <label class="field">Words per day<input type="number" id="book-daily-goal" min="0" step="50"></label>
+        </div>
+        <p class="book-figure" id="book-today" role="status"></p>
+        <progress id="book-today-bar" max="1" value="0" aria-labelledby="book-today"></progress>
+        <p class="book-figure" id="book-total"></p>
+        <label class="field">Print size<select id="book-trim"><option value="5x8">5 × 8 in</option><option value="5.25x8">5.25 × 8 in</option><option value="5.5x8.5">5.5 × 8.5 in</option><option value="6x9">6 × 9 in</option><option value="7x10">7 × 10 in</option><option value="8.5x11">8.5 × 11 in</option></select></label>
+        <div class="book-export">
+          <button type="button" class="big-btn sm" data-book-export="pdf">Print PDF</button>
+          <button type="button" class="big-btn sm" data-book-export="epub">E-book</button>
+          <button type="button" class="big-btn sm" data-book-export="docx">Word</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog class="shortcuts ask-dlg" id="ask-dlg" aria-labelledby="ask-dlg-h">
     <form id="ask-form">
       <h3 id="ask-dlg-h">Ask about this folder</h3>

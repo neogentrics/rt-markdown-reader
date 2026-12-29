@@ -1,0 +1,42 @@
+en	es	fr	de
+Book Project…	Proyecto de libro…	Projet de livre…	Buchprojekt…
+Book Project	Proyecto de libro	Projet de livre	Buchprojekt
+Chapters in order, word goals, and the whole book as one file.	Capítulos en orden, objetivos de palabras y el libro entero en un archivo.	Les chapitres dans l’ordre, des objectifs de mots et le livre entier en un fichier.	Kapitel in Reihenfolge, Wortziele und das ganze Buch als eine Datei.
+Make the book	Crear el libro	Créer le livre	Buch anlegen
+Add a document	Añadir un documento	Ajouter un document	Dokument hinzufügen
+Subtitle	Subtítulo	Sous-titre	Untertitel
+Author	Autor	Auteur	Autor
+Words per chapter	Palabras por capítulo	Mots par chapitre	Wörter pro Kapitel
+Words per day	Palabras por día	Mots par jour	Wörter pro Tag
+Print size	Tamaño de impresión	Format d’impression	Druckformat
+Print PDF	PDF para imprimir	PDF d’impression	Druck-PDF
+A book is a folder of chapters. Open the folder first.	Un libro es una carpeta de capítulos. Abra primero la carpeta.	Un livre est un dossier de chapitres. Ouvrez d’abord le dossier.	Ein Buch ist ein Ordner mit Kapiteln. Öffnen Sie zuerst den Ordner.
+Make a book from this folder: its documents become the chapters, in order. It is saved as book.rtbook in the folder.	Cree un libro con esta carpeta: sus documentos pasan a ser los capítulos, en orden. Se guarda como book.rtbook en la carpeta.	Créez un livre à partir de ce dossier : ses documents deviennent les chapitres, dans l’ordre. Il est enregistré sous book.rtbook dans le dossier.	Legen Sie aus diesem Ordner ein Buch an: Seine Dokumente werden der Reihe nach zu Kapiteln. Es wird als book.rtbook im Ordner gespeichert.
+{0} words in {1} chapters	{0} palabras en {1} capítulos	{0} mots en {1} chapitres	{0} Wörter in {1} Kapiteln
+Today: {0} of {1} words	Hoy: {0} de {1} palabras	Aujourd’hui : {0} mots sur {1}	Heute: {0} von {1} Wörtern
+Today: {0} words	Hoy: {0} palabras	Aujourd’hui : {0} mots	Heute: {0} Wörter
+file not found	no se encuentra el archivo	fichier introuvable	Datei nicht gefunden
+Goal	Objetivo	Objectif	Ziel
+Word goal for {0}	Objetivo de palabras de {0}	Objectif de mots pour {0}	Wortziel für {0}
+Leave out of the book (the file stays)	Quitar del libro (el archivo se conserva)	Retirer du livre (le fichier reste)	Aus dem Buch nehmen (die Datei bleibt)
+Part of the book for {0}	Parte del libro para {0}	Partie du livre pour {0}	Buchteil für {0}
+Front matter	Páginas preliminares	Pages liminaires	Vorspann
+Chapters	Capítulos	Chapitres	Kapitel
+Back matter	Páginas finales	Pages de fin	Nachspann
+Nothing here.	Nada aquí.	Rien ici.	Nichts hier.
+Add a document…	Añadir un documento…	Ajouter un document…	Dokument hinzufügen…
+Every document is in the book	Todos los documentos están en el libro	Tous les documents sont dans le livre	Alle Dokumente sind im Buch
+Couldn’t read {0}.	No se pudo leer {0}.	Impossible de lire {0}.	{0} konnte nicht gelesen werden.
+There is no book in the open folder.	No hay ningún libro en la carpeta abierta.	Le dossier ouvert ne contient pas de livre.	Im geöffneten Ordner gibt es kein Buch.
+Making the book…	Creando el libro…	Création du livre…	Das Buch wird erstellt…
+The book has no documents yet.	El libro todavía no tiene documentos.	Le livre n’a pas encore de documents.	Das Buch hat noch keine Dokumente.
+An export is already running.	Ya hay una exportación en curso.	Une exportation est déjà en cours.	Ein Export läuft bereits.
+The book file is too large to read.	El archivo del libro es demasiado grande para leerlo.	Le fichier du livre est trop volumineux pour être lu.	Die Buchdatei ist zu groß zum Lesen.
+The book file couldn’t be read.	No se pudo leer el archivo del libro.	Impossible de lire le fichier du livre.	Die Buchdatei konnte nicht gelesen werden.
+The book file is damaged, so it was left as it is.	El archivo del libro está dañado y se ha dejado como está.	Le fichier du livre est endommagé ; il a été laissé tel quel.	Die Buchdatei ist beschädigt und wurde nicht verändert.
+5 × 8 in	5 × 8 pulg.	5 × 8 po	5 × 8 Zoll
+5.25 × 8 in	5.25 × 8 pulg.	5,25 × 8 po	5,25 × 8 Zoll
+5.5 × 8.5 in	5.5 × 8.5 pulg.	5,5 × 8,5 po	5,5 × 8,5 Zoll
+6 × 9 in	6 × 9 pulg.	6 × 9 po	6 × 9 Zoll
+7 × 10 in	7 × 10 pulg.	7 × 10 po	7 × 10 Zoll
+8.5 × 11 in	8.5 × 11 pulg.	8,5 × 11 po	8,5 × 11 Zoll

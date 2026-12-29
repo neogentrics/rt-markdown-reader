@@ -4,7 +4,8 @@
 //   node scripts/run-e2e.mjs find read  only the files whose names contain these words
 // E2E_FILE_MINUTES changes the limit for one file (default 6; the slowest takes about 2).
 import { spawn, spawnSync } from 'node:child_process';
-import { readdirSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -22,6 +23,7 @@ const ORDER = [
   "power.e2e.cjs",
   "ai.e2e.cjs",
   "claude.e2e.cjs",
+  "book.e2e.cjs",
   "ai-claude.e2e.cjs",
   "link.e2e.cjs",
   "chapter.e2e.cjs",
@@ -77,18 +79,71 @@ function killTree(child) {
   } catch { /* already gone */ }
 }
 
+// Temporary files. Each test file gets its own temporary folder, removed here when the file ends however it
+// ends: a test that hangs or crashes is stopped from outside and never runs its own clean-up.
+// NMR_KEEP_TMP=1 keeps them. Folders left by a run that was itself killed are removed a day later.
+const keep = !!process.env.NMR_KEEP_TMP;
+const remove = (dir) => { try { rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); } catch { /* left for a later run */ } };
+if (!keep) {
+  for (const name of readdirSync(tmpdir())) {
+    if (!name.startsWith('nmr-')) continue;
+    const dir = join(tmpdir(), name);
+    try { if (Date.now() - statSync(dir).mtimeMs > 24 * 3600_000) remove(dir); } catch { /* gone, or not ours to read */ }
+  }
+}
+// The app under test runs in its own process group, so stopping the test's group leaves it running and writing.
+// On Linux, find everything that belongs to a test: what it started (its descendants), and anything already
+// cut loose from it that still carries its folder in TMPDIR or on its command line.
+function strays(child, temp) {
+  if (process.platform !== 'linux') return [];
+  const procs = [];
+  for (const pid of readdirSync('/proc').filter((n) => /^\d+$/.test(n)).map(Number)) {
+    if (pid === process.pid) continue;
+    try {
+      const stat = readFileSync(`/proc/${pid}/stat`, 'utf8');
+      procs.push({ pid, parent: Number(stat.slice(stat.lastIndexOf(')') + 2).split(' ')[1]) });
+    } catch { /* gone */ }
+  }
+  const mine = new Set([child.pid]);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const p of procs) if (!mine.has(p.pid) && mine.has(p.parent)) { mine.add(p.pid); grew = true; }
+  }
+  for (const { pid } of procs) {
+    try {
+      if (readFileSync(`/proc/${pid}/environ`, 'utf8').split('\0').includes(`TMPDIR=${temp}`) || readFileSync(`/proc/${pid}/cmdline`, 'utf8').includes(temp)) mine.add(pid);
+    } catch { /* gone, or not ours */ }
+  }
+  return procs.map((p) => p.pid).filter((pid) => mine.has(pid));
+}
+let current = null;
+const tidy = () => {
+  if (!current) return;
+  const left = strays(current.child, current.temp);     // looked for while the test is still their parent
+  killTree(current.child);
+  for (const pid of left) { try { process.kill(pid, 'SIGKILL'); } catch { /* already gone */ } }
+  if (left.length) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);   // let them go
+  if (!keep) remove(current.temp);
+  current = null;
+};
+process.on('exit', tidy);
+for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]]) process.on(signal, () => process.exit(code));
+
 function run(file) {
   return new Promise((resolve) => {
     const started = Date.now();
-    const child = spawn(process.execPath, ['-r', './test/helpers/e2e-guard.cjs', join('test', 'e2e', file)], { cwd: root, stdio: 'inherit', detached: process.platform !== 'win32' });
+    const temp = mkdtempSync(join(tmpdir(), 'nmr-run-'));
+    const child = spawn(process.execPath, ['-r', './test/helpers/e2e-guard.cjs', join('test', 'e2e', file)], { cwd: root, stdio: 'inherit', detached: process.platform !== 'win32', env: { ...process.env, TMPDIR: temp, TMP: temp, TEMP: temp } });
+    current = { child, temp };
     let timedOut = false;
     const limitMs = limitFor(file);
     const timer = setTimeout(() => { timedOut = true; killTree(child); }, limitMs);
     child.on('exit', (code) => {
       clearTimeout(timer);
+      tidy();                       // also stops anything the test left running
       resolve({ file, code, timedOut, seconds: Math.round((Date.now() - started) / 1000) });
     });
-    child.on('error', () => { clearTimeout(timer); resolve({ file, code: 1, timedOut: false, seconds: 0 }); });
+    child.on('error', () => { clearTimeout(timer); tidy(); resolve({ file, code: 1, timedOut: false, seconds: 0 }); });
   });
 }
 

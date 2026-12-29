@@ -15,6 +15,7 @@ In the documents you have open and in the open folder:
 
 - **Read:** list and read documents, search the folder, see your highlights and notes, the writing check, the links to a page, and the folder’s links, tasks and tags.
 - **Make and tidy:** create a new document, move or rename a document or folder (links to it are updated, and its highlights and versions go with it), add a highlight or a bookmark.
+- **Books:** see the folder's book and its word counts, make it or put its chapters in order, and export it as a print PDF, e-book or Word file.
 - **Export:** PDF, Word, web page, plain text, e-book, slides and PowerPoint, as a new file in the open folder.
 - **History:** list and read the earlier versions of a document.
 - **Commands:** start the app’s commands, such as send to another of your apps, publish, print, make audio, read aloud or present. Publishing, posting and printing open their window and wait for your click. AI assist commands use the AI service you have set up. Claude is told when a window was already open in the app, and what the app answered.

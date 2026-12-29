@@ -6,6 +6,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-28
+
+### In short
+- **Book projects:** a folder of chapters becomes a book, in order, with front and back matter and word goals.
+- **The whole book:** one click makes a print-ready PDF, an e-book or a Word file.
+- **Claude:** it can set up the book, put chapters in order and export it.
+
+### Added
+- *File → Export → Book Project…*: the open folder's documents as chapters, with front and back matter, a word goal per chapter and per day, and words written today.
+- Print PDF at 5 × 8, 5.25 × 8, 5.5 × 8.5, 6 × 9, 7 × 10 or 8.5 × 11 inches: title page, copyright page on its back, contents with page numbers, each document on a new page, mirrored margins with the inside margin following the page count (KDP's table), and a blank last page with an even page count.
+- The whole book as an EPUB, one chapter per document with working links between them, and as a Word file at the trim size.
+- The book is kept as `book.rtbook` in the folder; earlier versions of it are kept in version history.
+- Claude connector: `get_book`, `set_book` and `export_book`.
+
 ## [3.28.1] - 2026-12-28
 
 ### In short

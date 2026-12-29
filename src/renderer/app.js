@@ -1,6 +1,7 @@
 // Renderer: tabs, toolbar, outline, find, drag & drop, image viewer.
 // All OS access goes through window.reader (see src/main/preload.js).
 import { createRenderer } from './markdown.js';
+import { createBookUi } from './book-ui.js';
 import { createEditMode } from './editmode.js';
 import { createSidebar } from './sidebar.js';
 import { createTabStrip } from './tabs-ui.js';
@@ -721,6 +722,19 @@ async function renderMermaid(root, themeChanged) {
   }
 }
 
+/** A document laid out off screen, as its tab would show it, for the whole-book export (4.0). */
+async function renderForBook(doc, stage) {
+  const element = document.createElement('div');
+  element.className = 'markdown-body';
+  const result = render(doc.content, { baseUrl: doc.baseUrl, wiki: wikiResolver(doc), citeFor: citeUi?.forDoc(doc), pictures: doc.pictures });
+  element.innerHTML = result.html;
+  enhance(element, { run: false });
+  stage.append(element);
+  await renderMermaid(element, false);
+  await addonsUi?.drawBlocks(element);
+  return { element, result };
+}
+
 // ================================================================ outline
 function buildToc(toc) {
   els.toc.innerHTML = '';
@@ -1104,6 +1118,7 @@ function runCommand({ cmd, arg, to }) {
     case 'bookmark': toggleBookmark(); break;
     case 'export-pdf': publish.openDesigner(); break;
     case 'export-site': siteUi.open(typeof arg === 'string' ? arg : ''); break;
+    case 'book': bookUi.open(); break;
     case 'export-docx': publish.exportAs('docx'); break;
     case 'export-html': publish.exportAs('html'); break;
     case 'export-txt': publish.exportAs('txt'); break;
@@ -1437,6 +1452,9 @@ api.onClaudeAsk(async ({ id, what, path: p, format, pairs, since }) => {
         open: [...document.querySelectorAll('dialog[open]')].map((d) => title(d) || 'a window'),
         said: since && lastToast.at >= since ? lastToast.text : '',
       };
+    } else if (what === 'export-book') {
+      const res = await bookUi.exportBook(format);
+      result = res?.ok ? { ok: true, path: res.path } : { error: res?.error || 'The export didn’t finish.' };
     } else if (what === 'moved') {
       for (const [from, to] of pairs) {
         const tab = claudeTabAt(from);
@@ -1457,6 +1475,11 @@ api.onClaudeAsk(async ({ id, what, path: p, format, pairs, since }) => {
     }
   } catch (err) { result = { error: err.message }; }
   api.claudeDone(id, result);
+});
+const bookUi = createBookUi({
+  api, toast, renderDocument: renderForBook, openPath: (p) => openPath(p),
+  translate: (s) => uiText.t(s),
+  themeCss: () => themeUi.exportCss(),
 });
 historyUi = createHistoryUi({
   api, activeTab, toast, openCompare,

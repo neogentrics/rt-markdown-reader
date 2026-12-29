@@ -13,6 +13,19 @@ Open **File → Export**, or add the Export button to the toolbar with [Customiz
 
 **Print** is `Ctrl+P`.
 
+## A whole book
+
+**File → Export → Book Project…** treats the open folder as a book. **Make the book** puts its documents in order as chapters, with pages such as *Copyright*, *Dedication* or *About the author* set apart as front and back matter.
+
+- Put chapters in order by dragging them or with the arrows. Leaving one out never removes the file.
+- Set a word goal for each chapter and for the day. **Today** counts what was written since the day began, in this folder's chapters.
+- **Print PDF** makes a print-ready interior at the size you choose (6 × 9 inches and others): a title page, the copyright page on its back, contents with page numbers, each chapter on a new page, wider margins at the spine on left and right pages, and a blank last page with an even page count.
+- **E-book** and **Word** make the same book as an EPUB or a .docx. The Word file has the same margin on both sides of the page.
+
+The book is kept as `book.rtbook` in the folder, so it travels with the chapters. Password-locked documents are never part of a book.
+
+[Open the book](#do=book)
+
 ## A folder as a website
 
 **File → Export → Website from Folder…** turns the open folder into a small website: one page for each document, a menu, search, and your theme. It is plain files you can put on any web host. Your folder is never changed. You can also right-click a folder in the Files panel and choose **Publish as a Website…**.

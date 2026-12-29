@@ -65,6 +65,15 @@ async function finishPdf(bodyBytes, coverBytes, info = {}) {
   return Buffer.from(await doc.save());
 }
 
+/** KDP's print interiors end on a blank page and have an even number of pages (4.0). */
+async function endBlankEven(bytes) {
+  const doc = await PDFDocument.load(bytes);
+  const { width, height } = doc.getPage(0).getSize();
+  doc.addPage([width, height]);
+  if (doc.getPageCount() % 2) doc.addPage([width, height]);
+  return Buffer.from(await doc.save());
+}
+
 // ---------------------------------------------------------------- Word
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, ExternalHyperlink, InternalHyperlink, Bookmark, ImageRun,
@@ -118,8 +127,8 @@ async function buildDocx(model, assets = {}, options = {}) {
   const bodyFont = options.bodyFont || 'Calibri';
   const headingFont = options.headingFont || bodyFont;
   const codeFont = options.codeFont || 'Consolas';
-  const [pw, ph] = PAPER_IN[options.paper] || PAPER_IN.letter;
-  const margin = MARGIN_IN[options.margins] ?? MARGIN_IN.normal;
+  const [pw, ph] = (options.book && options.trim) || PAPER_IN[options.paper] || PAPER_IN.letter;
+  const margin = options.book ? 0.75 : MARGIN_IN[options.margins] ?? MARGIN_IN.normal;
   const contentPx = Math.round((pw - margin * 2) * 96);
   let listInstance = 0;
 
@@ -198,6 +207,14 @@ async function buildDocx(model, assets = {}, options = {}) {
         case 'quote':
           if (b.alert) out.push(new Paragraph({ indent, border: { left: { style: BorderStyle.SINGLE, size: 18, color: accent, space: 10 } }, children: [new TextRun({ text: b.alert, bold: true, color: accent })] }));
           out.push(...blocksToChildren(b.blocks, { ...ctx, quote: true }));
+          break;
+        case 'pageBreak':
+          out.push(new Paragraph({ children: [new docx.PageBreak()] }));
+          break;
+        case 'bookTitle':
+          out.push(new Paragraph({ style: 'Title', alignment: AlignmentType.CENTER, spacing: { before: Math.round(ph * TWIP / 4) }, children: [new TextRun({ text: b.title })] }));
+          if (b.subtitle) out.push(new Paragraph({ style: 'Subtitle', alignment: AlignmentType.CENTER, children: [new TextRun({ text: b.subtitle })] }));
+          if (b.author) out.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { before: TWIP }, children: [new TextRun({ text: b.author, size: 28 })] }));
           break;
         case 'hr':
           out.push(new Paragraph({ border: { bottom: { style: BorderStyle.SINGLE, size: 6, color: 'CFD6E2', space: 1 } }, children: [] }));
@@ -302,7 +319,7 @@ async function buildDocx(model, assets = {}, options = {}) {
         margin: { top: Math.round(margin * TWIP), bottom: Math.round(margin * TWIP), left: Math.round(margin * TWIP), right: Math.round(margin * TWIP) } } },
       footers: options.pageNumbers === false ? undefined : {
         default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER,
-          children: [new TextRun({ children: [PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES], size: 16, color: '7A8396' })] })] }),
+          children: [new TextRun({ children: options.book ? [PageNumber.CURRENT] : [PageNumber.CURRENT, ' / ', PageNumber.TOTAL_PAGES], size: 16, color: '7A8396' })] })] }),
       },
       children: blocksToChildren(model),
     }],
@@ -560,4 +577,4 @@ function unzipAddon(buf) {
 // The Anthropic SDK rides in the same bundle (used by AI assist).
 const Anthropic = require('@anthropic-ai/sdk');
 
-module.exports = { Anthropic: Anthropic.default || Anthropic, unzipAddon, buildEpub, buildPptx, docxToMarkdown, readOutline, pagesForEntries, finishPdf, collectAssets, buildDocx, bookmarkName, PAPER_IN, MARGIN_IN };
+module.exports = { Anthropic: Anthropic.default || Anthropic, unzipAddon, buildEpub, buildPptx, docxToMarkdown, readOutline, pagesForEntries, finishPdf, endBlankEven, collectAssets, buildDocx, bookmarkName, PAPER_IN, MARGIN_IN };

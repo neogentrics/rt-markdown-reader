@@ -58,7 +58,7 @@ major version, 4.0, is kept for a change to what the app is: the writing studio.
 | [v3.23](#v323--suggestions-while-you-type) | Suggestions while you type | ✅ Released 2026-12-24 ([3.23.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.23.0)) |
 | [v3.24](#v324--add-on-gallery) | Add-on gallery | ✅ Released 2026-12-24 ([3.24.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.24.0)) |
 | [v3.25](#v325--ribbon-and-shared-looks) | A ribbon, and one look with the other apps | ✅ Released 2026-12-24 ([3.25.0](https://github.com/neogentrics/rt-markdown-reader/releases/tag/v3.25.0)) |
-| [v4.0](#v40--book-projects) | Book projects, where big features stop | Planned |
+| [v4.0](#v40--book-projects) | Book projects, where big features stop | Built 2026-12-28, not released yet |
 | [Later](#later--only-if-needed) | Only if needed | Ideas |
 | [Ongoing](#ongoing--polish--distribution) | Polish & distribution | Ongoing |
 
@@ -484,7 +484,7 @@ Takes in the shared theme `v0.7.0`.
 
 | Feature | Size | Details |
 |---|:-:|---|
-| 🙋 Book projects | L | A project that puts a folder of chapters in order, with front and back matter and word-count goals per chapter and per day. One click exports the whole book as an EPUB, a print-ready PDF (trim sizes such as 6×9 with mirrored margins) and a Word file. |
+| ✅ 🙋 Book projects | L | A project that puts a folder of chapters in order, with front and back matter and word-count goals per chapter and per day. One click exports the whole book as an EPUB, a print-ready PDF (trim sizes such as 6×9 with mirrored margins) and a Word file. |
 
 ## Later — only if needed
 

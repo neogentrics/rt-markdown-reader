@@ -57,14 +57,16 @@ export function slidesFor(root, kind) {
  * The document as e-book chapters of XHTML: split at its main headings, links between chapters
  * pointed at the right file, diagrams handed over to be drawn as pictures.
  */
-export function epubFor(live, { title = '' } = {}) {
+/** The diagrams as drawn on the page, to be turned into pictures. */
+export const graphicsOf = (live) => [...live.querySelectorAll('.mermaid-diagram')];
+
+/** A copy of a page fit for an e-reader. Diagrams are noted in `graphics`, numbered across the whole book. */
+export function prepareForEpub(live, graphics, liveDiagrams = graphicsOf(live)) {
   const clone = cleanCopy(live.cloneNode(true));
   clone.querySelectorAll('.copy-btn, .run-output, button, .katex-html, .mermaid-src, script, style, .img-missing').forEach((n) => n.remove());
   clone.querySelectorAll('mark[data-hl]').forEach((m) => m.replaceWith(...m.childNodes));
   clone.querySelectorAll('[data-line]').forEach((n) => n.removeAttribute('data-line'));
   // Diagrams: drawn to pictures by the main process (e-readers can't show their drawings reliably).
-  const graphics = [];
-  const liveDiagrams = [...live.querySelectorAll('.mermaid-diagram')];
   clone.querySelectorAll('.mermaid-diagram').forEach((d, i) => {
     const svg = liveDiagrams[i]?.querySelector('svg');
     if (!svg) { d.remove(); return; }
@@ -87,6 +89,12 @@ export function epubFor(live, { title = '' } = {}) {
     const href = a.getAttribute('href');
     if (!/^(#|https?:|mailto:)/i.test(href)) a.removeAttribute('href');
   }
+  return clone;
+}
+
+export function epubFor(live, { title = '' } = {}) {
+  const graphics = [];
+  const clone = prepareForEpub(live, graphics);
   const nodes = [...clone.children];
   const splitTag = nodes.filter((n) => n.tagName === 'H1').length > 1 ? 'H1' : 'H2';
   const chapters = [];

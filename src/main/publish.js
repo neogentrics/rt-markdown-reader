@@ -264,6 +264,70 @@ async function renderPdf({ root, payload, options }) {
   return { pdf, numbers, entries };
 }
 
+// ---------------------------------------------------------------- 4.0: a printed book
+/** The two leaves before the contents: the title page, then its back (the copyright page when there is one). */
+function buildBookTitleHtml({ meta, rights = '', css, cssHref, font, trim }) {
+  const [w, h] = trim;
+  const info = docInfo(meta);
+  return `${head({ title: info.title, lang: info.lang, dir: info.dir, cssHref, css, theme: 'light', font, pageCss: `@page { size: ${w}in ${h}in; margin: 0; } .book-leaf { width: ${w}in; height: ${(h - 0.02).toFixed(2)}in; }` })}
+<body class="publish book">
+<section class="book-leaf book-title-page">
+<div class="book-title">${esc(info.title)}</div>
+${info.subtitle ? `<div class="book-subtitle">${esc(info.subtitle)}</div>` : ''}
+${info.author ? `<div class="book-author">${esc(info.author)}</div>` : ''}
+</section>
+<section class="book-leaf book-rights"><div class="markdown-body">${rights}</div></section>
+</body>
+</html>`;
+}
+
+/** The book's pages: contents, then front matter, chapters and back matter, with the inside margin at the spine. */
+function buildBookHtml({ content, meta, css, cssHref, font, trim, margins, numbers = null }) {
+  const [w, h] = trim;
+  const info = docInfo(meta);
+  const entries = contentsEntries(meta.toc);
+  const toc = entries.length
+    ? `<nav class="pub-toc" aria-label="Contents"><div class="pub-toc-title">Contents</div><ol>${entries.map((e, i) =>
+      `<li class="lvl-${Math.min(2, e.depth)}"><a href="#${esc(e.id)}"><span class="t">${esc(e.text)}</span><span class="dots"></span><span class="n">${numbers ? (numbers[i] || '') : ''}</span></a></li>`).join('')}</ol></nav>`
+    : '';
+  const { top, bottom, inside, outside } = margins;
+  const pageCss = `@page { size: ${w}in ${h}in; margin: ${top}in ${outside}in ${bottom}in ${inside}in; }
+@page :right { margin-left: ${inside}in; margin-right: ${outside}in; }
+@page :left { margin-left: ${outside}in; margin-right: ${inside}in; }`;
+  return `${head({ title: info.title, lang: info.lang, dir: info.dir, cssHref, css, theme: 'light', font, pageCss })}
+<body class="publish print book">
+${toc}<article class="markdown-body pub-body">${content}</article>
+</body>
+</html>`;
+}
+
+/** The print-ready PDF of a book. The inside margin follows the page count, so it may be laid out twice. */
+async function renderBookPdf({ root, payload, trim, bookMargins }) {
+  const { readOutline, pagesForEntries, finishPdf, endBlankEven } = exportTools(root);
+  const cssHref = pathToFileURL(path.join(root, 'dist', 'export.css')).href;
+  const common = { meta: payload.meta, css: payload.css, cssHref, font: payload.font, trim };
+  const footer = {
+    displayHeaderFooter: true, headerTemplate: '<div></div>',
+    footerTemplate: '<div style="font-family:Georgia,serif;font-size:8pt;color:#333;width:100%;text-align:center"><span class="pageNumber"></span></div>',
+  };
+  const print = (margins, numbers) => printHtml(buildBookHtml({ ...common, content: payload.content, margins, numbers }), footer);
+  let margins = bookMargins(1);
+  let body = await print(margins, null);
+  let outline = await readOutline(body);
+  if (bookMargins(outline.pages).inside !== margins.inside) {
+    margins = bookMargins(outline.pages);
+    body = await print(margins, null);
+    outline = await readOutline(body);
+  }
+  const entries = contentsEntries(payload.meta.toc);
+  const numbers = entries.length ? pagesForEntries(entries, outline.items) : null;
+  if (numbers) body = await print(margins, numbers);
+  const title = await printHtml(buildBookTitleHtml({ ...common, rights: payload.rights }), { displayHeaderFooter: false, generateDocumentOutline: false });
+  const info = docInfo(payload.meta);
+  const pdf = await endBlankEven(await finishPdf(body, title, { title: info.title, author: info.author, subject: info.subtitle }));
+  return { pdf, numbers, margins };
+}
+
 /** Draw HTML snippets (diagrams, equations, unusual image formats) to PNG for Word. */
 async function rasterize(root, items, { css = '', theme = 'light' } = {}) {
   if (!items.length) return [];
@@ -464,5 +528,5 @@ async function renderEpub({ root, payload }) {
 module.exports = {
   PAPERS, MARGINS, resolvePaper, pageMargins, contentsEntries, docInfo,
   buildBodyHtml, buildCoverHtml, headerFooter, buildStandaloneHtml, inlineExportCss, inlineLocalImages, sniffImage,
-  renderPdf, renderDocx, renderPptx, renderSlidesPdf, renderEpub, rasterize, exportTools, EPUB_CSS,
+  renderPdf, renderDocx, renderPptx, renderSlidesPdf, renderEpub, renderBookPdf, buildBookHtml, buildBookTitleHtml, rasterize, exportTools, EPUB_CSS,
 };

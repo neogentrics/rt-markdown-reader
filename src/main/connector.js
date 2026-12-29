@@ -16,6 +16,7 @@ const net = require('node:net');
 const path = require('node:path');
 const { isLockedPath, isMarkdownPath } = require('./files');
 const places113 = require('./claude-places');
+const bookCore = require('./book-core');
 
 /** The export formats Claude can write without a window: the file's ending for each. */
 const EXPORTS = Object.freeze({ pdf: 'pdf', docx: 'docx', html: 'html', txt: 'txt', epub: 'epub', slides: 'pdf', pptx: 'pptx' });
@@ -25,7 +26,7 @@ const EXPORTS = Object.freeze({ pdf: 'pdf', docx: 'docx', html: 'html', txt: 'tx
  * settings and keys, editing permissions, password protection, add-ons, running code, removing downloads and quitting.
  */
 const COMMANDS = Object.freeze(['new-doc', 'new-window', 'open', 'open-folder', 'daily-note', 'close-folder', 'close-tab', 'save', 'save-as', 'reload', 'reveal', 'copy-path',
-  'send-linked', 'send-story', 'send-blog', 'send-discord', 'sent-list', 'import-docx', 'export-pdf', 'export-site', 'export-audio',
+  'send-linked', 'send-story', 'send-blog', 'send-discord', 'sent-list', 'import-docx', 'export-pdf', 'export-site', 'export-audio', 'book',
   'template-meeting', 'template-readme', 'template-checklist', 'template-report', 'check-links',
   'compare-tabs', 'move-tab-to-window', 'close-other-tabs', 'close-tabs-right', 'toggle-outline', 'panel-history-view', 'about', 'ai-guide',
   'notion-bring', 'notion-send', 'notion-compare', 'notion-open', 'server-open', 'server-publish', 'server-publish-folder', 'print',
@@ -185,6 +186,16 @@ function createTools({ places, read, search, notes, suggest, act = {}, platform 
   // ---------------------------------------------------------------- doing things (issue 113)
   const roots = () => places().folders.map((f) => f.root);
 
+  /** The open folder a book tool works on: the one named, or the only (first) open one. */
+  function bookFolder(folder) {
+    const all = roots();
+    if (!all.length) throw new ToolError('No folder is open in RT Markdown Reader. A book is a folder of chapters.');
+    if (folder === undefined || folder === '') return all[0];
+    const found = typeof folder === 'string' && all.find((r) => places113.same(path.resolve(r), path.resolve(folder)));
+    if (!found) throw new ToolError('That folder isn’t open in RT Markdown Reader.');
+    return found;
+  }
+
   /** A place for a new or moved file: inside an open folder, or beside the document it comes from. */
   function newPlace(p, beside = '') {
     if (typeof p !== 'string' || !p || p.length > 4096 || !path.isAbsolute(p)) throw new ToolError('Give the full path.');
@@ -295,6 +306,47 @@ function createTools({ places, read, search, notes, suggest, act = {}, platform 
     async check_writing({ path: p }) {
       const full = reachable(p);
       return { path: full, findings: await act.writing(full, await read(full)) };
+    },
+
+    async get_book({ folder }) {
+      const res = await act.book(bookFolder(folder));
+      if (res.error) throw new ToolError(res.error);
+      if (!res.book) return { folder: res.folder, book: null, documents: res.files, message: 'There is no book in this folder yet. set_book makes one.' };
+      return { folder: res.folder, book: res.book, words_by_document: res.counts, words_in_chapters: res.words, words_today: res.today, missing: res.missing };
+    },
+
+    async set_book({ folder, title, subtitle, author, trim, chapter_goal: chapterGoal, daily_goal: dailyGoal, front, chapters, back }) {
+      const root = bookFolder(folder);
+      const now = await act.book(root);
+      if (now.error) throw new ToolError(now.error);
+      const next = now.book ? structuredClone(now.book) : bookCore.newBook(now.files, now.name);
+      for (const [key, value] of Object.entries({ title, subtitle, author, trim, chapterGoal, dailyGoal })) if (value !== undefined) next[key] = value;
+      if (trim !== undefined && !Object.hasOwn(bookCore.TRIMS, trim)) throw new ToolError(`The trim size is one of: ${Object.keys(bookCore.TRIMS).join(', ')}.`);
+      const lists = { front, chapters, back };
+      const named = new Set();
+      for (const [part, list] of Object.entries(lists)) {
+        if (list === undefined) continue;
+        if (!Array.isArray(list)) throw new ToolError(`${part} is a list of documents.`);
+        lists[part] = list.map((file) => {
+          const rel = bookCore.cleanRel(file);
+          if (!rel || !now.files.includes(rel)) throw new ToolError(`“${file}” isn’t a document in this folder. Name documents by their path inside it.`);
+          named.add(rel);
+          return rel;
+        });
+      }
+      const goals = new Map(bookCore.PARTS.flatMap((p) => next[p]).map((i) => [i.file, i.goal]));
+      for (const part of bookCore.PARTS) next[part] = lists[part] === undefined ? next[part].filter((i) => !named.has(i.file)) : lists[part].map((file) => ({ file, goal: goals.get(file) }));
+      const res = await act.bookWrite(root, next);
+      return { folder: res.folder, book: res.book, words_in_chapters: res.words };
+    },
+
+    async export_book({ folder, format }) {
+      const root = bookFolder(folder);
+      if (!['pdf', 'epub', 'docx'].includes(format)) throw new ToolError('The format is one of: pdf, epub, docx.');
+      const now = await act.book(root);
+      if (!now.book) throw new ToolError(now.error || 'There is no book in this folder yet. set_book makes one.');
+      const name = (now.book.title || now.name).replace(/[\\/:*?"<>|\x00-\x1f]+/g, ' ').trim().slice(0, 120) || 'book';
+      return act.bookExport(root, format, places113.freeName(path.join(root, `${name}.${format}`)));
     },
 
     list_commands() {
