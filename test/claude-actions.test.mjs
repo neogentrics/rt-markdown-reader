@@ -98,6 +98,7 @@ test('claude: highlights need words that are in the document; commands outside t
   await assert.rejects(call('add_highlight', { path: doc, quote: 'not there' }), /aren’t in the document/);
   await call('run_command', { command: 'send-story', path: doc });
   assert.equal(calls.at(-1)[0], 'run');
+  assert.doesNotMatch((await call('run_command', { command: 'send-story' })).message, /already open|then said/);
   for (const command of ['quit', 'grants', 'preferences', 'lock-remove', '__proto__']) await assert.rejects(call('run_command', { command }), /isn’t one of the commands/);
   assert.ok(!(await call('list_commands', {})).commands.some((c) => c.command === 'quit'));
 });

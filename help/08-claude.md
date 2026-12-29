@@ -17,7 +17,7 @@ In the documents you have open and in the open folder:
 - **Make and tidy:** create a new document, move or rename a document or folder (links to it are updated, and its highlights and versions go with it), add a highlight or a bookmark.
 - **Export:** PDF, Word, web page, plain text, e-book, slides and PowerPoint, as a new file in the open folder.
 - **History:** list and read the earlier versions of a document.
-- **Commands:** start the app’s commands, such as send to another of your apps, publish, print, make audio, read aloud or present. Publishing, posting and printing open their window and wait for your click. AI assist commands use the AI service you have set up.
+- **Commands:** start the app’s commands, such as send to another of your apps, publish, print, make audio, read aloud or present. Publishing, posting and printing open their window and wait for your click. AI assist commands use the AI service you have set up. Claude is told when a window was already open in the app, and what the app answered.
 - **Change the words:** it suggests a change. You see it marked up here, and accept or reject it.
 
 ## What it can't do, and why

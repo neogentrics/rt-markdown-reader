@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [3.28.1] - 2026-12-28
+
+### In short
+- **Claude:** when it starts a command, it now hears if a window was already open in the app, and what the app answered.
+
+### Fixed
+- A command Claude started while a window such as Preferences was open acted behind that window, and Claude was only told it had started. It is now told which window was open, and any message the app showed in reply (#127).
+
 ## [3.28.0] - 2026-12-26
 
 ### In short

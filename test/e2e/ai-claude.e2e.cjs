@@ -157,6 +157,18 @@ const step = async (name, fn) => { await fn(); console.log('ok -', name); };
     }
   });
 
+  await step('Claude hears which window is open, and what the app answered', async () => {
+    await menu('preferences');
+    await win.waitForSelector('#prefs-dlg[open]');
+    const covered = await run('bookmark');
+    assert.equal(covered.error, false);
+    assert.match(covered.text, /A window was already open in the app \(Preferences\)/);
+    assert.match(covered.text, /The app then said:/);
+    await win.click('#prefs-done');
+    await win.waitForSelector('#prefs-dlg', { state: 'hidden' });
+    assert.doesNotMatch((await run('toggle-outline')).text, /already open/);
+  });
+
   await step('the connector off and on again', async () => {
     await menu('connect-claude');
     await win.waitForSelector('#claude-dlg[open]');

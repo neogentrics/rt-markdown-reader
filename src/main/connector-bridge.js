@@ -73,7 +73,7 @@ const TOOLS = [
   readTool('backlinks', 'List the documents that link to this one.', pathArg),
   readTool('check_writing', 'Run the app’s writing-pattern check on a document.', pathArg),
   readTool('list_commands', 'List the app’s own commands that run_command can start: sending, publishing, printing, presenting, reading aloud, AI actions, views and more.', {}),
-  tool('run_command', 'Start one of the app’s commands, as if chosen from its menu. Windows it opens are for the person to finish: for example, they press Send or Publish.',
+  tool('run_command', 'Start one of the app’s commands, as if chosen from its menu. Windows it opens are for the person to finish: for example, they press Send or Publish. The reply names a window that was already open in the app, and passes on any message the app showed.',
     { command: str('A command id from list_commands.'), ...pathArg }, ['command']),
 ];
 

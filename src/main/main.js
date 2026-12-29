@@ -1560,7 +1560,14 @@ const claudeActions = {
     if (!item || !item.enabled) throw new connector.ToolError('That command isn’t available right now.');
     const st = (p && stateWith(p)) || targetState();
     if (st) focusState(st);
+    // What was already open there, and what the app says back, so Claude isn't just told "started" (#127).
+    const screen = async (data) => (st ? askPage(st, 'screen', data, 3000).catch(() => null) : null);
+    const before = await screen();
+    const since = Date.now();
     item.click();
+    await new Promise((r) => setTimeout(r, 400));
+    const after = await screen({ since });
+    return { open: before?.open || [], said: after?.said || '' };
   },
 };
 

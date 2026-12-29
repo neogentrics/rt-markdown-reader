@@ -1330,7 +1330,9 @@ function updateBlocker() {
 }
 
 let toastTimer = 0;
+let lastToast = { text: '', at: 0 };     // what Claude is told the app answered a command with
 function toast(msg, ms = 3200) {
+  lastToast = { text: msg, at: Date.now() };
   els.toast.textContent = msg;
   els.toast.hidden = false;
   clearTimeout(toastTimer);
@@ -1425,11 +1427,17 @@ async function claudeTabFor(p) {
   for (let i = 0; i < 100 && !claudeTabAt(p); i++) await new Promise((r) => setTimeout(r, 100));
   return claudeTabAt(p);
 }
-api.onClaudeAsk(async ({ id, what, path: p, format, pairs }) => {
+api.onClaudeAsk(async ({ id, what, path: p, format, pairs, since }) => {
   let result = { ok: true };
   try {
     if (what === 'unsaved') result = tabs.filter((t) => t.doc.path && editMode.hasUnsaved(t)).map((t) => t.doc.path);
-    else if (what === 'moved') {
+    else if (what === 'screen') {
+      const title = (d) => document.getElementById(d.getAttribute('aria-labelledby'))?.textContent.trim() || d.querySelector('h2, h3')?.textContent.trim();
+      result = {
+        open: [...document.querySelectorAll('dialog[open]')].map((d) => title(d) || 'a window'),
+        said: since && lastToast.at >= since ? lastToast.text : '',
+      };
+    } else if (what === 'moved') {
       for (const [from, to] of pairs) {
         const tab = claudeTabAt(from);
         if (!tab) continue;

@@ -304,8 +304,11 @@ function createTools({ places, read, search, notes, suggest, act = {}, platform 
     async run_command({ command: name, path: p }) {
       if (!COMMANDS.includes(name)) throw new ToolError('That isn’t one of the commands. list_commands shows them.');
       const full = p === undefined || p === '' ? '' : reachable(p);
-      await act.run(name, full);
-      return { started: name, message: 'Started in the app. Anything it asks is for the person to answer there.' };
+      const seen = (await act.run(name, full)) || {};
+      const message = ['Started in the app. Anything it asks is for the person to answer there.'];
+      if (seen.open?.length) message.push(`A window was already open in the app (${seen.open.join(', ')}), so this may be behind it until the person closes it.`);
+      if (seen.said) message.push(`The app then said: “${seen.said}”`);
+      return { started: name, message: message.join(' ') };
     },
   });
 
